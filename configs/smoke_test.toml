@@ -1,0 +1,49 @@
+# Reduced profile for fast tests: 5x5 filters, 5x5 gradient window, 8x2x2 bins.
+scale = 2
+filter_domain = "hr"
+filter_size = 5
+interpolation = "bilinear"
+chroma_interpolation = "bilinear"
+color_space = "ycbcr_bt601_full"
+boundary = "clamp"
+
+[features]
+gradient_operator = "central_difference"
+gradient_window = 5
+gaussian_sigma = 1.0
+angle_bins = 8
+strength_thresholds = [1.0e-3]
+coherence_thresholds = [0.4]
+flat_epsilon = 1.0e-12
+tensor_snap_rel = 1.0e-12
+
+[degradation]
+method = "bicubic"
+antialias = true
+prefilter_sigma = 0.0
+
+[train]
+seed = 7
+batch_size = 5000
+max_images = 0
+max_pixels_per_image = 0
+max_samples = 0
+checkpoint_every = 2
+val_fraction = 0.2
+test_fraction = 0.2
+
+[solver]
+mode = "reference"
+alpha = 0.0
+alpha_relative = true
+min_samples = 50
+rank_rtol = 1.0e-12
+
+[blend]
+census_threshold = 0.0
+lcc_saturation = 3
+hamming_max = 4
+
+[back_projection]
+iterations = 0
+beta = 1.0
