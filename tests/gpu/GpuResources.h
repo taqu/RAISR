@@ -1,0 +1,77 @@
+// RAISR validation session: owns the pipeline, descriptor heap, coefficient buffer and the image-sized resources.
+#pragma once
+#include <cstdint>
+#include <vector>
+
+#include "D3D12Context.h"
+
+namespace gpu {
+
+// Shader build flags (must match the DXIL that is loaded): bit0 fixed-hash (needs hash map), bit1 debug outputs.
+inline constexpr uint32_t kModeRaw = 0, kModeFixedHash = 1, kModeDebug = 2, kModeFixedHashDebug = 3;
+
+struct SessionConfig
+{
+    uint32_t mode = kModeRaw;
+    std::vector<uint8_t> dxil;
+    uint32_t hashCount = 0;
+    uint32_t taps = 0;
+    uint32_t angleBins = 0, strengthBins = 0, coherenceBins = 0;   // for hash-map range validation
+};
+
+struct DispatchOutput
+{
+    uint32_t outputWidth = 0, outputHeight = 0;
+    std::vector<float> rgba;             // tightly packed (2H, 2W, 4)
+    std::vector<float> debugFloat;       // H*W*kDebugFloatStride (debug modes)
+    std::vector<uint32_t> debugUint;     // H*W*kDebugUintStride  (debug modes)
+    double gpuMs = 0.0;                  // dispatch only (timestamps around Dispatch)
+    std::vector<std::string> debugLayerErrors;
+};
+
+class RaisrSession
+{
+public:
+    RaisrSession(D3D12Context& ctx, SessionConfig cfg);
+
+    // Uploads the FP32 coefficient table: StructuredBuffer<float4>, stride 16, hashCount*taps elements.
+    void SetWeights(const std::vector<float>& weights);
+    // (Re)creates the image-sized resources and uploads the RGB input (float32, w*h*3) as R32G32B32A32_FLOAT (alpha = 1) and,
+    // for fixed-hash modes, the hash map as R32_UINT. Throws if a hash value is >= hashCount.
+    void SetInput(uint32_t width, uint32_t height, const std::vector<float>& rgb, const std::vector<uint32_t>* hashMap);
+
+    DispatchOutput Dispatch();                                    // one dispatch + full readback (state is restored: repeatable)
+    std::vector<double> Benchmark(uint32_t warmup, uint32_t iterations);   // per-dispatch GPU ms, no readback inside the loop
+
+    uint32_t Width() const { return width_; }
+    uint32_t Height() const { return height_; }
+
+private:
+    void WriteDescriptors();
+    void RecordDispatch(ID3D12GraphicsCommandList* list);
+
+    D3D12Context& ctx_;
+    SessionConfig cfg_;
+    ComPtr<ID3D12PipelineState> pso_;
+    ComPtr<ID3D12DescriptorHeap> heap_;
+    ComPtr<ID3D12CommandAllocator> allocator_;
+    ComPtr<ID3D12GraphicsCommandList> list_;
+    ComPtr<ID3D12Resource> constants_, weights_, input_, hash_, output_, dbgFloat_, dbgUint_;
+    ComPtr<ID3D12Resource> keepAlive_[3];
+    uint32_t width_ = 0, height_ = 0;
+    uint32_t descriptorSize_ = 0;
+};
+
+// Probe kernels (RAISRProbe.hlsl): inputs N x float3, outputs N*8 floats and N*4 uints.
+struct ProbeOutput
+{
+    std::vector<float> floats;
+    std::vector<uint32_t> uints;
+};
+ProbeOutput RunProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const std::vector<float>& xyz, uint32_t count);
+
+// Readback helpers (GpuReadback.cpp)
+std::vector<uint8_t> MapReadbackTexture(ID3D12Resource* readback, const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& fp, uint32_t width, uint32_t height, uint32_t bytesPerPixel);
+std::vector<uint8_t> MapReadbackBuffer(ID3D12Resource* readback, uint64_t bytes);
+
+}  // namespace gpu

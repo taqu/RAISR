@@ -93,3 +93,13 @@ All Phase 2 quality results use a synthetic dataset; production-candidate approv
 * Reproducibility: BLAS reduction order/threading can change results at ~1e-12 relative; bin boundaries are exact.
 * The scalar backend is slow (use images up to ~32x32 LR).
 * Only scale 2, `filter_domain="hr"`, clamp boundary, BT.601 full-range, float [0,1] SDR.
+
+## Phase 3: HLSL FP32 reference shader prototype
+
+Windows/D3D12 validation harness, shader config generator, golden fixtures and CPU/GPU comparison tools for the reduced-hash V3 architecture. Prototype only; production approval remains blocked on natural-image validation.
+Docs: [initial audit](docs/phase3_initial_audit.md) · [architecture](docs/shader_architecture.md) · [model format](docs/shader_model_format.md) · [integration](docs/shader_integration.md) · [numerical validation](docs/shader_numerical_validation.md) · [Phase 3 report](docs/phase3_report.md).
+
+## Phase 4: RAISR Studio (interim, headless)
+
+`RAISRStudio.exe --headless` runs nearest/bilinear/bicubic/RAISR upscaling, ground-truth evaluation and reproducible GPU benchmarks on top of the reusable `raisr::Upscaler` runtime. **The interactive Win32/ImGui viewer is not implemented yet**, so there are no screenshots. Models are experimental (synthetic-only evidence); production approval remains blocked.
+Docs: [initial audit](docs/phase4_initial_audit.md) · [architecture](docs/application_architecture.md) · [usage](docs/application_usage.md) · [GPU benchmarking](docs/gpu_benchmarking.md) · [graphics capture (not validated)](docs/graphics_capture.md) · [Phase 4 report](docs/phase4_report.md).

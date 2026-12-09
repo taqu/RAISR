@@ -1,0 +1,47 @@
+# Reduced-iteration smoke suite: checks that every workload runs and the reports are written. NOT a performance measurement protocol.
+[benchmark]
+name = "phase4_smoke"
+warmup_iterations = 5
+measured_iterations = 20
+seed = 42
+
+[device]
+queue = "compute"
+debug_layer = false
+
+[[workloads]]
+name = "nearest_720p"
+method = "nearest"
+input_width = 640
+input_height = 360
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "bilinear_720p"
+method = "bilinear"
+input_width = 640
+input_height = 360
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "bicubic_720p"
+method = "bicubic"
+input_width = 640
+input_height = 360
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "raisr_v3_720p"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 640
+input_height = 360
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"

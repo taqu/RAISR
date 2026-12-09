@@ -1,0 +1,368 @@
+#include "GpuResources.h"
+
+#include <algorithm>
+#include <cstring>
+#include <stdexcept>
+
+#include "raisr/ShaderParameters.h"
+
+namespace gpu {
+namespace {
+
+D3D12_RESOURCE_BARRIER Transition(ID3D12Resource* r, D3D12_RESOURCE_STATES from, D3D12_RESOURCE_STATES to)
+{
+    D3D12_RESOURCE_BARRIER b = {};
+    b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    b.Transition.pResource = r;
+    b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+    b.Transition.StateBefore = from;
+    b.Transition.StateAfter = to;
+    return b;
+}
+
+D3D12_RESOURCE_BARRIER UavBarrier(ID3D12Resource* r)
+{
+    D3D12_RESOURCE_BARRIER b = {};
+    b.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+    b.UAV.pResource = r;
+    return b;
+}
+
+void SrvTexture(ID3D12Device* d, ID3D12Resource* r, DXGI_FORMAT fmt, D3D12_CPU_DESCRIPTOR_HANDLE h)
+{
+    D3D12_SHADER_RESOURCE_VIEW_DESC s = {};
+    s.Format = fmt;
+    s.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+    s.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    s.Texture2D.MipLevels = 1;
+    d->CreateShaderResourceView(r, &s, h);        // r == nullptr creates a null descriptor
+}
+
+void SrvStructured(ID3D12Device* d, ID3D12Resource* r, uint32_t elements, uint32_t stride, D3D12_CPU_DESCRIPTOR_HANDLE h)
+{
+    D3D12_SHADER_RESOURCE_VIEW_DESC s = {};
+    s.Format = DXGI_FORMAT_UNKNOWN;
+    s.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
+    s.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    s.Buffer.NumElements = r ? elements : 1;
+    s.Buffer.StructureByteStride = stride;
+    d->CreateShaderResourceView(r, &s, h);
+}
+
+void UavTexture(ID3D12Device* d, ID3D12Resource* r, DXGI_FORMAT fmt, D3D12_CPU_DESCRIPTOR_HANDLE h)
+{
+    D3D12_UNORDERED_ACCESS_VIEW_DESC u = {};
+    u.Format = fmt;
+    u.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
+    d->CreateUnorderedAccessView(r, nullptr, &u, h);
+}
+
+void UavStructured(ID3D12Device* d, ID3D12Resource* r, uint32_t elements, uint32_t stride, D3D12_CPU_DESCRIPTOR_HANDLE h)
+{
+    D3D12_UNORDERED_ACCESS_VIEW_DESC u = {};
+    u.Format = DXGI_FORMAT_UNKNOWN;
+    u.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
+    u.Buffer.NumElements = r ? elements : 1;
+    u.Buffer.StructureByteStride = stride;
+    d->CreateUnorderedAccessView(r, nullptr, &u, h);
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE Slot(ID3D12DescriptorHeap* heap, uint32_t inc, uint32_t i)
+{
+    D3D12_CPU_DESCRIPTOR_HANDLE h = heap->GetCPUDescriptorHandleForHeapStart();
+    h.ptr += static_cast<SIZE_T>(inc) * i;
+    return h;
+}
+
+ComPtr<ID3D12DescriptorHeap> NewHeap(ID3D12Device* d)
+{
+    D3D12_DESCRIPTOR_HEAP_DESC hd = {D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvCount + kUavCount, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, 0};
+    ComPtr<ID3D12DescriptorHeap> h;
+    Check(d->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&h)), "CreateDescriptorHeap");
+    return h;
+}
+
+void BindCompute(ID3D12GraphicsCommandList* list, D3D12Context& ctx, ID3D12DescriptorHeap* heap, ID3D12PipelineState* pso,
+                 ID3D12Resource* constants, uint32_t descriptorSize)
+{
+    ID3D12DescriptorHeap* heaps[] = {heap};
+    list->SetDescriptorHeaps(1, heaps);
+    list->SetComputeRootSignature(ctx.RootSignature());
+    list->SetPipelineState(pso);
+    list->SetComputeRootConstantBufferView(0, constants->GetGPUVirtualAddress());
+    D3D12_GPU_DESCRIPTOR_HANDLE g = heap->GetGPUDescriptorHandleForHeapStart();
+    list->SetComputeRootDescriptorTable(1, g);
+    g.ptr += static_cast<UINT64>(descriptorSize) * kSrvCount;
+    list->SetComputeRootDescriptorTable(2, g);
+}
+
+}  // namespace
+
+RaisrSession::RaisrSession(D3D12Context& ctx, SessionConfig cfg) : ctx_(ctx), cfg_(std::move(cfg))
+{
+    pso_ = ctx_.CreateComputePipeline(cfg_.dxil);
+    heap_ = NewHeap(ctx_.Device());
+    descriptorSize_ = ctx_.Device()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    allocator_ = ctx_.NewAllocator();
+    Check(ctx_.Device()->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_COMPUTE, allocator_.Get(), nullptr, IID_PPV_ARGS(&list_)), "CreateCommandList");
+    list_->Close();
+    constants_ = ctx_.CreateBuffer(256, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);   // CBV: 256 B aligned allocation
+}
+
+void RaisrSession::SetWeights(const std::vector<float>& weights)
+{
+    const size_t expected = static_cast<size_t>(cfg_.hashCount) * cfg_.taps * 4;
+    if (weights.size() != expected) throw std::runtime_error("coefficient count does not match the session configuration");
+    const uint64_t bytes = expected * sizeof(float);
+    weights_ = ctx_.CreateBuffer(bytes, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    ComPtr<ID3D12Resource> upload = ctx_.CreateBuffer(bytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+    void* p = nullptr;
+    D3D12_RANGE none = {0, 0};
+    Check(upload->Map(0, &none, &p), "Map(weights upload)");
+    std::memcpy(p, weights.data(), bytes);
+    upload->Unmap(0, nullptr);
+    allocator_->Reset();
+    list_->Reset(allocator_.Get(), nullptr);
+    list_->CopyBufferRegion(weights_.Get(), 0, upload.Get(), 0, bytes);
+    D3D12_RESOURCE_BARRIER b = Transition(weights_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+    list_->ResourceBarrier(1, &b);
+    Check(list_->Close(), "Close");
+    ctx_.ExecuteAndWait(list_.Get());
+    if (input_) WriteDescriptors();
+}
+
+void RaisrSession::SetInput(uint32_t w, uint32_t h, const std::vector<float>& rgb, const std::vector<uint32_t>* hashMap)
+{
+    if (rgb.size() != static_cast<size_t>(w) * h * 3) throw std::runtime_error("RGB input size does not match width*height*3");
+    if (w == 0 || h == 0) throw std::runtime_error("empty input image");
+    const bool fixed = (cfg_.mode & kModeFixedHash) != 0;
+    if (fixed)
+    {
+        if (!hashMap || hashMap->size() != static_cast<size_t>(w) * h) throw std::runtime_error("fixed-hash mode requires a w*h hash map");
+        for (uint32_t v : *hashMap)
+            if (v >= cfg_.hashCount) throw std::runtime_error("hash map contains value " + std::to_string(v) + " >= hash count " + std::to_string(cfg_.hashCount));
+    }
+    width_ = w;
+    height_ = h;
+    std::vector<float> rgba(static_cast<size_t>(w) * h * 4);
+    for (size_t i = 0; i < static_cast<size_t>(w) * h; ++i)
+    {
+        rgba[4 * i + 0] = rgb[3 * i + 0]; rgba[4 * i + 1] = rgb[3 * i + 1]; rgba[4 * i + 2] = rgb[3 * i + 2]; rgba[4 * i + 3] = 1.0f;
+    }
+    input_ = ctx_.CreateTexture2D(w, h, DXGI_FORMAT_R32G32B32A32_FLOAT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    output_ = ctx_.CreateTexture2D(2 * w, 2 * h, DXGI_FORMAT_R32G32B32A32_FLOAT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    hash_.Reset();
+    if (fixed) hash_ = ctx_.CreateTexture2D(w, h, DXGI_FORMAT_R32_UINT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    dbgFloat_.Reset();
+    dbgUint_.Reset();
+    if (cfg_.mode & kModeDebug)
+    {
+        const uint64_t px = static_cast<uint64_t>(w) * h;
+        dbgFloat_ = ctx_.CreateBuffer(px * raisr::kDebugFloatStride * 4, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+        dbgUint_ = ctx_.CreateBuffer(px * raisr::kDebugUintStride * 4, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    }
+
+    raisr::RAISRParameters params = {w, h, 2 * w, 2 * h, 1.0f / w, 1.0f / h, {0, 0}};
+    void* p = nullptr;
+    D3D12_RANGE none = {0, 0};
+    Check(constants_->Map(0, &none, &p), "Map(constants)");
+    std::memcpy(p, &params, sizeof(params));
+    constants_->Unmap(0, nullptr);
+
+    allocator_->Reset();
+    list_->Reset(allocator_.Get(), nullptr);
+    ctx_.RecordTextureUpload(list_.Get(), input_.Get(), keepAlive_[0], rgba.data(), 16);
+    D3D12_RESOURCE_BARRIER barriers[2];
+    uint32_t nb = 0;
+    barriers[nb++] = Transition(input_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+    if (fixed)
+    {
+        ctx_.RecordTextureUpload(list_.Get(), hash_.Get(), keepAlive_[1], hashMap->data(), 4);
+        barriers[nb++] = Transition(hash_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+    }
+    list_->ResourceBarrier(nb, barriers);
+    Check(list_->Close(), "Close");
+    ctx_.ExecuteAndWait(list_.Get());
+    keepAlive_[0].Reset();
+    keepAlive_[1].Reset();
+    if (weights_) WriteDescriptors();
+}
+
+void RaisrSession::WriteDescriptors()
+{
+    ID3D12Device* d = ctx_.Device();
+    SrvTexture(d, input_.Get(), DXGI_FORMAT_R32G32B32A32_FLOAT, Slot(heap_.Get(), descriptorSize_, 0));
+    SrvStructured(d, weights_.Get(), cfg_.hashCount * cfg_.taps, 16, Slot(heap_.Get(), descriptorSize_, 1));
+    SrvTexture(d, hash_.Get(), DXGI_FORMAT_R32_UINT, Slot(heap_.Get(), descriptorSize_, 2));         // null when not in fixed-hash mode
+    UavTexture(d, output_.Get(), DXGI_FORMAT_R32G32B32A32_FLOAT, Slot(heap_.Get(), descriptorSize_, kSrvCount + 0));
+    UavStructured(d, dbgFloat_.Get(), width_ * height_ * raisr::kDebugFloatStride, 4, Slot(heap_.Get(), descriptorSize_, kSrvCount + 1));
+    UavStructured(d, dbgUint_.Get(), width_ * height_ * raisr::kDebugUintStride, 4, Slot(heap_.Get(), descriptorSize_, kSrvCount + 2));
+}
+
+void RaisrSession::RecordDispatch(ID3D12GraphicsCommandList* list)
+{
+    list->Dispatch((width_ + 7) / 8, (height_ + 7) / 8, 1);
+}
+
+DispatchOutput RaisrSession::Dispatch()
+{
+    if (!input_ || !weights_) throw std::runtime_error("SetWeights and SetInput must be called before Dispatch");
+    ID3D12Device* dev = ctx_.Device();
+    D3D12_QUERY_HEAP_DESC qd = {D3D12_QUERY_HEAP_TYPE_TIMESTAMP, 2, 0};
+    ComPtr<ID3D12QueryHeap> qh;
+    Check(dev->CreateQueryHeap(&qd, IID_PPV_ARGS(&qh)), "CreateQueryHeap");
+    ComPtr<ID3D12Resource> qrb = ctx_.CreateBuffer(16, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+
+    allocator_->Reset();
+    list_->Reset(allocator_.Get(), pso_.Get());
+    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_);
+    list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0);
+    RecordDispatch(list_.Get());
+    list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 1);
+
+    // UAV writes -> copy source (explicit; no implicit promotion), copy out, restore to UAV so Dispatch() is repeatable.
+    std::vector<D3D12_RESOURCE_BARRIER> toCopy, toUav;
+    toCopy.push_back(UavBarrier(output_.Get()));
+    toCopy.push_back(Transition(output_.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE));
+    toUav.push_back(Transition(output_.Get(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS));
+    if (dbgFloat_)
+    {
+        for (ID3D12Resource* r : {dbgFloat_.Get(), dbgUint_.Get()})
+        {
+            toCopy.push_back(UavBarrier(r));
+            toCopy.push_back(Transition(r, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE));
+            toUav.push_back(Transition(r, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS));
+        }
+    }
+    list_->ResourceBarrier(static_cast<UINT>(toCopy.size()), toCopy.data());
+
+    D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp;
+    ComPtr<ID3D12Resource> outRb = ctx_.RecordTextureReadbackCopy(list_.Get(), output_.Get(), fp);
+    ComPtr<ID3D12Resource> fRb, uRb;
+    const uint64_t fBytes = static_cast<uint64_t>(width_) * height_ * raisr::kDebugFloatStride * 4;
+    const uint64_t uBytes = static_cast<uint64_t>(width_) * height_ * raisr::kDebugUintStride * 4;
+    if (dbgFloat_)
+    {
+        fRb = ctx_.CreateBuffer(fBytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+        uRb = ctx_.CreateBuffer(uBytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+        list_->CopyBufferRegion(fRb.Get(), 0, dbgFloat_.Get(), 0, fBytes);
+        list_->CopyBufferRegion(uRb.Get(), 0, dbgUint_.Get(), 0, uBytes);
+    }
+    list_->ResolveQueryData(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0, 2, qrb.Get(), 0);
+    list_->ResourceBarrier(static_cast<UINT>(toUav.size()), toUav.data());
+    Check(list_->Close(), "Close");
+    ctx_.ExecuteAndWait(list_.Get());
+
+    DispatchOutput out;
+    out.outputWidth = 2 * width_;
+    out.outputHeight = 2 * height_;
+    std::vector<uint8_t> raw = MapReadbackTexture(outRb.Get(), fp, out.outputWidth, out.outputHeight, 16);
+    out.rgba.resize(raw.size() / 4);
+    std::memcpy(out.rgba.data(), raw.data(), raw.size());
+    if (fRb)
+    {
+        std::vector<uint8_t> f = MapReadbackBuffer(fRb.Get(), fBytes), u = MapReadbackBuffer(uRb.Get(), uBytes);
+        out.debugFloat.resize(f.size() / 4);
+        out.debugUint.resize(u.size() / 4);
+        std::memcpy(out.debugFloat.data(), f.data(), f.size());
+        std::memcpy(out.debugUint.data(), u.data(), u.size());
+    }
+    std::vector<uint8_t> q = MapReadbackBuffer(qrb.Get(), 16);
+    uint64_t t[2];
+    std::memcpy(t, q.data(), 16);
+    out.gpuMs = static_cast<double>(t[1] - t[0]) / static_cast<double>(ctx_.TimestampFrequency()) * 1000.0;
+    out.debugLayerErrors = ctx_.DrainDebugErrors();
+    return out;
+}
+
+std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations)
+{
+    if (!input_ || !weights_) throw std::runtime_error("SetWeights and SetInput must be called before Benchmark");
+    ID3D12Device* dev = ctx_.Device();
+    D3D12_QUERY_HEAP_DESC qd = {D3D12_QUERY_HEAP_TYPE_TIMESTAMP, 2 * iterations, 0};
+    ComPtr<ID3D12QueryHeap> qh;
+    Check(dev->CreateQueryHeap(&qd, IID_PPV_ARGS(&qh)), "CreateQueryHeap");
+    ComPtr<ID3D12Resource> qrb = ctx_.CreateBuffer(static_cast<uint64_t>(16) * iterations, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+
+    allocator_->Reset();
+    list_->Reset(allocator_.Get(), pso_.Get());
+    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_);
+    const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());
+    // Each dispatch overwrites the same UAV; the UAV barrier orders consecutive dispatches. Barriers sit OUTSIDE the timestamp pair.
+    for (uint32_t i = 0; i < warmup; ++i) { RecordDispatch(list_.Get()); list_->ResourceBarrier(1, &uav); }
+    for (uint32_t i = 0; i < iterations; ++i)
+    {
+        list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i);
+        RecordDispatch(list_.Get());
+        list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i + 1);
+        list_->ResourceBarrier(1, &uav);
+    }
+    list_->ResolveQueryData(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0, 2 * iterations, qrb.Get(), 0);
+    Check(list_->Close(), "Close");
+    ctx_.ExecuteAndWait(list_.Get());
+
+    std::vector<uint8_t> q = MapReadbackBuffer(qrb.Get(), static_cast<uint64_t>(16) * iterations);
+    std::vector<uint64_t> t(2 * iterations);
+    std::memcpy(t.data(), q.data(), q.size());
+    std::vector<double> ms(iterations);
+    for (uint32_t i = 0; i < iterations; ++i)
+        ms[i] = static_cast<double>(t[2 * i + 1] - t[2 * i]) / static_cast<double>(ctx_.TimestampFrequency()) * 1000.0;
+    return ms;
+}
+
+ProbeOutput RunProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const std::vector<float>& xyz, uint32_t count)
+{
+    if (xyz.size() != static_cast<size_t>(count) * 3) throw std::runtime_error("probe input must be count*3 floats");
+    ID3D12Device* dev = ctx.Device();
+    ComPtr<ID3D12PipelineState> pso = ctx.CreateComputePipeline(dxil);
+    ComPtr<ID3D12DescriptorHeap> heap = NewHeap(dev);
+    const uint32_t inc = dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+
+    const uint64_t inBytes = static_cast<uint64_t>(count) * 12, fBytes = static_cast<uint64_t>(count) * 8 * 4, uBytes = static_cast<uint64_t>(count) * 4 * 4;
+    ComPtr<ID3D12Resource> in = ctx.CreateBuffer(inBytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+    void* p = nullptr;
+    D3D12_RANGE none = {0, 0};
+    Check(in->Map(0, &none, &p), "Map(probe input)");
+    std::memcpy(p, xyz.data(), inBytes);
+    in->Unmap(0, nullptr);
+    ComPtr<ID3D12Resource> cb = ctx.CreateBuffer(256, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+    raisr::ProbeParameters pp = {count, {0, 0, 0}};
+    Check(cb->Map(0, &none, &p), "Map(probe cb)");
+    std::memcpy(p, &pp, sizeof(pp));
+    cb->Unmap(0, nullptr);
+    ComPtr<ID3D12Resource> fOut = ctx.CreateBuffer(fBytes, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    ComPtr<ID3D12Resource> uOut = ctx.CreateBuffer(uBytes, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    ComPtr<ID3D12Resource> fRb = ctx.CreateBuffer(fBytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    ComPtr<ID3D12Resource> uRb = ctx.CreateBuffer(uBytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+
+    SrvStructured(dev, in.Get(), count, 12, Slot(heap.Get(), inc, 0));
+    SrvStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, 1));
+    SrvStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, 2));
+    UavStructured(dev, fOut.Get(), count * 8, 4, Slot(heap.Get(), inc, kSrvCount + 0));
+    UavStructured(dev, uOut.Get(), count * 4, 4, Slot(heap.Get(), inc, kSrvCount + 1));
+    UavStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, kSrvCount + 2));
+
+    ComPtr<ID3D12CommandAllocator> alloc = ctx.NewAllocator();
+    ComPtr<ID3D12GraphicsCommandList> list;
+    Check(dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_COMPUTE, alloc.Get(), pso.Get(), IID_PPV_ARGS(&list)), "CreateCommandList");
+    BindCompute(list.Get(), ctx, heap.Get(), pso.Get(), cb.Get(), inc);
+    list->Dispatch((count + 63) / 64, 1, 1);
+    D3D12_RESOURCE_BARRIER b[4] = {UavBarrier(fOut.Get()), UavBarrier(uOut.Get()),
+                                   Transition(fOut.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE),
+                                   Transition(uOut.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE)};
+    list->ResourceBarrier(4, b);
+    list->CopyBufferRegion(fRb.Get(), 0, fOut.Get(), 0, fBytes);
+    list->CopyBufferRegion(uRb.Get(), 0, uOut.Get(), 0, uBytes);
+    Check(list->Close(), "Close");
+    ctx.ExecuteAndWait(list.Get());
+
+    ProbeOutput o;
+    std::vector<uint8_t> f = MapReadbackBuffer(fRb.Get(), fBytes), u = MapReadbackBuffer(uRb.Get(), uBytes);
+    o.floats.resize(f.size() / 4);
+    o.uints.resize(u.size() / 4);
+    std::memcpy(o.floats.data(), f.data(), f.size());
+    std::memcpy(o.uints.data(), u.data(), u.size());
+    return o;
+}
+
+}  // namespace gpu

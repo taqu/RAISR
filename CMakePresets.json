@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows-vs2022",
+      "displayName": "Windows / Visual Studio 2022",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "shaders-only",
+      "displayName": "Runtime + shaders (portable generator)",
+      "binaryDir": "${sourceDir}/build-shaders",
+      "cacheVariables": { "RAISR_BUILD_GPU_TESTS": "OFF" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug", "configurePreset": "windows-vs2022", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "windows-vs2022", "configuration": "Release" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "windows-vs2022", "configuration": "Release", "output": { "outputOnFailure": true } }
+  ]
+}

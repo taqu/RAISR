@@ -1,0 +1,196 @@
+# Phase 4 reference protocol: all four methods at the primary target resolution, RGBA32F, 100 warm-up / 500 measured dispatches (Phase 3 protocol).
+[benchmark]
+name = "phase4_reference_4k"
+warmup_iterations = 100
+measured_iterations = 500
+seed = 42
+
+[device]
+queue = "compute"
+debug_layer = false
+gpu_based_validation = false
+
+[[workloads]]
+name = "nearest_1080p_flat"
+method = "nearest"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "flat"
+
+[[workloads]]
+name = "bilinear_1080p_flat"
+method = "bilinear"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "flat"
+
+[[workloads]]
+name = "bicubic_1080p_flat"
+method = "bicubic"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "flat"
+
+[[workloads]]
+name = "raisr_1080p_flat"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "flat"
+
+[[workloads]]
+name = "nearest_1080p_diagonal"
+method = "nearest"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "diagonal"
+
+[[workloads]]
+name = "bilinear_1080p_diagonal"
+method = "bilinear"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "diagonal"
+
+[[workloads]]
+name = "bicubic_1080p_diagonal"
+method = "bicubic"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "diagonal"
+
+[[workloads]]
+name = "raisr_1080p_diagonal"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "diagonal"
+
+[[workloads]]
+name = "nearest_1080p_texture"
+method = "nearest"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "texture"
+
+[[workloads]]
+name = "bilinear_1080p_texture"
+method = "bilinear"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "texture"
+
+[[workloads]]
+name = "bicubic_1080p_texture"
+method = "bicubic"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "texture"
+
+[[workloads]]
+name = "raisr_1080p_texture"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "texture"
+
+[[workloads]]
+name = "nearest_1080p_noise"
+method = "nearest"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "noise"
+
+[[workloads]]
+name = "bilinear_1080p_noise"
+method = "bilinear"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "noise"
+
+[[workloads]]
+name = "bicubic_1080p_noise"
+method = "bicubic"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "noise"
+
+[[workloads]]
+name = "raisr_1080p_noise"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "noise"
+
+[[workloads]]
+name = "nearest_1080p_mixed"
+method = "nearest"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "bilinear_1080p_mixed"
+method = "bilinear"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "bicubic_1080p_mixed"
+method = "bicubic"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"
+
+[[workloads]]
+name = "raisr_1080p_mixed"
+method = "raisr"
+model = "tests/fixtures/phase3_golden/model"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+pattern = "mixed"

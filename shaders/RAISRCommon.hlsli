@@ -1,0 +1,72 @@
+// RAISRCommon.hlsli - shared types, constants and resource bindings.
+//
+// Binding contract (root signature built by tests/gpu/D3D12Context.cpp; see docs/shader_integration.md):
+//   b0  RAISRParameters (CBV)                      space0
+//   t0  Texture2D<float4>   InputTexture           R32G32B32A32_FLOAT, gamma-encoded RGB in [0,1], alpha ignored
+//   t1  StructuredBuffer<float4> FilterWeights     1200 x 16 B for the preferred model: [hash][tap] -> float4(phase0..3)
+//   u0  RWTexture2D<float4> OutputTexture          R32G32B32A32_FLOAT, 2W x 2H, alpha = 1
+//   t2  Texture2D<uint> ReferenceHashTexture       fixed-hash modes only (R32_UINT, W x H)
+//   u1  RWStructuredBuffer<float> DebugFloat       debug modes only
+//   u2  RWStructuredBuffer<uint>  DebugUint        debug modes only
+#ifndef RAISR_COMMON_HLSLI
+#define RAISR_COMMON_HLSLI
+
+#include "RAISRConfig.hlsli"
+
+static const float RAISR_PI = 3.14159265358979323846f;
+
+#ifndef RAISR_PROBE   // the probe kernels declare their own bindings
+cbuffer RAISRParameters : register(b0)
+{
+    uint2  InputSize;       // LR width, height
+    uint2  OutputSize;      // HR width, height (= 2 * InputSize)
+    float2 InvInputSize;    // 1 / InputSize (unused by the integer-load path)
+    float2 Reserved;
+};
+
+Texture2D<float4>        InputTexture   : register(t0);
+StructuredBuffer<float4> FilterWeights  : register(t1);
+RWTexture2D<float4>      OutputTexture  : register(u0);
+
+#if RAISR_FIXED_HASH
+Texture2D<uint>          ReferenceHashTexture : register(t2);
+#endif
+#if RAISR_DEBUG_OUT
+RWStructuredBuffer<float> DebugFloat : register(u1);
+RWStructuredBuffer<uint>  DebugUint  : register(u2);
+#endif
+#endif
+
+// Symmetric 2x2 structure tensor J = [[A B],[B C]] (FP32).
+struct StructureTensor
+{
+    float A;
+    float B;
+    float C;
+};
+
+// Orientation is in RADIANS in [0, pi) (the normalised representation is only used inside QuantizeAngle).
+struct FeatureValues
+{
+    float lambda1;
+    float lambda2;
+    float orientation;
+    float strength;
+    float coherence;
+};
+
+struct FeatureBins
+{
+    uint angle;
+    uint strength;
+    uint coherence;
+};
+
+// Row-major (dy-major) luma neighbourhood of RAISR_PATCH_SIZE^2 samples centred on the LR pixel; index = (dy+R)*SIZE + dx+R.
+// Each entry is luma(clamp(x+dx), clamp(y+dy)), i.e. the clamp-to-edge semantics of the CPU reference patch extractor.
+struct LumaPatch
+{
+    float values[RAISR_PATCH_TAPS];
+};
+
+#endif
