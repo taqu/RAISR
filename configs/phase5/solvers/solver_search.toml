@@ -1,0 +1,76 @@
+# Solver search configuration for Stage B (§11, §13).
+# Evaluates S0–S4 on the reference 5x5 / 8×3×2 architecture.
+# Keep kernel and hash config fixed; vary only solver settings.
+
+[experiment]
+stage = "B"
+kernel = "s25"               # 5x5 reference — must not change during solver search
+hash_config = "configs/phase5/hashing/reference_8x3x2.toml"
+output_dir = "outputs/phase5/solver_search"
+
+# S0: Original unregularised least squares
+[[solvers]]
+id = "S0"
+mode = "reference"
+regularization = 0.0
+prior_strength = 0.0
+dc = false
+first_moment = false
+min_samples = 250
+rank_rtol = 1.0e-12
+notes = "Phase 0 / Phase 1 baseline"
+
+# S1: Existing bilinear-prior regularisation (Phase 2 reference)
+[[solvers]]
+id = "S1"
+mode = "prior"
+regularization = 0.0
+prior_strength = 1.0e-3
+dc = false
+first_moment = false
+min_samples = 250
+rank_rtol = 1.0e-12
+notes = "Phase 2 bilinear-prior strength 1e-3"
+
+# S2: DC-constrained least squares (no prior)
+[[solvers]]
+id = "S2"
+mode = "dc"
+regularization = 0.0
+prior_strength = 0.0
+dc = true
+first_moment = false
+min_samples = 250
+rank_rtol = 1.0e-12
+notes = "DC constraint only; sum(w) = 1 per phase"
+
+# S3: Bilinear prior with DC constraint
+[[solvers]]
+id = "S3"
+mode = "prior"
+regularization = 0.0
+prior_strength = 1.0e-3
+dc = true
+first_moment = false
+min_samples = 250
+rank_rtol = 1.0e-12
+notes = "Phase 2 prior + DC constraint"
+
+# S4: Bilinear prior with DC and first-moment constraints
+[[solvers]]
+id = "S4"
+mode = "prior"
+regularization = 0.0
+prior_strength = 1.0e-3
+dc = true
+first_moment = true
+min_samples = 250
+rank_rtol = 1.0e-12
+notes = "Prior + DC + first-moment (affine constraint)"
+
+[report]
+include_dc_response = true
+include_constant_response = true
+include_phase_consistency = true
+include_filter_stability = true
+include_psnr = true

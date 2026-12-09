@@ -63,7 +63,7 @@ add_custom_command(
   VERBATIM)
 
 file(GLOB RAISR_HLSL_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/shaders/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/*.hlsli"
-     "${CMAKE_SOURCE_DIR}/shaders/baseline/*.hlsl")
+     "${CMAKE_SOURCE_DIR}/shaders/baseline/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/generated/*.hlsli")
 
 # compiler settings are part of the dependency graph: touch-on-change flags file
 set(_flags_file "${RAISR_SHADER_OUT}/dxc_flags.txt")
@@ -83,15 +83,61 @@ function(raisr_add_shader name entry source)
   set_property(GLOBAL APPEND PROPERTY RAISR_SHADER_OUTPUTS "${_out}")
 endfunction()
 
+# ---- production RAISR variants (RGBA32F reference) -----------------------------------------------------------------------
 raisr_add_shader(raisr_raw               CSMain RAISR.hlsl -O3 -D RAISR_MODE=0)
 raisr_add_shader(raisr_fixed_hash        CSMain RAISR.hlsl -O3 -D RAISR_MODE=1)
 raisr_add_shader(raisr_debug             CSMain RAISR.hlsl -O3 -D RAISR_MODE=2)
 raisr_add_shader(raisr_fixed_hash_debug  CSMain RAISR.hlsl -O3 -D RAISR_MODE=3)
 raisr_add_shader(raisr_raw_nomad         CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_ACCUM_MAD=0)
 raisr_add_shader(raisr_raw_debugbuild    CSMain RAISR.hlsl -Od -Zi -Qembed_debug -D RAISR_MODE=0)
+
+# ---- RAISR RGBA16F output variants (Phase 4.5 bandwidth experiments) -----------------------------------------------------
+# FP32 arithmetic; float16_t requires -enable-16bit-types (SM 6.2+); writes fp32->fp16 at store only.
+raisr_add_shader(raisr_raw_rgba16f       CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+
+# ---- RAISR RGBA8 output variant ------------------------------------------------------------------------------------------
+raisr_add_shader(raisr_raw_rgba8         CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_OUTPUT_FMT=2)
+
+# ---- baseline shaders (RGBA32F reference) ---------------------------------------------------------------------------------
 raisr_add_shader(baseline_nearest        CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0)
 raisr_add_shader(baseline_bilinear       CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=1)
 raisr_add_shader(baseline_bicubic        CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=2)
+
+# ---- baseline RGBA16F and RGBA8 variants ---------------------------------------------------------------------------------
+raisr_add_shader(baseline_nearest_rgba16f  CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+raisr_add_shader(baseline_bilinear_rgba16f CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=1 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+raisr_add_shader(baseline_bicubic_rgba16f  CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=2 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+raisr_add_shader(baseline_nearest_rgba8    CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0 -D RAISR_OUTPUT_FMT=2)
+raisr_add_shader(baseline_bilinear_rgba8   CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=1 -D RAISR_OUTPUT_FMT=2)
+raisr_add_shader(baseline_bicubic_rgba8    CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=2 -D RAISR_OUTPUT_FMT=2)
+
+# ---- bandwidth diagnostic shaders (Phase 4.5) ---------------------------------------------------------------------------
+raisr_add_shader(diag_write_only            CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=0)
+raisr_add_shader(diag_read_replicate        CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=1)
+raisr_add_shader(diag_write_only_rgba16f    CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=0 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+raisr_add_shader(diag_read_replicate_rgba16f CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=1 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+raisr_add_shader(diag_write_only_rgba8      CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=0 -D RAISR_OUTPUT_FMT=2)
+raisr_add_shader(diag_read_replicate_rgba8  CSMain Diagnostic.hlsl -O3 -D DIAGNOSTIC_METHOD=1 -D RAISR_OUTPUT_FMT=2)
+
+# ---- Phase 5 sparse kernel variants -------------------------------------------------------------------------------------
+# These use RAISR_SPARSE=1 and require RAISR_TAP_OFFSETS in the generated RAISRModelConfig.hlsli.
+# The standard dense model config does NOT define RAISR_TAP_OFFSETS, so these variants are
+# compile-tested only when a sparse model export is used (see §57 CI requirements).
+# To enable: build with a sparse model dir, e.g.:
+#   cmake -DRAISR_MODEL_DIR=models/phase5/d13_8x3x2 ...
+#
+# Dense 3x3 baseline (also dense, but different filter size from the reference 5x5):
+# raisr_add_shader(raisr_dense_3x3       CSMain RAISR.hlsl -O3 -D RAISR_MODE=0)
+# (3x3 models produce a different RAISRModelConfig.hlsli; built when RAISR_MODEL_DIR points to a 3x3 model.)
+#
+# Sparse D13 / K17 / N21 — compiled when RAISR_MODEL_DIR is a sparse export:
+# raisr_add_shader(raisr_d13             CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_SPARSE=1)
+# raisr_add_shader(raisr_k17             CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_SPARSE=1)
+# raisr_add_shader(raisr_n21             CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_SPARSE=1)
+#
+# Uncomment and add to raisr_shaders target once sparse model exports are available.
+
+# ---- probe kernels (Phase 3 debug, unchanged) ---------------------------------------------------------------------------
 raisr_add_shader(raisr_probe_tensor      CSProbeTensor  RAISRProbe.hlsl -O3)
 raisr_add_shader(raisr_probe_feature     CSProbeFeature RAISRProbe.hlsl -O3)
 

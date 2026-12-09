@@ -1,14 +1,18 @@
 // RAISR validation session: owns the pipeline, descriptor heap, coefficient buffer and the image-sized resources.
 #pragma once
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include "D3D12Context.h"
+#include "raisr/TextureFormat.h"
 
 namespace gpu {
 
 // Shader build flags (must match the DXIL that is loaded): bit0 fixed-hash (needs hash map), bit1 debug outputs.
 inline constexpr uint32_t kModeRaw = 0, kModeFixedHash = 1, kModeDebug = 2, kModeFixedHashDebug = 3;
+
+DXGI_FORMAT ToDxgi(raisr::TextureFormat fmt);
 
 struct SessionConfig
 {
@@ -17,15 +21,19 @@ struct SessionConfig
     uint32_t hashCount = 0;
     uint32_t taps = 0;
     uint32_t angleBins = 0, strengthBins = 0, coherenceBins = 0;   // for hash-map range validation
+    raisr::TextureFormat inputFormat  = raisr::TextureFormat::Rgba32F;
+    raisr::TextureFormat outputFormat = raisr::TextureFormat::Rgba32F;
+    std::string sessionName;   // optional D3D12 resource name prefix (e.g. "RAISR", "Benchmark.WriteOnly")
 };
 
 struct DispatchOutput
 {
     uint32_t outputWidth = 0, outputHeight = 0;
-    std::vector<float> rgba;             // tightly packed (2H, 2W, 4)
+    std::vector<float> rgba;             // tightly packed (2H, 2W, 4), always FP32 regardless of output format
     std::vector<float> debugFloat;       // H*W*kDebugFloatStride (debug modes)
     std::vector<uint32_t> debugUint;     // H*W*kDebugUintStride  (debug modes)
     double gpuMs = 0.0;                  // dispatch only (timestamps around Dispatch)
+    raisr::TextureFormat outputFormat = raisr::TextureFormat::Rgba32F;  // format used for output texture
     std::vector<std::string> debugLayerErrors;
 };
 

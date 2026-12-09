@@ -138,6 +138,24 @@ class PolyAccumulator:
         self.subsampled_out += other.subsampled_out
         self.completed += other.completed
 
+    def project(self, tap_indices) -> "PolyAccumulator":
+        """Sparse-subset projection: extract rows/cols tap_indices from Q and V.
+        Q_proj[h, i, j] = Q[h, tap_indices[i], tap_indices[j]]
+        V_proj[h, i, :] = V[h, tap_indices[i], :]
+        Equivalent to independent accumulation over the same taps ONLY when training
+        conditions are identical (same images, features, thresholds)."""
+        idx = np.asarray(tap_indices, dtype=np.intp)
+        if idx.ndim != 1 or idx.min() < 0 or idx.max() >= self.taps:
+            raise ValueError(f"tap_indices must be a 1D array with values in [0, {self.taps})")
+        out = PolyAccumulator(self.hash_count, len(idx), self.granularity)
+        out.Q = self.Q[..., idx, :][..., idx].copy()
+        out.V = (self.V[..., idx, :] if self.shared else self.V[..., idx]).copy()
+        for name in ("counts", "target_sq", "target_sum", "weight_sum", "weight_sq_sum", "image_counts"):
+            setattr(out, name, getattr(self, name).copy())
+        out.images, out.accepted, out.rejected = self.images, self.accepted, self.rejected
+        out.subsampled_out, out.completed = self.subsampled_out, list(self.completed)
+        return out
+
     def nested(self, new_filter_size: int) -> "PolyAccumulator":
         """Centered smaller-support accumulator from the same samples: Q_s = Q[sel, sel], V_s = V[sel] (row-major
         order preserved). Equivalent to independent accumulation ONLY if both runs used identical sample coordinates

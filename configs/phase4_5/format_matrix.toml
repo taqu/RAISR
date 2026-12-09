@@ -1,0 +1,109 @@
+# Phase 4.5 Format Matrix Benchmark
+# Covers the nine format experiment configurations F0-F8 from §6 of the Phase 4.5 specification.
+# Resolution: 1920x1080 LR → 3840x2160 HR (4K output), consistent with the Phase 3/4 baseline.
+# Method: raisr (uses the Phase 3 V3 FP32 model).  Run each separately with --method to test baselines too.
+#
+# Usage:
+#   RAISRStudio.exe --headless --benchmark --config configs/phase4_5/format_matrix.toml \
+#                  --model tests/fixtures/phase3_golden/model \
+#                  --output-dir outputs/phase4_5/benchmarks/format_matrix
+
+[benchmark]
+name = "phase4_5_format_matrix"
+warmup_iterations = 100
+measured_iterations = 500
+seed = 42
+
+[device]
+queue = "compute"
+debug_layer = false
+
+# F0 — reference configuration (matches Phase 3/4 baseline)
+[[workloads]]
+name = "F0_raisr_rgba32f_rgba32f"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F1 — RGBA32F input, RGBA16F output (isolate output bandwidth)
+[[workloads]]
+name = "F1_raisr_rgba32f_rgba16f"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba16f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F2 — RGBA32F input, RGBA8 output (maximum output bandwidth reduction)
+[[workloads]]
+name = "F2_raisr_rgba32f_rgba8"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba8"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F3 — RGBA16F input, RGBA32F output (isolate input bandwidth)
+[[workloads]]
+name = "F3_raisr_rgba16f_rgba32f"
+method = "raisr"
+input_format = "rgba16f"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F4 — RGBA16F input, RGBA16F output (practical lower-bandwidth configuration)
+[[workloads]]
+name = "F4_raisr_rgba16f_rgba16f"
+method = "raisr"
+input_format = "rgba16f"
+output_format = "rgba16f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F5 — RGBA16F input, RGBA8 output
+[[workloads]]
+name = "F5_raisr_rgba16f_rgba8"
+method = "raisr"
+input_format = "rgba16f"
+output_format = "rgba8"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F6 — RGBA8 input, RGBA32F output (maximum input reduction)
+[[workloads]]
+name = "F6_raisr_rgba8_rgba32f"
+method = "raisr"
+input_format = "rgba8"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F7 — RGBA8 input, RGBA16F output
+[[workloads]]
+name = "F7_raisr_rgba8_rgba16f"
+method = "raisr"
+input_format = "rgba8"
+output_format = "rgba16f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# F8 — RGBA8 input, RGBA8 output (minimum bandwidth)
+[[workloads]]
+name = "F8_raisr_rgba8_rgba8"
+method = "raisr"
+input_format = "rgba8"
+output_format = "rgba8"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"

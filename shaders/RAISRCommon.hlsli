@@ -2,12 +2,17 @@
 //
 // Binding contract (root signature built by tests/gpu/D3D12Context.cpp; see docs/shader_integration.md):
 //   b0  RAISRParameters (CBV)                      space0
-//   t0  Texture2D<float4>   InputTexture           R32G32B32A32_FLOAT, gamma-encoded RGB in [0,1], alpha ignored
+//   t0  Texture2D<float4>   InputTexture           R32G32B32A32_FLOAT | R16G16B16A16_FLOAT | R8G8B8A8_UNORM, gamma-encoded RGB in [0,1], alpha ignored
 //   t1  StructuredBuffer<float4> FilterWeights     1200 x 16 B for the preferred model: [hash][tap] -> float4(phase0..3)
-//   u0  RWTexture2D<float4> OutputTexture          R32G32B32A32_FLOAT, 2W x 2H, alpha = 1
+//   u0  RWTexture2D<?>      OutputTexture          format determined by RAISR_OUTPUT_FMT (see below), 2W x 2H, alpha = 1
 //   t2  Texture2D<uint> ReferenceHashTexture       fixed-hash modes only (R32_UINT, W x H)
 //   u1  RWStructuredBuffer<float> DebugFloat       debug modes only
 //   u2  RWStructuredBuffer<uint>  DebugUint        debug modes only
+//
+// RAISR_OUTPUT_FMT selects the output texture storage format; arithmetic always uses FP32.
+//   0 (default) = R32G32B32A32_FLOAT   RWTexture2D<float4>
+//   1           = R16G16B16A16_FLOAT   RWTexture2D<float16_t4>  (requires -enable-16bit-types; FP32->FP16 at store)
+//   2           = R8G8B8A8_UNORM       RWTexture2D<unorm float4> (saturate+quantise at store)
 #ifndef RAISR_COMMON_HLSLI
 #define RAISR_COMMON_HLSLI
 
@@ -26,7 +31,17 @@ cbuffer RAISRParameters : register(b0)
 
 Texture2D<float4>        InputTexture   : register(t0);
 StructuredBuffer<float4> FilterWeights  : register(t1);
-RWTexture2D<float4>      OutputTexture  : register(u0);
+
+#ifndef RAISR_OUTPUT_FMT
+#define RAISR_OUTPUT_FMT 0
+#endif
+#if RAISR_OUTPUT_FMT == 2
+RWTexture2D<unorm float4>  OutputTexture  : register(u0);
+#elif RAISR_OUTPUT_FMT == 1
+RWTexture2D<float16_t4>    OutputTexture  : register(u0);
+#else
+RWTexture2D<float4>        OutputTexture  : register(u0);
+#endif
 
 #if RAISR_FIXED_HASH
 Texture2D<uint>          ReferenceHashTexture : register(t2);

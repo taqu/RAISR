@@ -1,0 +1,64 @@
+# Kernel support search configuration for Stages C and D (§15–§18).
+# Hash config is fixed at 8×3×2 during this search.
+# Solver used is the preferred solver family from Stage B (placeholder: S3).
+
+[experiment]
+stage = "C_D"
+hash_config = "configs/phase5/hashing/reference_8x3x2.toml"
+solver_id = "S3"             # update after Stage B preferred solver is known
+output_dir = "outputs/phase5/kernel_search"
+accumulator_dir = "outputs/phase5/accumulators"
+
+# Reference dense supports (Stage C)
+[[kernels]]
+name = "dense_3x3"
+stage = "C"
+priority = "primary"
+accumulator_projection = false   # accumulate independently for 3x3
+
+[[kernels]]
+name = "s25"
+stage = "C"
+priority = "primary"
+accumulator_projection = false   # R1 reference; accumulate independently
+
+[[kernels]]
+name = "dense_7x7"
+stage = "C"
+priority = "lower"
+accumulator_projection = false
+
+# Fixed sparse supports (Stage D) — all use accumulator projection from s25
+[[kernels]]
+name = "s9"
+stage = "D"
+priority = "primary"
+accumulator_projection = true
+parent_accumulator = "s25"
+
+[[kernels]]
+name = "d13"
+stage = "D"
+priority = "primary"
+accumulator_projection = true
+parent_accumulator = "s25"
+
+[[kernels]]
+name = "k17"
+stage = "D"
+priority = "primary"
+accumulator_projection = true
+parent_accumulator = "s25"
+
+[[kernels]]
+name = "n21"
+stage = "D"
+priority = "primary"
+accumulator_projection = true
+parent_accumulator = "s25"
+
+[report]
+include_psnr = true
+include_dc_response = true
+include_halo_table = true
+include_cost_table = true

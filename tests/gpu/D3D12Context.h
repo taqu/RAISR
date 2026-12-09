@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "raisr/TextureFormat.h"
+
 namespace gpu {
 
 using Microsoft::WRL::ComPtr;
@@ -68,6 +70,12 @@ public:
 
     // Returns drained D3D12 debug-layer ERROR/CORRUPTION messages (empty when the layer is off).
     std::vector<std::string> DrainDebugErrors();
+
+    // Format capability queries. Returns true when the given usage is supported.
+    bool SupportsTextureSrv(raisr::TextureFormat fmt) const;   // Texture2D SRV (integer load)
+    bool SupportsTextureUav(raisr::TextureFormat fmt) const;   // RWTexture2D UAV typed store
+    bool SupportsTypedUavLoad(raisr::TextureFormat fmt) const; // typed UAV load (read-back via UAV)
+    std::string FormatSupportReport() const;                   // human-readable summary for all Phase 4.5 formats
 
 private:
     ComPtr<IDXGIFactory6> factory_;

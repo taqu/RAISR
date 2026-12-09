@@ -9,7 +9,15 @@
 #include "RAISRGradient.hlsli"
 #include "RAISRStructureTensor.hlsli"
 #include "RAISRHash.hlsli"
+// For sparse Phase 5 kernels (RAISR_SPARSE=1), use the explicit-offset filter path.
+// For the dense reference (RAISR_SPARSE=0), use the original nested-loop filter.
+#if RAISR_SPARSE
+#include "RAISRSparseFilter.hlsli"
+// Alias: the main shader calls ApplyPolyphaseFilter(); sparse version exposes ApplySparseFilter().
+#define ApplyPolyphaseFilter ApplySparseFilter
+#else
 #include "RAISRFilter.hlsli"
+#endif
 #include "RAISROutput.hlsli"
 #include "RAISRDebug.hlsli"
 

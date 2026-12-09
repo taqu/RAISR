@@ -21,7 +21,16 @@ cbuffer RAISRParameters : register(b0)
     float2 Reserved;
 };
 Texture2D<float4>   InputTexture  : register(t0);
-RWTexture2D<float4> OutputTexture : register(u0);
+#ifndef RAISR_OUTPUT_FMT
+#define RAISR_OUTPUT_FMT 0
+#endif
+#if RAISR_OUTPUT_FMT == 2
+RWTexture2D<unorm float4>  OutputTexture : register(u0);
+#elif RAISR_OUTPUT_FMT == 1
+RWTexture2D<float16_t4>    OutputTexture : register(u0);
+#else
+RWTexture2D<float4>        OutputTexture : register(u0);
+#endif
 
 float3 LoadClamped(int2 p)
 {

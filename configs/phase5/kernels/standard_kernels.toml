@@ -1,0 +1,62 @@
+# Standard kernel support definitions for Phase 5 experiments (§15–§16).
+# These match the KernelSupport objects in src/raisr/polyphase/kernel_support.py.
+# Used by training, accumulator projection, and GPU shader generation scripts.
+
+[[kernels]]
+name = "dense_3x3"
+alias = ["s9"]
+tap_count = 9
+radius = 1
+bounding = "3x3"
+d4_symmetric = true
+phase5_role = ["P01", "P02", "P03", "ultra_fast_candidate"]
+notes = "Central 3x3; smallest support with bilinear-prior and DC feasibility"
+
+[[kernels]]
+name = "d13"
+alias = ["diamond_13"]
+tap_count = 13
+radius = 2
+bounding = "5x5"
+d4_symmetric = true
+phase5_role = ["P04", "P05", "ultra_fast_candidate", "fast_candidate"]
+notes = "Diamond |dx|+|dy|<=2; reduces outer corners of 5x5"
+
+[[kernels]]
+name = "k17"
+alias = ["knight_17"]
+tap_count = 17
+radius = 2
+bounding = "5x5"
+d4_symmetric = true
+phase5_role = ["P06"]
+notes = "Central 3x3 + 8 knight's-move taps at permutations of (1,2); corrected K17"
+
+[[kernels]]
+name = "n21"
+alias = ["no_corners_21"]
+tap_count = 21
+radius = 2
+bounding = "5x5"
+d4_symmetric = true
+phase5_role = ["P07"]
+notes = "5x5 without 4 diagonal corners"
+
+[[kernels]]
+name = "s25"
+alias = ["dense_5x5"]
+tap_count = 25
+radius = 2
+bounding = "5x5"
+d4_symmetric = true
+phase5_role = ["P00", "P08", "P09", "P10", "P11", "P12", "P14", "reference"]
+notes = "Full dense 5x5; R0/R1 architecture; primary Phase 5 reference kernel"
+
+[[kernels]]
+name = "dense_7x7"
+tap_count = 49
+radius = 3
+bounding = "7x7"
+d4_symmetric = true
+phase5_role = ["P13"]
+notes = "Lower priority; confirms whether larger support helps quality"

@@ -1,0 +1,25 @@
+# Hash configuration matching the Phase 3/4 historical reference R0 (§8.1).
+# 8 angle bins × 3 strength bins × 2 coherence bins = 48 shared hashes.
+# Thresholds are frozen from the trained Phase 3 model — never re-calibrate
+# for the R0 reference.
+
+[hash]
+angle_bins = 8
+strength_bins = 3
+coherence_bins = 2
+hash_count = 48
+
+[features]
+domain = "lr"
+gradient_operator = "central_difference"
+gradient_window = 3
+gaussian_sigma = 1.0
+threshold_mode = "file"              # thresholds loaded from model metadata
+flat_epsilon = 1.0e-12
+tensor_snap_rel = 1.0e-12
+hash_mode = "auto"
+
+[notes]
+phase5_role = "R0_historical_reference"
+reuse_thresholds = true
+# Do not retrain R0. Do not replace its coefficients. Use only for regression.

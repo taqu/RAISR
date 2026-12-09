@@ -35,18 +35,43 @@ UpscaleMethod ParseMethod(const std::string& s)
     throw std::invalid_argument("unknown method '" + s + "' (nearest | bilinear | bicubic | raisr)");
 }
 
-Upscaler::Upscaler(gpu::D3D12Context& ctx, UpscaleMethod method, const std::filesystem::path& shaderDir, const Model* model)
-    : ctx_(ctx), method_(method)
+namespace {
+// Map (method, output format) to shader file stem.
+std::string ShaderStemForFormat(UpscaleMethod method, TextureFormat outFmt)
+{
+    const char* base = nullptr;
+    switch (method)
+    {
+    case UpscaleMethod::Nearest:  base = "baseline_nearest";  break;
+    case UpscaleMethod::Bilinear: base = "baseline_bilinear"; break;
+    case UpscaleMethod::Bicubic:  base = "baseline_bicubic";  break;
+    case UpscaleMethod::Raisr:    base = "raisr_raw";         break;
+    }
+    switch (outFmt)
+    {
+    case TextureFormat::Rgba16F: return std::string(base) + "_rgba16f";
+    case TextureFormat::Rgba8:   return std::string(base) + "_rgba8";
+    default:                     return base;
+    }
+}
+}  // namespace
+
+Upscaler::Upscaler(gpu::D3D12Context& ctx, UpscaleMethod method, const std::filesystem::path& shaderDir, const Model* model,
+                   FormatConfig fmt)
+    : ctx_(ctx), method_(method), fmt_(fmt)
 {
     gpu::SessionConfig cfg;
     cfg.mode = gpu::kModeRaw;
+    cfg.inputFormat  = fmt_.inputFormat;
+    cfg.outputFormat = fmt_.outputFormat;
     std::vector<float> weights;
+    shaderName_ = ShaderStemForFormat(method, fmt_.outputFormat);
     switch (method)
     {
-    case UpscaleMethod::Nearest: shaderName_ = "baseline_nearest"; break;
-    case UpscaleMethod::Bilinear: shaderName_ = "baseline_bilinear"; break;
-    case UpscaleMethod::Bicubic: shaderName_ = "baseline_bicubic"; break;
-    case UpscaleMethod::Raisr: shaderName_ = "raisr_raw"; break;
+    case UpscaleMethod::Nearest:  break;
+    case UpscaleMethod::Bilinear: break;
+    case UpscaleMethod::Bicubic:  break;
+    case UpscaleMethod::Raisr:    break;
     }
     if (method == UpscaleMethod::Raisr)
     {
@@ -92,6 +117,7 @@ UpscaleResult Upscaler::Run()
     r.image.rgb.resize(static_cast<size_t>(o.outputWidth) * o.outputHeight * 3);
     for (size_t i = 0, n = static_cast<size_t>(o.outputWidth) * o.outputHeight; i < n; ++i)
         for (int c = 0; c < 3; ++c) r.image.rgb[i * 3 + c] = o.rgba[i * 4 + c];
+    r.outputFormat = o.outputFormat;
     r.gpuMs = o.gpuMs;
     r.debugLayerErrors = std::move(o.debugLayerErrors);
     return r;

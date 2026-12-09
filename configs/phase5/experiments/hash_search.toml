@@ -1,0 +1,100 @@
+# Hash dimension search configuration for Stage E (§22–§27).
+# Use shortlisted supports from Stage C/D.
+# Change one hash dimension at a time before evaluating joint configurations.
+
+[experiment]
+stage = "E"
+kernel = "s25"               # update to shortlisted kernel after Stage C/D
+solver_id = "S3"             # update after Stage B
+output_dir = "outputs/phase5/hash_search"
+accumulator_dir = "outputs/phase5/accumulators"
+
+# Primary angle-bin candidates (§22)
+# Change angle bins, keep strength=3, coherence=2 fixed
+[[configs]]
+id = "A4_S3_C2"
+angle_bins = 4
+strength_bins = 3
+coherence_bins = 2
+hash_count = 24
+threshold_mode = "calibrate"  # re-calibrate at each configuration
+
+[[configs]]
+id = "A8_S3_C2"
+angle_bins = 8
+strength_bins = 3
+coherence_bins = 2
+hash_count = 48
+threshold_mode = "calibrate"
+
+[[configs]]
+id = "A12_S3_C2"
+angle_bins = 12
+strength_bins = 3
+coherence_bins = 2
+hash_count = 72
+threshold_mode = "calibrate"
+
+[[configs]]
+id = "A16_S3_C2"
+angle_bins = 16
+strength_bins = 3
+coherence_bins = 2
+hash_count = 96
+threshold_mode = "calibrate"
+
+[[configs]]
+id = "A24_S3_C2"
+angle_bins = 24
+strength_bins = 3
+coherence_bins = 2
+hash_count = 144
+threshold_mode = "calibrate"
+
+# Strength-bin candidates (§23) — fix angle=8, coherence=2
+[[configs]]
+id = "A8_S2_C2"
+angle_bins = 8
+strength_bins = 2
+coherence_bins = 2
+hash_count = 32
+threshold_mode = "calibrate"
+
+[[configs]]
+id = "A8_S1_C2"
+angle_bins = 8
+strength_bins = 1
+coherence_bins = 2
+hash_count = 16
+threshold_mode = "calibrate"
+notes = "Disables strength-dependent selection"
+
+# Coherence-bin candidates (§24) — fix angle=8, strength=3
+[[configs]]
+id = "A8_S3_C1"
+angle_bins = 8
+strength_bins = 3
+coherence_bins = 1
+hash_count = 24
+threshold_mode = "calibrate"
+notes = "Disables coherence; eliminates coherence sqrt and division"
+
+[[configs]]
+id = "A8_S3_C3"
+angle_bins = 8
+strength_bins = 3
+coherence_bins = 3
+hash_count = 72
+threshold_mode = "calibrate"
+
+[accumulator_merging]
+enabled = true
+parent = "A24_S3_C2"
+derive = ["A12_S3_C2", "A8_S3_C2"]  # only compatible nested subsets
+validate_boundary_classification = true
+
+[report]
+include_psnr = true
+include_hash_occupancy = true
+include_bucket_statistics = true
+include_orientation_quality = true

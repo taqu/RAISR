@@ -15,7 +15,7 @@ set(RAISR_MODEL_DIR "${CMAKE_SOURCE_DIR}/tests/fixtures/phase3_golden/model" CAC
 set(RAISR_DXC "" CACHE FILEPATH "Path to dxc.exe (must sit next to dxil.dll, otherwise the DXIL is unsigned and D3D12 rejects it)")
 
 # ---- runtime library (no Python, no GPU dependency) ----------------------------------------------------------------------
-add_library(raisr_runtime STATIC runtime/src/Json.cpp runtime/src/Sha256.cpp runtime/src/ModelMetadata.cpp runtime/src/Model.cpp)
+add_library(raisr_runtime STATIC runtime/src/Json.cpp runtime/src/Sha256.cpp runtime/src/ModelMetadata.cpp runtime/src/Model.cpp runtime/src/TextureFormat.cpp)
 target_include_directories(raisr_runtime PUBLIC runtime/include)
 if(MSVC)
   target_compile_options(raisr_runtime PRIVATE /W4 /permissive-)

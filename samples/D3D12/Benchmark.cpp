@@ -37,10 +37,11 @@ uint32_t GetU(const TomlTable& t, const std::string& k, uint32_t d)
     catch (...) { throw std::runtime_error("config value '" + k + "' must be a non-negative integer, got '" + Get(t, k) + "'"); }
 }
 
-DXGI_FORMAT FormatFromName(const std::string& n)
+raisr::TextureFormat ParseFormat(const std::string& n)
 {
-    if (n == "rgba32f") return DXGI_FORMAT_R32G32B32A32_FLOAT;
-    throw std::runtime_error("resource format '" + n + "' is not supported yet (only rgba32f; RGBA16F/RGBA8 experiments are deferred)");
+    // Delegate to canonical parser; re-wrap for a better error message in the benchmark context.
+    try { return raisr::ParseTextureFormat(n); }
+    catch (...) { throw std::runtime_error("resource format '" + n + "': expected rgba32f | rgba16f | rgba8"); }
 }
 }  // namespace
 
@@ -140,6 +141,7 @@ namespace {
 struct Row
 {
     std::string name, method, pattern, status, error, inputChecksum, shaderFp, specFp, modelFp;
+    std::string inputFormat = "rgba32f", outputFormat = "rgba32f";
     uint32_t inW = 0, inH = 0, warmup = 0, iters = 0;
     Stats st;
     double mpixPerSec = 0;
@@ -187,7 +189,9 @@ int RunBenchmark(const BenchmarkContext& bc, const BenchmarkConfig& cfg)
         try
         {
             if (r.inW == 0 || r.inH == 0) throw std::runtime_error("input_width/input_height are required");
-            FormatFromName(Get(w, "input_format", "rgba32f")); FormatFromName(Get(w, "output_format", "rgba32f"));
+            raisr::Upscaler::FormatConfig fmt;
+            fmt.inputFormat  = ParseFormat(r.inputFormat  = Get(w, "input_format",  "rgba32f"));
+            fmt.outputFormat = ParseFormat(r.outputFormat = Get(w, "output_format", "rgba32f"));
             const raisr::UpscaleMethod m = raisr::ParseMethod(r.method);
             raisr::Model model;
             const raisr::Model* mp = nullptr;
@@ -200,7 +204,7 @@ int RunBenchmark(const BenchmarkContext& bc, const BenchmarkConfig& cfg)
                 mp = &model;
                 if (modelMetaCopied.empty()) { fs::copy_file(mdir / "metadata.json", dir / "model_metadata.json"); modelMetaCopied = mdir.string(); }
             }
-            raisr::Upscaler up(*bc.ctx, m, bc.shaderDir, mp);
+            raisr::Upscaler up(*bc.ctx, m, bc.shaderDir, mp, fmt);
             raisr::ImageRgb32F in = MakePattern(r.pattern, r.inW, r.inH, seed);
             r.inputChecksum = ImageChecksum(in);
             up.SetInput(in);
@@ -224,17 +228,19 @@ int RunBenchmark(const BenchmarkContext& bc, const BenchmarkConfig& cfg)
     }
 
     std::ofstream csv(dir / "workload_results.csv");
-    csv << "workload,method,pattern,input_width,input_height,output_width,output_height,warmup,iterations,min_ms,max_ms,mean_ms,median_ms,stddev_ms,p95_ms,p99_ms,output_mpix_per_s,"
+    csv << "workload,method,input_format,output_format,pattern,input_width,input_height,output_width,output_height,warmup,iterations,min_ms,max_ms,mean_ms,median_ms,stddev_ms,p95_ms,p99_ms,output_mpix_per_s,"
            "input_checksum,shader_fingerprint,spec_fingerprint,model_fingerprint,status,error\n";
     std::ostringstream js;
     js << "{\n  \"run_id\": " << JsonStr(runId) << ",\n  \"workloads\": [\n";
     for (size_t i = 0; i < rows.size(); ++i)
     {
         const Row& r = rows[i];
-        csv << r.name << "," << r.method << "," << r.pattern << "," << r.inW << "," << r.inH << "," << 2 * r.inW << "," << 2 * r.inH << "," << r.warmup << "," << r.iters << ","
+        csv << r.name << "," << r.method << "," << r.inputFormat << "," << r.outputFormat << "," << r.pattern << "," << r.inW << "," << r.inH << "," << 2 * r.inW << "," << 2 * r.inH << "," << r.warmup << "," << r.iters << ","
             << r.st.min << "," << r.st.max << "," << r.st.mean << "," << r.st.median << "," << r.st.stddev << "," << r.st.p95 << "," << r.st.p99 << "," << r.mpixPerSec << ","
             << r.inputChecksum << "," << r.shaderFp << "," << r.specFp << "," << r.modelFp << "," << r.status << "," << JsonStr(r.error) << "\n";
-        js << "    {\"name\": " << JsonStr(r.name) << ", \"method\": " << JsonStr(r.method) << ", \"status\": " << JsonStr(r.status) << ", \"input\": [" << r.inW << ", " << r.inH
+        js << "    {\"name\": " << JsonStr(r.name) << ", \"method\": " << JsonStr(r.method)
+           << ", \"input_format\": " << JsonStr(r.inputFormat) << ", \"output_format\": " << JsonStr(r.outputFormat)
+           << ", \"status\": " << JsonStr(r.status) << ", \"input\": [" << r.inW << ", " << r.inH
            << "], \"median_ms\": " << JsonNumber(r.st.median) << ", \"p99_ms\": " << JsonNumber(r.st.p99) << ", \"mean_ms\": " << JsonNumber(r.st.mean) << ", \"min_ms\": " << JsonNumber(r.st.min)
            << ", \"max_ms\": " << JsonNumber(r.st.max) << ", \"stddev_ms\": " << JsonNumber(r.st.stddev) << ", \"output_mpix_per_s\": " << JsonNumber(r.mpixPerSec)
            << ", \"input_checksum\": " << JsonStr(r.inputChecksum) << ", \"shader_fingerprint\": " << JsonStr(r.shaderFp) << ", \"model_fingerprint\": " << JsonStr(r.modelFp)
@@ -249,16 +255,16 @@ int RunBenchmark(const BenchmarkContext& bc, const BenchmarkConfig& cfg)
         << ",\n  \"adapter\": {\"name\": " << JsonStr(a.name) << ", \"vendor_id\": " << a.vendorId << ", \"device_id\": " << a.deviceId << ", \"driver_version\": " << JsonStr(a.driverVersion)
         << ", \"max_shader_model\": " << JsonStr(a.maxShaderModel) << ", \"software\": " << (a.software ? "true" : "false") << "},\n  \"queue\": \"compute\",\n  \"timestamp_frequency_hz\": "
         << bc.ctx->TimestampFrequency() << ",\n  \"debug_layer\": " << (bc.debugLayer ? "true" : "false") << ",\n  \"gpu_based_validation\": false,\n"
-        << "  \"resource_formats\": {\"input\": \"R32G32B32A32_FLOAT\", \"output\": \"R32G32B32A32_FLOAT\"},\n  \"timing_boundary\": \"two timestamps around one Dispatch; UAV barrier between dispatches sits outside the pair; no presentation, GUI, readback or metrics\",\n"
+        << "  \"resource_formats\": \"per-workload (see workload_results.csv input_format/output_format)\",\n  \"timing_boundary\": \"two timestamps around one Dispatch; UAV barrier between dispatches sits outside the pair; no presentation, GUI, readback or metrics\",\n"
         << "  \"output_resource\": \"same UAV reused for every dispatch\",\n  \"diagnostic_outputs\": false,\n  \"seed\": " << seed << ",\n  \"shader_dir\": " << JsonStr(bc.shaderDir.string()) << "\n}\n";
     std::ofstream(dir / "environment.json") << env.str();
 
     std::ofstream rep(dir / "report.md");
     rep << "# Benchmark " << runId << "\n\nAdapter: " << a.name << " (driver " << a.driverVersion << "), compute queue, timestamp frequency " << bc.ctx->TimestampFrequency()
         << " Hz, debug layer " << (bc.debugLayer ? "ON (timings not representative)" : "off") << ".\nWarm-up " << warmup << ", measured " << iters << ". Dispatch-only GPU time.\n\n"
-        << "| workload | method | input | median ms | p99 ms | Mpix/s | status |\n|---|---|---|---:|---:|---:|---|\n";
+        << "| workload | method | in fmt | out fmt | input | median ms | p99 ms | Mpix/s | status |\n|---|---|---|---|---|---:|---:|---:|---|\n";
     for (const Row& r : rows)
-        rep << "| " << r.name << " | " << r.method << " | " << r.inW << "x" << r.inH << " | " << r.st.median << " | " << r.st.p99 << " | " << r.mpixPerSec << " | " << r.status << (r.error.empty() ? "" : ": " + r.error) << " |\n";
+        rep << "| " << r.name << " | " << r.method << " | " << r.inputFormat << " | " << r.outputFormat << " | " << r.inW << "x" << r.inH << " | " << r.st.median << " | " << r.st.p99 << " | " << r.mpixPerSec << " | " << r.status << (r.error.empty() ? "" : ": " + r.error) << " |\n";
     std::cout << "results -> " << dir.string() << "\n";
     return failures ? 1 : 0;
 }

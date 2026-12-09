@@ -48,7 +48,13 @@ def accumulate_image(acc: PolyAccumulator, lr_rgb, hr_rgb, cfg: PolyphaseConfig,
 def solve_accumulator(acc: PolyAccumulator, cfg: PolyphaseConfig):
     f = cfg.features
     A, S, C = f.angle_bins, f.strength_bins, f.coherence_bins
-    T, bil = cfg.taps, bilinear_phase_filters(cfg.filter_size)
+    T = acc.taps  # use actual accumulator taps, not cfg (supports sparse projected accumulators)
+    if T == cfg.taps:
+        bil = bilinear_phase_filters(cfg.filter_size)
+    else:
+        # Sparse kernel: bilinear prior is not defined for non-square tap sets;
+        # zero prior is used (solve_bank handles zero prior correctly as unregularized LS).
+        bil = np.zeros((4, T))
     if acc.shared:
         Q = acc.Q.reshape(A, S, C, 1, T, T)
         V = acc.V.reshape(A, S, C, 1, T, 4)

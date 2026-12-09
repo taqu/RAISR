@@ -1,0 +1,81 @@
+# Phase 4.5 Bandwidth Diagnostic Benchmark
+# Tests the WriteOnly and ReadAndReplicate diagnostic shaders alongside the production RAISR and nearest-neighbor shaders.
+# All workloads use the same dispatch mapping (one thread per LR pixel) and the same resolution.
+# Purpose: quantify the output-write bandwidth cost and input-read cost independently.
+#
+# Interpretation note (from §11.3):
+#   Do NOT subtract WriteOnly from FullRAISR to get "arithmetic cost" — GPU execution stages overlap.
+#   Treat these as indicators, not measured hardware counters.
+#
+# Usage:
+#   RAISRStudio.exe --headless --benchmark --config configs/phase4_5/bandwidth_diagnostic.toml \
+#                  --model tests/fixtures/phase3_golden/model \
+#                  --output-dir outputs/phase4_5/benchmarks/bandwidth_diagnostic
+
+[benchmark]
+name = "phase4_5_bandwidth_diagnostic"
+warmup_iterations = 100
+measured_iterations = 500
+seed = 42
+
+[device]
+queue = "compute"
+debug_layer = false
+
+# Baseline reference (F0 — matches Phase 3/4)
+[[workloads]]
+name = "reference_raisr_rgba32f"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# Nearest-neighbor baseline (same dispatch mapping, simplest algorithm)
+[[workloads]]
+name = "reference_nearest_rgba32f"
+method = "nearest"
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# RGBA16F output variants (halved output bandwidth)
+[[workloads]]
+name = "raisr_rgba32f_rgba16f"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba16f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+[[workloads]]
+name = "nearest_rgba32f_rgba16f"
+method = "nearest"
+input_format = "rgba32f"
+output_format = "rgba16f"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+# RGBA8 output variants (quarter output bandwidth)
+[[workloads]]
+name = "raisr_rgba32f_rgba8"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba8"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"
+
+[[workloads]]
+name = "nearest_rgba32f_rgba8"
+method = "nearest"
+input_format = "rgba32f"
+output_format = "rgba8"
+input_width = 1920
+input_height = 1080
+pattern = "mixed"

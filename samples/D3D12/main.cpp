@@ -19,7 +19,7 @@
 namespace fs = std::filesystem;
 
 namespace {
-const std::set<std::string> kValueOptions = {"input", "reference", "model", "method", "output", "output-dir", "config", "shader-dir", "adapter-index", "adapter-name", "border", "warmup", "iterations"};
+const std::set<std::string> kValueOptions = {"input", "reference", "model", "method", "output", "output-dir", "config", "shader-dir", "adapter-index", "adapter-name", "border", "warmup", "iterations", "input-format", "output-format"};
 const std::set<std::string> kFlagOptions = {"headless", "benchmark", "evaluate", "warp", "debug-layer", "list-adapters", "help", "all-baselines"};
 
 void Usage()
@@ -29,6 +29,7 @@ void Usage()
         "  adapter:    --adapter-index N | --adapter-name SUBSTR | --warp (software, functional only)   --debug-layer   --list-adapters\n"
         "  common:     --shader-dir DIR (default: <exe dir>/shaders)   --model DIR (metadata.json + weights_fp32.bin)\n"
         "  inference:  --input lr.(png|jpg|bmp|tif|npy) --method nearest|bilinear|bicubic|raisr --output out.(png|npy)\n"
+        "              [--input-format rgba32f|rgba16f|rgba8] [--output-format rgba32f|rgba16f|rgba8]  (default: rgba32f)\n"
         "  evaluate:   --evaluate --input lr --reference hr [--method raisr] [--all-baselines] [--border 4] --output-dir DIR   (PSNR/MAE/RMSE/max; SSIM: tools/compare_application_results.py)\n"
         "  benchmark:  --benchmark --config bench.toml --output-dir DIR [--warmup N --iterations N override the config]\n"
         "  Unapproved models are EXPERIMENTAL: all shipped models were evaluated on synthetic data only.\n";
@@ -173,9 +174,12 @@ int main(int argc, char** argv)
         if (!cli.Has("input") || !cli.Has("output")) { std::cerr << "--headless inference needs --input and --output\n"; Usage(); return 2; }
         const raisr::UpscaleMethod method = raisr::ParseMethod(cli.Get("method", mp ? "raisr" : "bicubic"));
         if (method == raisr::UpscaleMethod::Raisr && !mp) { std::cerr << "--method raisr needs --model\n"; return 2; }
+        raisr::Upscaler::FormatConfig fmt;
+        if (cli.Has("input-format"))  fmt.inputFormat  = raisr::ParseTextureFormat(cli.Get("input-format"));
+        if (cli.Has("output-format")) fmt.outputFormat = raisr::ParseTextureFormat(cli.Get("output-format"));
         studio::ImageInfo info;
         raisr::ImageRgb32F lr = studio::LoadImage(cli.Get("input"), &info);
-        raisr::Upscaler up(ctx, method, shaderDir, mp);
+        raisr::Upscaler up(ctx, method, shaderDir, mp, fmt);
         up.SetInput(lr);
         raisr::UpscaleResult r = up.Run();
         for (const auto& e : r.debugLayerErrors) std::cerr << "D3D12 ERROR: " << e << "\n";

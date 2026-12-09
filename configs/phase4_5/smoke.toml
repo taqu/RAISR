@@ -1,0 +1,58 @@
+# Phase 4.5 Smoke Test Benchmark
+# Quick sanity check: runs the minimum set of format-matrix configurations to verify the pipeline compiles and runs.
+# 5 warm-up / 20 measured iterations at a smaller resolution for faster CI execution.
+
+[benchmark]
+name = "phase4_5_smoke"
+warmup_iterations = 5
+measured_iterations = 20
+seed = 42
+
+[device]
+queue = "compute"
+debug_layer = false
+
+[[workloads]]
+name = "smoke_raisr_rgba32f"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 640
+input_height = 360
+pattern = "mixed"
+
+[[workloads]]
+name = "smoke_raisr_rgba16f_out"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba16f"
+input_width = 640
+input_height = 360
+pattern = "mixed"
+
+[[workloads]]
+name = "smoke_raisr_rgba8_out"
+method = "raisr"
+input_format = "rgba32f"
+output_format = "rgba8"
+input_width = 640
+input_height = 360
+pattern = "mixed"
+
+[[workloads]]
+name = "smoke_nearest_rgba32f"
+method = "nearest"
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 640
+input_height = 360
+pattern = "mixed"
+
+[[workloads]]
+name = "smoke_bilinear_rgba16f"
+method = "bilinear"
+input_format = "rgba32f"
+output_format = "rgba16f"
+input_width = 640
+input_height = 360
+pattern = "mixed"

@@ -91,6 +91,11 @@ void ValidateModelMetadata(ModelMetadata& m)
         for (double v : *t) if (!std::isfinite(v)) Bad("non-finite threshold");
     }
     if (!(m.gaussianSigma > 0.0) || !std::isfinite(m.flatEpsilon) || !std::isfinite(m.tensorSnapRel)) Bad("invalid feature constants");
+    // Reject the outdated output_clamp description that incorrectly claimed luma-only clamping (Phase 4.5 §8 fix).
+    if (m.outputClamp == "[0,1] after filtering (luma); chroma bilinear")
+        Bad("output_clamp metadata is the outdated pre-Phase-4.5 description; re-export the model with the corrected exporter (the actual policy is 'saturate(YCbCr->RGB)')");
+    if (m.outputClamp.find("saturate") == std::string::npos)
+        Bad("output_clamp must describe the saturate() clip policy; got: '" + m.outputClamp + "'");
     int halo = std::max(m.filterSize / 2, m.gradientWindow / 2 + 1);
     if (m.requiredHalo != halo) Bad("required_lr_halo " + std::to_string(m.requiredHalo) + " != derived " + std::to_string(halo));
     if (m.weightsSha256.size() != 64) Bad("weights_sha256 must be a 64 character hex digest");

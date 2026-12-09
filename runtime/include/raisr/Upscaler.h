@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "raisr/Model.h"
+#include "raisr/TextureFormat.h"
 
 namespace gpu { class D3D12Context; class RaisrSession; }
 
@@ -25,7 +26,8 @@ struct ImageRgb32F
 
 struct UpscaleResult
 {
-    ImageRgb32F image;               // 2W x 2H, clipped to [0,1] by the shader
+    ImageRgb32F image;               // 2W x 2H, always FP32 regardless of output format; clipped to [0,1] by the shader
+    TextureFormat outputFormat = TextureFormat::Rgba32F;
     double gpuMs = 0.0;              // dispatch-only GPU time (timestamps around the Dispatch), single run
     std::vector<std::string> debugLayerErrors;
 };
@@ -33,9 +35,16 @@ struct UpscaleResult
 class Upscaler
 {
 public:
+    struct FormatConfig
+    {
+        TextureFormat inputFormat  = TextureFormat::Rgba32F;
+        TextureFormat outputFormat = TextureFormat::Rgba32F;
+    };
+
     // `model` is required for Raisr and ignored otherwise. Throws std::runtime_error / raisr::ModelError with a clear diagnostic when the shader
     // bytecode is missing, the model is incompatible with the compiled shader specialization, or the device lacks support.
-    Upscaler(gpu::D3D12Context& ctx, UpscaleMethod method, const std::filesystem::path& shaderDir, const Model* model);
+    Upscaler(gpu::D3D12Context& ctx, UpscaleMethod method, const std::filesystem::path& shaderDir, const Model* model,
+             FormatConfig fmt = {});
     ~Upscaler();
 
     void SetInput(const ImageRgb32F& lr);                    // (re)creates image-sized resources; invalidates nothing else
@@ -43,6 +52,7 @@ public:
     std::vector<double> Benchmark(uint32_t warmup, uint32_t iterations);   // dispatch-only GPU ms per iteration; no readback inside the loop
 
     UpscaleMethod Method() const { return method_; }
+    FormatConfig  Formats() const { return fmt_; }
     const std::string& ShaderName() const { return shaderName_; }
     const std::string& ShaderFingerprint() const { return shaderFingerprint_; }       // SHA-256 of the DXIL
     const std::string& SpecializationFingerprint() const { return specFingerprint_; } // empty for baselines
@@ -51,6 +61,7 @@ public:
 private:
     gpu::D3D12Context& ctx_;
     UpscaleMethod method_;
+    FormatConfig fmt_;
     std::unique_ptr<gpu::RaisrSession> session_;
     std::string shaderName_, shaderFingerprint_, specFingerprint_, modelFingerprint_;
 };

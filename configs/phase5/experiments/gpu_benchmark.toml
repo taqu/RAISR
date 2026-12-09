@@ -1,0 +1,75 @@
+# Phase 5 GPU benchmark configuration for Stage H (§36, §36.4).
+# Uses the frozen Phase 5 benchmark contract (docs/phase5_benchmark_contract.md).
+# Format: RGBA32F for numerical reference; practical format selected after Phase 4.5 results.
+
+[benchmark]
+contract_doc = "docs/phase5_benchmark_contract.md"
+queue_type = "compute"
+thread_group_x = 8
+thread_group_y = 8
+warmup_dispatches = 100
+measured_dispatches = 500
+independent_repetitions = 3
+timing_mode = "DispatchOnly"       # preserves Phase 3/4 historical boundary
+output_dir = "outputs/phase5/benchmarks"
+
+# Primary resolution workload (§36.1)
+[[workloads]]
+id = "W0_1080p_rgba32f"
+input_width = 1920
+input_height = 1080
+input_format = "rgba32f"
+output_format = "rgba32f"
+# dispatch: (1920+7)/8=240, (1080+7)/8=135
+dispatch_x = 240
+dispatch_y = 135
+notes = "RGBA32F numerical reference; matches Phase 3/4 historical conditions"
+
+# Practical format workload — update after Phase 4.5 format results
+[[workloads]]
+id = "W0_1080p_practical"
+input_width = 1920
+input_height = 1080
+input_format = "rgba16f"           # provisional; update after Phase 4.5 results
+output_format = "rgba16f"
+dispatch_x = 240
+dispatch_y = 135
+notes = "Provisional practical format; update format after Phase 4.5 GPU execution"
+
+# Additional resolutions for finalists (§36.2)
+[[workloads]]
+id = "W1_360p_rgba32f"
+input_width = 640
+input_height = 360
+input_format = "rgba32f"
+output_format = "rgba32f"
+dispatch_x = 80
+dispatch_y = 45
+
+[[workloads]]
+id = "W2_720p_rgba32f"
+input_width = 1280
+input_height = 720
+input_format = "rgba32f"
+output_format = "rgba32f"
+dispatch_x = 160
+dispatch_y = 90
+
+# Candidates to benchmark — update with actual shortlisted models after Stages C–G
+[[candidates]]
+id = "R0"
+shader = "raisr_raw"
+model = "tests/fixtures/phase3_golden/model"
+notes = "Historical reference R0; must always be benchmarked for comparison"
+
+# Further candidates added after Stage G shortlisting
+# [[candidates]]
+# id = "P03"
+# shader = "raisr_p03"
+# model = "models/phase5/p03"
+
+[report]
+include_speedup_vs_r0 = true
+include_p1_p99 = true
+include_megapixels_per_second = true
+separate_timing_modes = true        # DispatchOnly vs CompleteGpuWorkload

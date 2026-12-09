@@ -96,6 +96,21 @@ def filter_polyphase(lr_luma: np.ndarray, hash_map: np.ndarray, weights: np.ndar
     return out
 
 
+def filter_polyphase_sparse(lr_luma: np.ndarray, hash_map: np.ndarray, weights: np.ndarray,
+                            offsets, tile_rows: int = 32, timer=None) -> np.ndarray:
+    """Wrapper around sparse.filter_sparse for sparse-offset kernels.
+
+    Parameters
+    ----------
+    lr_luma : (H, W) float64
+    hash_map : (H, W) or (H, W, 4)
+    weights : (hash_count, T, 4)
+    offsets : sequence of (dx, dy)
+    """
+    from .sparse import filter_sparse
+    return filter_sparse(lr_luma, hash_map, weights, offsets, tile_rows=tile_rows, timer=timer)
+
+
 def upscale_luma(lr_y: np.ndarray, model: PolyphaseModel, opts: PolyphaseOptions | None = None,
                  counter: FeatureCounter | None = None, timer=None) -> PolyphaseResult:
     opts = opts or PolyphaseOptions()
@@ -119,7 +134,14 @@ def upscale_luma(lr_y: np.ndarray, model: PolyphaseModel, opts: PolyphaseOptions
         raw = PS.interleave_scalar(phases)
     else:
         hash_map, init, feats = compute_hashes(lr_y, cfg, counter, timer)
-        phases = filter_polyphase(lr_y, hash_map, model.weights, model.filter_size, opts.tile_rows, timer)
+        sparse_offsets = model.metadata.get("sparse_offsets")
+        if sparse_offsets is not None:
+            sparse_offsets = [tuple(o) for o in sparse_offsets]
+            phases = filter_polyphase_sparse(lr_y, hash_map, model.weights, sparse_offsets,
+                                             opts.tile_rows, timer)
+        else:
+            phases = filter_polyphase(lr_y, hash_map, model.weights, model.filter_size,
+                                      opts.tile_rows, timer)
         with timer.stage("output_interleave"):
             raw = interleave_phases(phases)
     weight, final = None, raw
@@ -154,6 +176,70 @@ def upscale_luma(lr_y: np.ndarray, model: PolyphaseModel, opts: PolyphaseOptions
             res.intermediates["initial_luma"] = init
         if weight is not None:
             res.intermediates["census_weight"] = weight
+    return res
+
+
+def upscale_luma_with_weights(lr_y: np.ndarray, model: PolyphaseModel, weights: np.ndarray,
+                              opts: PolyphaseOptions | None = None,
+                              counter: FeatureCounter | None = None, timer=None) -> PolyphaseResult:
+    """Like upscale_luma but uses the given weights array instead of model.weights.
+
+    Useful for evaluating S0–S4 and sparse kernels without modifying the model object.
+    The model is used only for its config and metadata (hash parameters, filter_size, etc.).
+
+    Parameters
+    ----------
+    weights : (hash_count, T, 4) — overrides model.weights; T can differ from model.taps
+              if sparse_offsets is provided in model.metadata.
+    """
+    opts = opts or PolyphaseOptions()
+    opts.validate()
+    timer = timer or NullTimer()
+    counter = counter if counter is not None else FeatureCounter()
+    cfg = model.config
+    lr_y = np.asarray(lr_y, dtype=np.float64)
+    bp = opts.blend_params or BlendConfig(**model.metadata["blend"])
+    info = dict(variant=model.variant, hash_granularity=model.hash_granularity, backend=opts.backend,
+                hr_luma_materialized_for_features=model.metadata.get('feature_domain') == 'hr',
+                weights_overridden=True)
+    feats = {}
+    init = None
+    if opts.backend == "scalar":
+        raise NotImplementedError("scalar backend not supported in upscale_luma_with_weights")
+    hash_map, init, feats = compute_hashes(lr_y, cfg, counter, timer)
+    sparse_offsets = model.metadata.get("sparse_offsets")
+    if sparse_offsets is not None:
+        sparse_offsets = [tuple(o) for o in sparse_offsets]
+        phases = filter_polyphase_sparse(lr_y, hash_map, weights, sparse_offsets, opts.tile_rows, timer)
+    else:
+        # Infer filter_size from weights shape (T = fs^2)
+        T = weights.shape[1]
+        fs = int(round(T ** 0.5))
+        if fs * fs != T:
+            raise ValueError(f"weights.shape[1]={T} is not a perfect square; "
+                             "provide sparse_offsets in model.metadata for non-square kernels")
+        phases = filter_polyphase(lr_y, hash_map, weights, fs, opts.tile_rows, timer)
+    with timer.stage("output_interleave"):
+        raw = interleave_phases(phases)
+    weight, final = None, raw
+    if opts.blend != "none":
+        if init is None:
+            with timer.stage("interpolation"):
+                init = upscale(lr_y, 2, cfg.interpolation)
+            info["hr_luma_materialized_for_blend"] = True
+        with timer.stage("census_blending"):
+            weight = (cen.structure_weight(init, bp.census_threshold, bp.lcc_saturation)
+                      if opts.blend == "structure"
+                      else cen.hamming_weight(init, raw, bp.census_threshold, bp.hamming_max))
+            final = cen.blend(init, raw, weight)
+    if opts.back_projection_iterations:
+        with timer.stage("back_projection"):
+            final = back_project(final, lr_y, 2, opts.back_projection_iterations,
+                                 opts.back_projection_beta, opts.degradation)
+        info["back_projection_hr_buffers"] = True
+    info["hr_initial_luma_materialized"] = init is not None
+    info["feature_evaluations"] = counter.evaluations
+    res = PolyphaseResult(raw, final, weight, hash_map, counter, info)
     return res
 
 

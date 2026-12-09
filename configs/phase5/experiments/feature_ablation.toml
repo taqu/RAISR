@@ -1,0 +1,75 @@
+# Feature ablation configuration for Stage F (§25).
+# Train independent filter banks for every feature combination.
+# All use the same kernel and hash capacity; only enabled features change.
+
+[experiment]
+stage = "F"
+kernel = "s25"               # update to shortlisted kernel after Stage D
+angle_bins = 8               # update to shortlisted config after Stage E
+strength_bins = 3
+coherence_bins = 2
+solver_id = "S3"
+output_dir = "outputs/phase5/feature_ablation"
+
+# All features enabled (reference)
+[[ablations]]
+id = "F_all"
+angle = true
+strength = true
+coherence = true
+notes = "Full V3 feature set"
+
+[[ablations]]
+id = "F_angle_strength"
+angle = true
+strength = true
+coherence = false
+
+[[ablations]]
+id = "F_angle_coherence"
+angle = true
+strength = false
+coherence = true
+
+[[ablations]]
+id = "F_strength_coherence"
+angle = false
+strength = true
+coherence = true
+
+[[ablations]]
+id = "F_angle_only"
+angle = true
+strength = false
+coherence = false
+
+[[ablations]]
+id = "F_strength_only"
+angle = false
+strength = true
+coherence = false
+
+[[ablations]]
+id = "F_coherence_only"
+angle = false
+strength = false
+coherence = true
+
+[[ablations]]
+id = "F_none"
+angle = false
+strength = false
+coherence = false
+notes = "Non-adaptive learned 4-phase filter; diagnostic lower bound only"
+
+[validation]
+# For each ablation, compare specialized shader (disabled features removed)
+# against generic shader (all features computed but ignored).
+# Require identical hash selection and reconstruction within tolerance.
+verify_specialized_vs_generic = true
+tolerance = 1.0e-5
+
+[report]
+include_psnr = true
+include_gpu_speedup = true
+include_dxil_inspection_note = true

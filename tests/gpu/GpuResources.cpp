@@ -1,13 +1,130 @@
 #include "GpuResources.h"
 
 #include <algorithm>
+#include <bit>
 #include <cstring>
 #include <stdexcept>
 
 #include "raisr/ShaderParameters.h"
 
 namespace gpu {
+
+DXGI_FORMAT ToDxgi(raisr::TextureFormat fmt)
+{
+    switch (fmt)
+    {
+    case raisr::TextureFormat::Rgba32F: return DXGI_FORMAT_R32G32B32A32_FLOAT;
+    case raisr::TextureFormat::Rgba16F: return DXGI_FORMAT_R16G16B16A16_FLOAT;
+    case raisr::TextureFormat::Rgba8:   return DXGI_FORMAT_R8G8B8A8_UNORM;
+    }
+    return DXGI_FORMAT_UNKNOWN;
+}
+
 namespace {
+
+// Convert a tightly-packed rgba32f buffer to the target texture format for upload.
+// Returns a byte buffer with bytesPerPixel-per-pixel packing.
+std::vector<uint8_t> PackRgba(const std::vector<float>& rgba, raisr::TextureFormat fmt)
+{
+    const size_t n = rgba.size() / 4;
+    if (fmt == raisr::TextureFormat::Rgba32F)
+    {
+        std::vector<uint8_t> out(rgba.size() * 4);
+        std::memcpy(out.data(), rgba.data(), out.size());
+        return out;
+    }
+    if (fmt == raisr::TextureFormat::Rgba16F)
+    {
+        std::vector<uint8_t> out(n * 8);
+        for (size_t i = 0; i < n; ++i)
+        {
+            for (int c = 0; c < 4; ++c)
+            {
+                // IEEE 754 fp32 -> fp16 conversion (round-to-nearest-even).
+                uint32_t f32;
+                std::memcpy(&f32, &rgba[4 * i + c], 4);
+                uint32_t sign = (f32 >> 31) & 0x1u;
+                int exp = static_cast<int>((f32 >> 23) & 0xFFu) - 127;
+                uint32_t mant = f32 & 0x7FFFFFu;
+                uint16_t f16;
+                if (exp >= 16)        { f16 = static_cast<uint16_t>((sign << 15) | 0x7C00u); }   // inf/overflow
+                else if (exp < -24)   { f16 = static_cast<uint16_t>(sign << 15); }                // underflow -> zero
+                else if (exp < -14)
+                {
+                    uint32_t shift = static_cast<uint32_t>(-(exp + 14));
+                    uint32_t m = (mant | 0x800000u) >> (shift + 1);
+                    uint32_t round = (mant | 0x800000u) >> shift & 1u;
+                    f16 = static_cast<uint16_t>((sign << 15) | (uint16_t)(m + round));
+                }
+                else
+                {
+                    uint32_t e16 = static_cast<uint32_t>(exp + 15);
+                    uint32_t m16 = mant >> 13;
+                    uint32_t round = (mant >> 12) & 1u;
+                    f16 = static_cast<uint16_t>((sign << 15) | (e16 << 10) | (m16 + round));
+                }
+                std::memcpy(&out[8 * i + 2 * c], &f16, 2);
+            }
+        }
+        return out;
+    }
+    // Rgba8: clamp to [0,1], convert to UNORM
+    std::vector<uint8_t> out(n * 4);
+    for (size_t i = 0; i < n; ++i)
+        for (int c = 0; c < 4; ++c)
+        {
+            float v = rgba[4 * i + c];
+            v = v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
+            out[4 * i + c] = static_cast<uint8_t>(v * 255.f + 0.5f);
+        }
+    return out;
+}
+
+// Expand packed readback bytes to rgba32f floats.
+std::vector<float> UnpackRgba(const std::vector<uint8_t>& raw, raisr::TextureFormat fmt, uint32_t nPixels)
+{
+    std::vector<float> out(static_cast<size_t>(nPixels) * 4);
+    if (fmt == raisr::TextureFormat::Rgba32F)
+    {
+        std::memcpy(out.data(), raw.data(), nPixels * 16);
+        return out;
+    }
+    if (fmt == raisr::TextureFormat::Rgba16F)
+    {
+        for (uint32_t i = 0; i < nPixels; ++i)
+            for (int c = 0; c < 4; ++c)
+            {
+                uint16_t f16;
+                std::memcpy(&f16, &raw[8 * i + 2 * c], 2);
+                // fp16 -> fp32
+                uint32_t sign = (f16 >> 15) & 0x1u;
+                uint32_t exp  = (f16 >> 10) & 0x1Fu;
+                uint32_t mant = f16 & 0x3FFu;
+                uint32_t f32;
+                if (exp == 0x1Fu)      { f32 = (sign << 31) | 0x7F800000u | (mant << 13); }   // inf/nan
+                else if (exp == 0)     { f32 = (sign << 31) | (mant ? ((127 - 14 - 1) << 23) | (mant << 13) : 0u); }  // denorm/zero
+                else                   { f32 = (sign << 31) | ((exp + 112u) << 23) | (mant << 13); }
+                std::memcpy(&out[4 * i + c], &f32, 4);
+            }
+        return out;
+    }
+    // Rgba8 UNORM -> [0,1]
+    for (uint32_t i = 0; i < nPixels; ++i)
+        for (int c = 0; c < 4; ++c)
+            out[4 * i + c] = raw[4 * i + c] / 255.f;
+    return out;
+}
+
+// Set a D3D12 object name (UTF-16 from ASCII; noop if name is empty or pObject is nullptr).
+void NameObject(ID3D12Object* obj, const char* name)
+{
+    if (!obj || !name || !name[0]) return;
+    int n = MultiByteToWideChar(CP_UTF8, 0, name, -1, nullptr, 0);
+    if (n <= 0) return;
+    std::vector<wchar_t> w(static_cast<size_t>(n));
+    MultiByteToWideChar(CP_UTF8, 0, name, -1, w.data(), n);
+    obj->SetName(w.data());
+}
 
 D3D12_RESOURCE_BARRIER Transition(ID3D12Resource* r, D3D12_RESOURCE_STATES from, D3D12_RESOURCE_STATES to)
 {
@@ -149,8 +266,15 @@ void RaisrSession::SetInput(uint32_t w, uint32_t h, const std::vector<float>& rg
     {
         rgba[4 * i + 0] = rgb[3 * i + 0]; rgba[4 * i + 1] = rgb[3 * i + 1]; rgba[4 * i + 2] = rgb[3 * i + 2]; rgba[4 * i + 3] = 1.0f;
     }
-    input_ = ctx_.CreateTexture2D(w, h, DXGI_FORMAT_R32G32B32A32_FLOAT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
-    output_ = ctx_.CreateTexture2D(2 * w, 2 * h, DXGI_FORMAT_R32G32B32A32_FLOAT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    const DXGI_FORMAT inFmt  = ToDxgi(cfg_.inputFormat);
+    const DXGI_FORMAT outFmt = ToDxgi(cfg_.outputFormat);
+    input_ = ctx_.CreateTexture2D(w, h, inFmt, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    output_ = ctx_.CreateTexture2D(2 * w, 2 * h, outFmt, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    if (!cfg_.sessionName.empty())
+    {
+        NameObject(input_.Get(),  (cfg_.sessionName + ".Input.LR").c_str());
+        NameObject(output_.Get(), (cfg_.sessionName + ".Output.HR").c_str());
+    }
     hash_.Reset();
     if (fixed) hash_ = ctx_.CreateTexture2D(w, h, DXGI_FORMAT_R32_UINT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
     dbgFloat_.Reset();
@@ -171,7 +295,9 @@ void RaisrSession::SetInput(uint32_t w, uint32_t h, const std::vector<float>& rg
 
     allocator_->Reset();
     list_->Reset(allocator_.Get(), nullptr);
-    ctx_.RecordTextureUpload(list_.Get(), input_.Get(), keepAlive_[0], rgba.data(), 16);
+    std::vector<uint8_t> inputPacked = PackRgba(rgba, cfg_.inputFormat);
+    const uint32_t inBpp = raisr::BytesPerPixel(cfg_.inputFormat);
+    ctx_.RecordTextureUpload(list_.Get(), input_.Get(), keepAlive_[0], inputPacked.data(), inBpp);
     D3D12_RESOURCE_BARRIER barriers[2];
     uint32_t nb = 0;
     barriers[nb++] = Transition(input_.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
@@ -191,10 +317,10 @@ void RaisrSession::SetInput(uint32_t w, uint32_t h, const std::vector<float>& rg
 void RaisrSession::WriteDescriptors()
 {
     ID3D12Device* d = ctx_.Device();
-    SrvTexture(d, input_.Get(), DXGI_FORMAT_R32G32B32A32_FLOAT, Slot(heap_.Get(), descriptorSize_, 0));
+    SrvTexture(d, input_.Get(), ToDxgi(cfg_.inputFormat), Slot(heap_.Get(), descriptorSize_, 0));
     SrvStructured(d, weights_.Get(), cfg_.hashCount * cfg_.taps, 16, Slot(heap_.Get(), descriptorSize_, 1));
     SrvTexture(d, hash_.Get(), DXGI_FORMAT_R32_UINT, Slot(heap_.Get(), descriptorSize_, 2));         // null when not in fixed-hash mode
-    UavTexture(d, output_.Get(), DXGI_FORMAT_R32G32B32A32_FLOAT, Slot(heap_.Get(), descriptorSize_, kSrvCount + 0));
+    UavTexture(d, output_.Get(), ToDxgi(cfg_.outputFormat), Slot(heap_.Get(), descriptorSize_, kSrvCount + 0));
     UavStructured(d, dbgFloat_.Get(), width_ * height_ * raisr::kDebugFloatStride, 4, Slot(heap_.Get(), descriptorSize_, kSrvCount + 1));
     UavStructured(d, dbgUint_.Get(), width_ * height_ * raisr::kDebugUintStride, 4, Slot(heap_.Get(), descriptorSize_, kSrvCount + 2));
 }
@@ -256,9 +382,10 @@ DispatchOutput RaisrSession::Dispatch()
     DispatchOutput out;
     out.outputWidth = 2 * width_;
     out.outputHeight = 2 * height_;
-    std::vector<uint8_t> raw = MapReadbackTexture(outRb.Get(), fp, out.outputWidth, out.outputHeight, 16);
-    out.rgba.resize(raw.size() / 4);
-    std::memcpy(out.rgba.data(), raw.data(), raw.size());
+    out.outputFormat = cfg_.outputFormat;
+    const uint32_t outBpp = raisr::BytesPerPixel(cfg_.outputFormat);
+    std::vector<uint8_t> raw = MapReadbackTexture(outRb.Get(), fp, out.outputWidth, out.outputHeight, outBpp);
+    out.rgba = UnpackRgba(raw, cfg_.outputFormat, out.outputWidth * out.outputHeight);
     if (fRb)
     {
         std::vector<uint8_t> f = MapReadbackBuffer(fRb.Get(), fBytes), u = MapReadbackBuffer(uRb.Get(), uBytes);

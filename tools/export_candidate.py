@@ -43,7 +43,8 @@ def main(argv=None) -> int:
                 features=dict(m.config.features.__dict__ if hasattr(m.config.features, "__dict__") else {}) or md.get("features"),
                 required_lr_halo=md.get("required_lr_halo"), boundary=md.get("boundary", "clamp"),
                 coordinate_convention=md.get("coordinate_convention", "half_pixel"), color_conversion=md.get("color_conversion"),
-                output_clamp="[0,1] after filtering (luma); chroma bilinear", hash_mode=md.get("hash_mode"),
+                output_clamp="saturate(YCbCr->RGB) clips reconstructed RGB to [0,1]; raw luma is not clamped before colour conversion; alpha=1",
+                hash_mode=md.get("hash_mode"),
                 solver=md.get("solver_configuration"), threshold_policy="frozen in this file; training split only",
                 note="FP32 table is the storage format; accumulate in FP32 or FP32 FMA on the GPU (to be validated in Phase 3)")
     (out / "metadata.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")

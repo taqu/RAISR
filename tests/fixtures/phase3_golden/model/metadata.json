@@ -38,7 +38,7 @@
   "boundary": "clamp",
   "coordinate_convention": "half_pixel: lr = (hr + 0.5)/2 - 0.5, origin upper-left, [y,x]",
   "color_conversion": "BT.601 full-range YCbCr; chroma: phase-specific bilinear",
-  "output_clamp": "[0,1] after filtering (luma); chroma bilinear",
+  "output_clamp": "saturate(YCbCr->RGB) clips reconstructed RGB to [0,1]; raw luma is not clamped before colour conversion; alpha=1",
   "hash_mode": "auto",
   "solver": {
     "mode": "prior",

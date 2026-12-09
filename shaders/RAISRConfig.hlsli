@@ -22,6 +22,13 @@
 #define RAISR_ACCUM_MAD 1
 #endif
 
+// RAISR_SPARSE: defined (non-zero) when the model uses an explicit tap-offset list
+// (Phase 5 sparse kernels: D13, K17, N21, etc.).  For dense models this is 0 and
+// RAISR_FILTER_TAPS == RAISR_FILTER_SIZE * RAISR_FILTER_SIZE must hold.
+#ifndef RAISR_SPARSE
+#define RAISR_SPARSE 0
+#endif
+
 // ---- static validation ---------------------------------------------------------------------------------------------
 #if RAISR_SCALE != 2
 #error "RAISR shader supports scale 2 only"
@@ -29,8 +36,9 @@
 #if (RAISR_FILTER_SIZE % 2) == 0 || (RAISR_TENSOR_WINDOW % 2) == 0
 #error "filter size and tensor window must be odd"
 #endif
-#if RAISR_FILTER_TAPS != (RAISR_FILTER_SIZE * RAISR_FILTER_SIZE)
-#error "RAISR_FILTER_TAPS inconsistent with RAISR_FILTER_SIZE"
+// Dense-only check: for sparse kernels RAISR_FILTER_TAPS < RAISR_FILTER_SIZE^2 is intentional.
+#if !RAISR_SPARSE && RAISR_FILTER_TAPS != (RAISR_FILTER_SIZE * RAISR_FILTER_SIZE)
+#error "Dense mode: RAISR_FILTER_TAPS inconsistent with RAISR_FILTER_SIZE (use -D RAISR_SPARSE=1 for sparse kernels)"
 #endif
 #if RAISR_MODE < 0 || RAISR_MODE > 3
 #error "RAISR_MODE must be 0..3"

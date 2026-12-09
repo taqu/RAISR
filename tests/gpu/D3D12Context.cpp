@@ -300,4 +300,72 @@ std::vector<std::string> D3D12Context::DrainDebugErrors()
     return out;
 }
 
+namespace {
+// Helper: query D3D12_FEATURE_DATA_FORMAT_SUPPORT for a DXGI format and check support bits.
+bool CheckFormatBits(ID3D12Device* dev, DXGI_FORMAT fmt, D3D12_FORMAT_SUPPORT1 req1, D3D12_FORMAT_SUPPORT2 req2)
+{
+    D3D12_FEATURE_DATA_FORMAT_SUPPORT fs = {fmt, D3D12_FORMAT_SUPPORT1_NONE, D3D12_FORMAT_SUPPORT2_NONE};
+    if (FAILED(dev->CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT, &fs, sizeof(fs)))) return false;
+    if (req1 != D3D12_FORMAT_SUPPORT1_NONE && (fs.Support1 & req1) != req1) return false;
+    if (req2 != D3D12_FORMAT_SUPPORT2_NONE && (fs.Support2 & req2) != req2) return false;
+    return true;
+}
+}  // namespace
+
+bool D3D12Context::SupportsTextureSrv(raisr::TextureFormat fmt) const
+{
+    // SRV texture2d (non-pixel shader readable) + typed load via Load()
+    DXGI_FORMAT f = DXGI_FORMAT_UNKNOWN;
+    switch (fmt)
+    {
+    case raisr::TextureFormat::Rgba32F: f = DXGI_FORMAT_R32G32B32A32_FLOAT; break;
+    case raisr::TextureFormat::Rgba16F: f = DXGI_FORMAT_R16G16B16A16_FLOAT; break;
+    case raisr::TextureFormat::Rgba8:   f = DXGI_FORMAT_R8G8B8A8_UNORM; break;
+    }
+    return CheckFormatBits(device_.Get(), f,
+        static_cast<D3D12_FORMAT_SUPPORT1>(D3D12_FORMAT_SUPPORT1_TEXTURE2D | D3D12_FORMAT_SUPPORT1_SHADER_LOAD),
+        D3D12_FORMAT_SUPPORT2_NONE);
+}
+
+bool D3D12Context::SupportsTextureUav(raisr::TextureFormat fmt) const
+{
+    DXGI_FORMAT f = DXGI_FORMAT_UNKNOWN;
+    switch (fmt)
+    {
+    case raisr::TextureFormat::Rgba32F: f = DXGI_FORMAT_R32G32B32A32_FLOAT; break;
+    case raisr::TextureFormat::Rgba16F: f = DXGI_FORMAT_R16G16B16A16_FLOAT; break;
+    case raisr::TextureFormat::Rgba8:   f = DXGI_FORMAT_R8G8B8A8_UNORM; break;
+    }
+    return CheckFormatBits(device_.Get(), f, D3D12_FORMAT_SUPPORT1_TYPED_UNORDERED_ACCESS_VIEW,
+        D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE);
+}
+
+bool D3D12Context::SupportsTypedUavLoad(raisr::TextureFormat fmt) const
+{
+    DXGI_FORMAT f = DXGI_FORMAT_UNKNOWN;
+    switch (fmt)
+    {
+    case raisr::TextureFormat::Rgba32F: f = DXGI_FORMAT_R32G32B32A32_FLOAT; break;
+    case raisr::TextureFormat::Rgba16F: f = DXGI_FORMAT_R16G16B16A16_FLOAT; break;
+    case raisr::TextureFormat::Rgba8:   f = DXGI_FORMAT_R8G8B8A8_UNORM; break;
+    }
+    return CheckFormatBits(device_.Get(), f, D3D12_FORMAT_SUPPORT1_TYPED_UNORDERED_ACCESS_VIEW,
+        D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD);
+}
+
+std::string D3D12Context::FormatSupportReport() const
+{
+    std::ostringstream ss;
+    ss << "Format support report:\n";
+    for (auto fmt : {raisr::TextureFormat::Rgba32F, raisr::TextureFormat::Rgba16F, raisr::TextureFormat::Rgba8})
+    {
+        ss << "  " << raisr::ToString(fmt)
+           << "  SRV=" << (SupportsTextureSrv(fmt) ? "yes" : "NO")
+           << "  UAV_store=" << (SupportsTextureUav(fmt) ? "yes" : "NO")
+           << "  UAV_load=" << (SupportsTypedUavLoad(fmt) ? "yes" : "NO")
+           << "\n";
+    }
+    return ss.str();
+}
+
 }  // namespace gpu
