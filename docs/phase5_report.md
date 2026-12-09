@@ -481,8 +481,134 @@ Full experiment: `experiments/phase5/select_profiles.py`.
 4. `raisr.evaluation` package shadowed `evaluation.py`; fixed by moving `evaluate()` to `evaluation/harness.py` with `..` relative imports, and re-exporting from `__init__.py`.
 5. Missing `scikit-image` and `threadpoolctl` packages installed (required by metrics and parallel training modules).
 
-**Pre-existing failures (not regressions):**
-- `test_cli_errors_and_help` and `test_cli_commands_and_errors`: require `raisr` package installed as editable (`pip install -e .`); subprocess calls fail without installation. These are not regressions from Phase 5.2 changes.
+**Phase 5.3 (2026-12-10):** `pip install -e .` resolves the subprocess failures. After editable install: 473 passed, 73 skipped, 0 failed.
+
+---
+
+## 35b. Phase 5.3 — Joint Configuration Search Results
+
+**Status: EXECUTED (2026-12-10). Dataset: 520-image synthetic, evaluated on val (78) and test (104).**
+
+11 joint kernel × hash configurations trained with S3 solver (prior=1e-3, dc=True):
+
+| ID | Kernel | A×S×C | Hash | Taps | Coeff bytes | PSNR val | SSIM val | PSNR test | Δ vs J0 (val) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| J0 | S25 | 8×3×2 | 48 | 25 | 19200 | **27.3772** | 0.8881 | 26.638 | — |
+| J1 | S25 | 8×2×2 | 32 | 25 | 12800 | 27.2597 | 0.8831 | 26.670 | -0.117 dB |
+| J2 | S25 | 8×2×1 | 16 | 25 | 6400 | 27.1948 | 0.8839 | 26.593 | -0.182 dB |
+| J3 | D13 | 8×3×2 | 48 | 13 | 9984 | 27.0955 | 0.8830 | 26.389 | -0.282 dB |
+| J4 | D13 | 8×2×2 | 32 | 13 | 6656 | 26.9774 | 0.8789 | 26.451 | -0.400 dB |
+| J5 | D13 | 8×2×1 | 16 | 13 | 3328 | 26.9331 | 0.8776 | 26.392 | -0.444 dB |
+| J6 | D13 | 4×2×1 | 8 | 13 | 1664 | 26.9362 | 0.8781 | 26.405 | -0.441 dB |
+| J7 | D13 | 8×1×1 | 8 | 13 | 1664 | 26.9874 | 0.8825 | 26.332 | -0.390 dB |
+| J8 | S9 | 4×2×1 | 8 | 9 | 1152 | 26.7458 | 0.8777 | 26.179 | -0.631 dB |
+| J9 | D13 | 1×1×1 | 1 | 13 | 208 | 26.8033 | 0.8780 | 26.198 | -0.574 dB |
+| J10 | S9 | 1×1×1 | 1 | 9 | 144 | 26.3197 | 0.8724 | 25.744 | -1.057 dB |
+
+All DC residuals < 1.5e-13 (FP64 master). FP32 export residuals < 1.2e-7.
+
+**Key findings:**
+- J3 (D13 / 8×3×2): −0.28 dB vs J0 at 48% coefficient storage (9984 vs 19200 bytes)
+- J6 (D13 / 4×2×1): −0.44 dB at 8.7% storage (1664 bytes) — extreme efficiency candidate
+- J9 (D13 / 1×1×1): −0.57 dB at 1.1% storage (208 bytes) — non-adaptive sparse
+- J7 vs J6 on val: J7 (8×1×1) marginally outperforms J6 (4×2×1) at same storage
+- J10 (S9 non-adaptive): −1.06 dB — substantial quality penalty
+
+## 35c. Phase 5.3 — Solver Comparison (520-image dataset)
+
+**Status: EXECUTED (2026-12-10). Common accumulator: S25 8×3×2, 338 training images.**
+
+| Solver | Mode | DC | Prior | Moment | PSNR val | SSIM val | DC fp64 | DC fp32 |
+|---|---|---|---|---|---:|---:|---:|---:|
+| S0 | reference | No | — | No | 27.382 | 0.8849 | 9.26e-3 | 9.26e-3 |
+| S1 | prior 1e-3 | No | 1e-3 | No | 27.374 | 0.8880 | 9.20e-3 | 9.20e-3 |
+| S2 | reference | Yes | — | No | 27.385 | 0.8850 | 3.18e-14 | 2.09e-7 |
+| S3 | prior 1e-3 | Yes | 1e-3 | No | **27.377** | **0.8881** | 7.55e-15 | 7.88e-8 |
+| S4 | prior 1e-3 | Yes | 1e-3 | Yes | 27.372 | 0.8882 | 2.16e-14 | 9.31e-8 |
+
+**Finding:** S0–S4 spread only 0.013 dB on validation PSNR. S2 marginally best in PSNR alone (+0.008 dB vs S3), but S3 provides better conditioning and regularization. S3 confirmed as preferred solver.
+
+## 35d. Phase 5.3 — Constraint Precision
+
+**Status: MEASURED. See `outputs/phase5/solver_search/constraint_residuals.csv`.**
+
+| Model | DC fp64 master | DC fp32 (fp64 sum) | DC fp32 (fp32 sum) | Moment X | Moment Y |
+|---|---:|---:|---:|---:|---:|
+| S0 | 1.017e-2 | 1.017e-2 | 1.017e-2 | — | — |
+| S1 | 1.025e-2 | 1.025e-2 | 1.025e-2 | — | — |
+| S2 | 2.42e-14 | 9.54e-7 | 4.77e-7 | — | — |
+| S3 | 3.84e-14 | 3.58e-7 | 1.19e-7 | — | — |
+| S4 | 4.29e-14 | 2.38e-7 | 1.19e-7 | 8.9e-13 | 1.1e-12 |
+| s9 (kernel) | N/A (fp32) | 9.3e-8 | 2.4e-7 | — | — |
+| d13 (kernel) | N/A (fp32) | 7.5e-8 | 2.4e-7 | — | — |
+| k17 (kernel) | N/A (fp32) | 1.2e-7 | 3.6e-7 | — | — |
+| n21 (kernel) | N/A (fp32) | 1.2e-7 | 3.0e-7 | — | — |
+| s25 (kernel) | 3.84e-14 | 1.6e-7 | 3.6e-7 | — | — |
+
+**Note:** S9/D13/K17/N21 weights were saved as FP32 during kernel search; FP64 master not preserved.
+FP32 summation of FP32 coefficients produces residuals up to ~3.6e-7 (quantization from FP64→FP32 conversion).
+
+## 35e. Phase 5.3 — Bootstrap Statistical Validation
+
+**Status: EXECUTED. 1000 bootstrap iterations, 95% CI, relative to J0.**
+
+| Config | Mean Δ PSNR (dB) | 95% CI | Regression freq | Worst regression |
+|---|---:|---|---:|---:|
+| J0 | 0.000 | [0.000, 0.000] | — | — |
+| J1 | -0.118 | [-0.208, -0.033] | 53.8% | -1.38 dB |
+| J2 | -0.182 | [-0.262, -0.107] | 70.5% | -1.83 dB |
+| J3 | -0.282 | [-0.446, -0.169] | 91.0% | -5.29 dB |
+| J7 | (see confidence_intervals.json) | | | |
+
+All CI bounds exclude 0.0 for J1–J10. Differences are statistically significant at 95% level.
+J3 worst-image regression of −5.29 dB warrants investigation for structured content.
+
+## 35f. Phase 5.3 — CPU Frontier
+
+**Status: GENERATED. See `outputs/phase5/final/cpu_frontier.json`.**
+
+Non-dominated candidates (PSNR vs coefficient bytes):
+
+| Config | Kernel | Coeff bytes | PSNR val | Notes |
+|---|---|---:|---:|---|
+| J0 | S25 8×3×2 | 19200 | 27.377 | Reference |
+| J3 | D13 8×3×2 | 9984 | 27.096 | -0.28 dB, 48% storage |
+| J7 | D13 8×1×1 | 1664 | 26.987 | angle-only; 8.7% storage |
+| J9 | D13 1×1×1 | 208 | 26.803 | non-adaptive; 1.1% storage |
+
+J4 and J5 are dominated by J3+J7 respectively.
+
+## 35g. Phase 5.3 — Phase 6 Candidates
+
+**Status: SELECTED. See `outputs/phase5/final/phase6_candidates.json`.**
+
+| ID | Kernel | Hash | Coeff bytes | PSNR val | GPU status |
+|---|---|---:|---:|---:|---|
+| J0 | S25 8×3×2 | 48 | 19200 | 27.377 | PENDING_HARDWARE |
+| J3 | D13 8×3×2 | 48 | 9984 | 27.096 | PENDING_HARDWARE |
+| J7 | D13 8×1×1 | 8 | 1664 | 26.987 | PENDING_HARDWARE |
+| J9 | D13 1×1×1 | 1 | 208 | 26.803 | PENDING_HARDWARE |
+
+GPU execution package: `scripts/Run-Phase5GpuValidation.ps1`
+
+## 35h. Phase 5.3 — Workstation Execution Package
+
+**Status: GENERATED. See `scripts/Run-Phase5GpuValidation.ps1`.**
+
+The script provides a reproducible execution procedure for Windows workstations with D3D12 hardware:
+- Detects CMake, DXC, Python + raisr package
+- Verifies model package and fixture availability
+- CMake Release build with shader compilation
+- C++ model loader tests
+- Phase 3 GPU regression suite
+- Phase 5 candidate GPU numerical validation commands
+- Phase 4.5 format experiments
+- Phase 5 GPU benchmarks
+- Result aggregation to `outputs/phase5/gpu_run/`
+
+Usage: `.\scripts\Run-Phase5GpuValidation.ps1 -DxcPath "C:\dxc\bin\x64\dxc.exe"`
+
+**GPU execution status: PENDING_HARDWARE.** No Direct3D 12 adapter available in current environment.
 
 ---
 
