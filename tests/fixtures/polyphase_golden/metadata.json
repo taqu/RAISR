@@ -1,0 +1,335 @@
+{
+  "description": "V3 (shared LR hash) golden data from reference/polyphase_scalar.py (pure Python loops)",
+  "generator": "tools/make_polyphase_golden.py",
+  "seed": 20241201,
+  "lr_size": [
+    11,
+    9
+  ],
+  "hr_size": [
+    22,
+    18
+  ],
+  "byte_order": "little-endian ('<' dtype strings)",
+  "arrays": {
+    "input_lr_rgb": {
+      "shape": [
+        9,
+        11,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "input_lr_luma": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "gradient_x": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "gradient_y": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "structure_tensor": {
+      "shape": [
+        9,
+        11,
+        3
+      ],
+      "dtype": "<f8"
+    },
+    "eigenvalues": {
+      "shape": [
+        9,
+        11,
+        2
+      ],
+      "dtype": "<f8"
+    },
+    "angle": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "strength": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "coherence": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<f8"
+    },
+    "angle_bin": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<i4"
+    },
+    "strength_bin": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<i4"
+    },
+    "coherence_bin": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<i4"
+    },
+    "hash": {
+      "shape": [
+        9,
+        11
+      ],
+      "dtype": "<i4"
+    },
+    "selected_patch_coords": {
+      "shape": [
+        8,
+        2
+      ],
+      "dtype": "<i4"
+    },
+    "selected_patches": {
+      "shape": [
+        8,
+        25
+      ],
+      "dtype": "<f8"
+    },
+    "weights_fp64": {
+      "shape": [
+        216,
+        25,
+        4
+      ],
+      "dtype": "<f8"
+    },
+    "weights_fp32": {
+      "shape": [
+        216,
+        25,
+        4
+      ],
+      "dtype": "<f4"
+    },
+    "output_phases": {
+      "shape": [
+        9,
+        11,
+        4
+      ],
+      "dtype": "<f8"
+    },
+    "output_hr_luma": {
+      "shape": [
+        18,
+        22
+      ],
+      "dtype": "<f8"
+    },
+    "output_hr_rgb": {
+      "shape": [
+        18,
+        22,
+        3
+      ],
+      "dtype": "<f4"
+    }
+  },
+  "boundary_cases": {
+    "constant": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 0,
+      "boundary_sensitive": false,
+      "note": ""
+    },
+    "horizontal_edge": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 116,
+      "boundary_sensitive": false,
+      "note": ""
+    },
+    "vertical_edge": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 8,
+      "boundary_sensitive": false,
+      "note": ""
+    },
+    "diagonal_edge": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 62,
+      "boundary_sensitive": false,
+      "note": ""
+    },
+    "random": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 141,
+      "boundary_sensitive": false,
+      "note": ""
+    },
+    "nearly_isotropic": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 6,
+      "boundary_sensitive": true,
+      "note": "A==C, B==0 at the center: coherence 0, angle degenerate"
+    },
+    "threshold_strength_below": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 2,
+      "boundary_sensitive": true,
+      "note": "strength within 1e-6 relative of strength_thresholds[0]"
+    },
+    "threshold_strength_above": {
+      "shape": [
+        11,
+        11
+      ],
+      "center_hash": 5,
+      "boundary_sensitive": true,
+      "note": "strength within 1e-6 relative of strength_thresholds[0]"
+    }
+  },
+  "phase_tensor": "output_phases[y][x][phase]; hr[2y + (phase>>1), 2x + (phase&1)] = output_phases[y,x,phase]",
+  "coordinate_conventions": {
+    "origin": "upper-left",
+    "indexing": "[y, x]",
+    "sample": "lr = (hr + 0.5)/2 - 0.5",
+    "boundary": "clamp-to-edge",
+    "phase": "phase = phase_y*2 + phase_x"
+  },
+  "coefficient_layout": {
+    "weights": "weights[hash][tap][phase]",
+    "flat_index": "((hash*taps + tap)*4 + phase)",
+    "tap_order": "row-major tap_y*filter_size + tap_x, center (r, r)",
+    "hash": "(angle*S + strength)*C + coherence"
+  },
+  "selected_patches": "selected_patches[i] is the clamp-padded 5x5 patch (row-major) centered on selected_patch_coords[i] = (y, x)",
+  "thresholds": {
+    "strength": [
+      0.001,
+      0.01
+    ],
+    "coherence": [
+      0.65,
+      0.92
+    ]
+  },
+  "tolerances": {
+    "coordinate_mapping": "exact",
+    "phase_indexing": "exact",
+    "hash": "exact for unambiguous cases",
+    "coefficient_ordering": "exact",
+    "fp64_scalar_vs_vectorized": "atol=1e-10 rtol=1e-8",
+    "fp32_runtime": "atol=1e-5 rtol=1e-5"
+  },
+  "config": {
+    "algorithm": "raisr_polyphase",
+    "interpolation": "bilinear",
+    "chroma_interpolation": "bilinear",
+    "color_space": "ycbcr_bt601_full",
+    "boundary": "clamp",
+    "coordinate_convention": "half_pixel",
+    "upscale": {
+      "factor": 2
+    },
+    "filter": {
+      "domain": "lr",
+      "size": 5
+    },
+    "features": {
+      "domain": "lr",
+      "gradient_operator": "central_difference",
+      "gradient_window": 3,
+      "gaussian_sigma": 1.0,
+      "angle_bins": 24,
+      "strength_bins": 3,
+      "coherence_bins": 3,
+      "strength_thresholds": [
+        0.001,
+        0.01
+      ],
+      "coherence_thresholds": [
+        0.65,
+        0.92
+      ],
+      "threshold_mode": "file",
+      "flat_epsilon": 1e-12,
+      "tensor_snap_rel": 1e-12
+    },
+    "degradation": {
+      "method": "bicubic",
+      "antialias": true,
+      "prefilter_sigma": 0.0
+    },
+    "train": {
+      "seed": 42,
+      "batch_size": 20000,
+      "max_images": 0,
+      "max_pixels_per_image": 0,
+      "max_samples": 0,
+      "checkpoint_every": 10,
+      "val_fraction": 0.1,
+      "test_fraction": 0.1
+    },
+    "solver": {
+      "mode": "reference",
+      "regularization": 0.0,
+      "min_samples": 250,
+      "rank_rtol": 1e-12
+    },
+    "blend": {
+      "census_threshold": 0.0,
+      "lcc_saturation": 3,
+      "hamming_max": 4
+    },
+    "back_projection": {
+      "iterations": 0,
+      "beta": 1.0
+    }
+  }
+}

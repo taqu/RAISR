@@ -1,4 +1,4 @@
-"""Thin wrapper around `raisr prepare` (see `raisr prepare --help`)."""
+"""Prepare a dataset manifest (wrapper for `raisr prepare`)."""
 import sys
 
 from raisr.cli import main

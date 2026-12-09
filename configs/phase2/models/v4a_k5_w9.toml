@@ -1,0 +1,64 @@
+# V4-A: LR 5x5, HR features, hash of the HR phase-0 tensor shared by the 4 phases
+algorithm = "raisr_polyphase"
+interpolation = "bilinear"
+chroma_interpolation = "bilinear"
+color_space = "ycbcr_bt601_full"
+boundary = "clamp"
+coordinate_convention = "half_pixel"
+
+[upscale]
+factor = 2
+
+[filter]
+domain = "lr"
+size = 5
+
+[features]
+domain = "hr"
+hash_mode = "anchor"
+gradient_operator = "central_difference"
+gradient_window = 9
+gaussian_sigma = 1.5
+angle_bins = 24
+strength_bins = 3
+coherence_bins = 3
+strength_thresholds = [2.0e-4, 2.0e-3]   # Phase 0 HR thresholds, shared by V2/V4 for a controlled comparison
+coherence_thresholds = [0.25, 0.5]
+threshold_mode = "fixed"
+flat_epsilon = 1.0e-12
+tensor_snap_rel = 1.0e-12
+
+[degradation]
+method = "bicubic"
+antialias = true
+prefilter_sigma = 0.0
+
+[train]
+seed = 42
+batch_size = 20000
+max_images = 0
+max_pixels_per_image = 0
+max_samples = 0
+checkpoint_every = 10
+val_fraction = 0.1
+test_fraction = 0.1
+
+[sampling]
+mode = "all_valid"
+weighting = "none"
+margin = 0
+
+[solver]
+mode = "reference"
+regularization = 0.0
+min_samples = 250
+rank_rtol = 1.0e-12
+
+[blend]
+census_threshold = 0.0
+lcc_saturation = 3
+hamming_max = 4
+
+[back_projection]
+iterations = 0
+beta = 1.0

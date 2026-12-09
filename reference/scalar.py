@@ -79,8 +79,10 @@ def tensor_scalar(gx: np.ndarray, gy: np.ndarray, size: int, sigma: float):
 def eigen_scalar(a: float, b: float, c: float, flat_eps: float, snap_rel: float):
     """Returns (lambda1, lambda2, angle, strength, coherence) for one pixel."""
     tr = a + c
-    if abs(b) <= snap_rel * tr:
+    snap = snap_rel * tr
+    if abs(b) <= snap:
         b = 0.0
+    isotropic = abs(a - c) <= snap and b == 0.0
     delta = math.sqrt((a - c) ** 2 + 4 * b * b)
     l1 = 0.5 * (tr + delta)
     l2 = max(0.5 * (tr - delta), 0.0)
@@ -89,7 +91,7 @@ def eigen_scalar(a: float, b: float, c: float, flat_eps: float, snap_rel: float)
     theta = 0.5 * math.atan2(2 * b, a - c)
     if theta < 0:
         theta += math.pi
-    if theta >= math.pi:
+    if theta >= math.pi or isotropic:
         theta = 0.0
     s1, s2 = math.sqrt(l1), math.sqrt(l2)
     coh = (s1 - s2) / (s1 + s2) if s1 + s2 > 0 else 0.0

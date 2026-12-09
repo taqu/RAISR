@@ -62,6 +62,27 @@ Configs: `configs/original_x2.toml` (canonical), `configs/smoke_test.toml` (5x5,
 [coordinates](docs/coordinate_conventions.md) · [model format](docs/model_format.md) ·
 [training](docs/training.md) · [evaluation](docs/evaluation.md) · [Phase 0 report](docs/phase0_report.md)
 
+## Phase 1: LR-domain polyphase RAISR
+
+Exact conversion (`raisr convert-model`), direct LR training (`raisr calibrate`, `raisr train --thresholds`),
+`raisr compare-models`, `raisr validate-conversion`, `raisr analyze-support`; configs `configs/polyphase_*.toml`;
+benchmark `benchmarks/benchmark_polyphase.py`. Docs: [algorithm](docs/polyphase_algorithm.md) ·
+[coordinates](docs/polyphase_coordinates.md) · [model format](docs/polyphase_model_format.md) ·
+[training](docs/polyphase_training.md) · [evaluation](docs/polyphase_evaluation.md) · [Phase 1 report](docs/phase1_report.md).
+The provisional quality budget for V3 5x5 was **not met** (see the report).
+
+## Phase 2: training pipeline, datasets, quality recovery
+
+Versioned dataset manifests (`raisr prepare --dataset-type`, `raisr validate-dataset`), deterministic parallel streaming
+training with checkpoint recovery (`raisr accumulate`, `raisr solve`), streaming calibration (`raisr calibrate --strategy`),
+bucket/conditioning analysis, paired-bootstrap `raisr compare-models --bootstrap-iterations`, V4/V5 feature variants and
+regularized solvers. Experiments: `experiments/run_experiment_suite.py`, `summarize_results.py`, `paired_claims.py`.
+Docs: [audit](docs/phase2_initial_audit.md) · [datasets](docs/dataset_pipeline.md) · [degradation](docs/degradation_models.md) ·
+[training](docs/scalable_training.md) · [regularization](docs/filter_regularization.md) · [features](docs/feature_ablation.md) ·
+[phase consistency](docs/phase_consistency.md) · [statistics](docs/statistical_evaluation.md) ·
+[Phase 3 recommendation](docs/phase3_recommendation.md) · [Phase 2 report](docs/phase2_report.md).
+All Phase 2 quality results use a synthetic dataset; production-candidate approval is **blocked** pending natural-image validation.
+
 ## Known limitations
 
 * Thresholds, Gaussian sigma, Census mappings and back-projection operators are not specified by the paper;

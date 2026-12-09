@@ -1,0 +1,58 @@
+# Polyphase smoke profile (tests only; NOT an evaluation profile)
+algorithm = "raisr_polyphase"
+interpolation = "bilinear"
+chroma_interpolation = "bilinear"
+color_space = "ycbcr_bt601_full"
+boundary = "clamp"
+coordinate_convention = "half_pixel"
+
+[upscale]
+factor = 2
+
+[filter]
+domain = "lr"
+size = 3
+
+[features]
+domain = "lr"
+gradient_operator = "central_difference"
+gradient_window = 3
+gaussian_sigma = 1.0
+angle_bins = 8
+strength_bins = 2
+coherence_bins = 2
+strength_thresholds = [1.0e-3]
+coherence_thresholds = [0.4]
+threshold_mode = "fixed"
+flat_epsilon = 1.0e-12
+tensor_snap_rel = 1.0e-12
+
+[degradation]
+method = "bicubic"
+antialias = true
+prefilter_sigma = 0.0
+
+[train]
+seed = 7
+batch_size = 5000
+max_images = 0
+max_pixels_per_image = 0
+max_samples = 0
+checkpoint_every = 2
+val_fraction = 0.2
+test_fraction = 0.2
+
+[solver]
+mode = "reference"      # reference | tikhonov | dc
+regularization = 0.0    # relative: reg * max(trace(Q)/taps, 1e-12) * I
+min_samples = 30
+rank_rtol = 1.0e-12
+
+[blend]
+census_threshold = 0.0
+lcc_saturation = 3
+hamming_max = 4
+
+[back_projection]
+iterations = 0
+beta = 1.0

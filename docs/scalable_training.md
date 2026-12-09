@@ -1,0 +1,10 @@
+# Scalable training
+
+- **Streaming accumulation.** Per work unit (image x transform) only the normal equations Q, V, target energy and counts are kept; no patch matrix outlives its chunk.
+- **Determinism.** Each unit's RNG is `default_rng([seed, unit_index])` (stateless). Units run in fixed-size chunks whose partial accumulators are merged **in chunk order**, so results do not depend on `--workers` (tested: 1 vs 2 workers give equal Q, V, counts).
+- **Parallelism.** `spawn` pool (Windows-safe), `--workers`, `--blas-threads` (env vars for children, threadpoolctl in the parent).
+- **Memory.** `--memory-budget MB`: one worker's footprint is estimated before starting (accumulator + patch matrices); too large raises `MemoryBudgetError`, otherwise the worker count is reduced and recorded.
+- **Checkpoints.** Written atomically, only after a chunk has been merged. Resume repeats an uncommitted chunk and never double counts (merge rejects duplicate unit ids). Compatibility keys: config, sampling, margin, augmentation, hash mode, dataset fingerprint.
+- **Sampling.** `all_valid`, `uniform_random`, `stratified_hash`, `stratified_strength`. With `weighting = "preserve"` each sample carries weight 1/p so the objective stays the full-population least squares; `"none"` deliberately emphasises rare buckets (documented, not hidden). Weighted accumulation equals sample repetition (tested); Kish effective counts are stored.
+- **Accumulator cache.** Key = config features + sampling + margin + seed + dataset fingerprint + unit ids + transforms; solver settings and filter size are *not* in the key. A smaller filter support is derived from a larger cached accumulator by sub-matrix selection only when margin and samples are identical (tested equal to independent accumulation).
+- **Calibration.** Streaming histograms (strength on a log axis, 8192 bins; coherence linear). Error bound strength <= 0.45 % relative, coherence <= 1.2e-4 absolute. Training split only. Degenerate distributions raise instead of producing non-monotone thresholds.

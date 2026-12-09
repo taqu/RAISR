@@ -17,17 +17,27 @@ from .inference import InferenceOptions, upscale_rgb
 from .interpolation import upscale
 from .metrics import evaluate_pair
 from .model import RaisrModel
+from .polyphase.inference import PolyphaseOptions, upscale_rgb as poly_upscale_rgb
+from .polyphase.model import PolyphaseModel
 
 ALL_METHODS = ("bilinear", "bicubic", "raisr", "raisr-structure", "raisr-hamming", "raisr-bp")
 ERROR_MAP_GAIN = 4.0  # error maps show 4*|error| clipped to [0,1] (visualization only)
 
 
-def run_method(method: str, lr: np.ndarray, model: RaisrModel | None, backend: str,
+def run_method(method: str, lr: np.ndarray, model: "RaisrModel | PolyphaseModel | None", backend: str,
                tile_rows: int, bp_iterations: int):
     if method in ("bilinear", "bicubic"):
         return np.clip(upscale(lr, 2, method), 0, 1).astype(np.float32), False
     if model is None:
         raise ValueError(f"method {method!r} requires a model")
+    if isinstance(model, PolyphaseModel):
+        blend = {"raisr": "none", "raisr-bp": "none", "raisr-structure": "structure",
+                 "raisr-hamming": "hamming"}[method]
+        bp = bp_iterations if method == "raisr-bp" else 0
+        popts = PolyphaseOptions(backend=backend, blend=blend, back_projection_iterations=bp,
+                                 tile_rows=tile_rows, degradation=model.config.degradation)
+        rgb, _ = poly_upscale_rgb(lr, model, popts)
+        return rgb, bp > 0
     cfg = model.config
     blend = {"raisr": "none", "raisr-bp": "none", "raisr-structure": "structure",
              "raisr-hamming": "hamming"}[method]
@@ -38,7 +48,7 @@ def run_method(method: str, lr: np.ndarray, model: RaisrModel | None, backend: s
     return rgb, bp > 0
 
 
-def evaluate(dataset_dir, split: str, methods: list[str], model: RaisrModel | None,
+def evaluate(dataset_dir, split: str, methods: list[str], model: "RaisrModel | PolyphaseModel | None",
              output_dir, border: int = 8, backend: str = "vectorized", tile_rows: int = 32,
              bp_iterations: int = 3, measure_memory: bool = False, model_id: str = "n/a",
              max_images: int = 0) -> dict:

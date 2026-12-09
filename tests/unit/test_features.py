@@ -156,3 +156,15 @@ def test_pixel_type_layout_tiles_and_crops():
     top = pixel_type_map(3, 8, 2, 0, 0)
     bot = pixel_type_map(5, 8, 2, 3, 0)
     np.testing.assert_array_equal(np.vstack([top, bot]), full)
+
+
+def test_isotropic_tensor_has_deterministic_angle():
+    """Orientation of an isotropic tensor is rounding noise; Phase 0 pins it to 0 (and scalar agrees)."""
+    for a_minus_c in (0.0, 3e-17, -3e-17):
+        for b in (0.0, 1e-17, -1e-17):
+            _, _, th, _, co = eigen_analysis(np.array(2.0 + a_minus_c), np.array(b), np.array(2.0), FC)
+            assert float(th) == 0.0 and float(co) == 0.0
+            assert S.eigen_scalar(2.0 + a_minus_c, b, 2.0, FC.flat_epsilon, FC.tensor_snap_rel)[2] == 0.0
+    # a genuinely anisotropic tensor keeps its orientation
+    _, _, th, _, _ = eigen_analysis(np.array(1.0), np.array(0.0), np.array(3.0), FC)
+    assert float(th) == pytest.approx(np.pi / 2)

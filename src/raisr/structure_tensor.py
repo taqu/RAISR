@@ -8,6 +8,8 @@ theta     = 0.5 * atan2(2B, A-C) in [0, pi)   (dominant GRADIENT direction)
 strength  = lambda1
 coherence = (sqrt(l1) - sqrt(l2)) / (sqrt(l1) + sqrt(l2))
 Flat pixels (lambda1 <= flat_epsilon): strength = coherence = angle = 0.
+Isotropic pixels (|A-C| and |B| <= tensor_snap_rel * trace): angle = 0 (deterministic; added in Phase 1
+after golden testing showed the orientation of an exactly isotropic tensor is rounding noise).
 """
 from __future__ import annotations
 
@@ -51,7 +53,9 @@ def eigen_analysis(A, B, C, cfg: FeatureConfig):
     if np.any(A * C - B * B < -1e-9 * np.maximum(tr, 1e-300) ** 2):
         raise ValueError("invalid structure tensor: not positive semi-definite")
     # snap rounding noise in B to exactly 0 so axis-aligned structure is deterministic
-    B = np.where(np.abs(B) <= cfg.tensor_snap_rel * tr, 0.0, B)
+    snap = cfg.tensor_snap_rel * tr
+    B = np.where(np.abs(B) <= snap, 0.0, B)
+    isotropic = (np.abs(A - C) <= snap) & (B == 0.0)   # orientation is rounding noise -> deterministic 0
     delta = np.sqrt((A - C) ** 2 + 4.0 * B * B)
     l1 = 0.5 * (tr + delta)
     l2 = np.maximum(0.5 * (tr - delta), 0.0)  # clamp rounding-induced negatives
@@ -59,6 +63,7 @@ def eigen_analysis(A, B, C, cfg: FeatureConfig):
     theta = 0.5 * np.arctan2(2.0 * B, A - C)
     theta = np.where(theta < 0, theta + np.pi, theta)
     theta = np.where(theta >= np.pi, 0.0, theta)
+    theta = np.where(isotropic, 0.0, theta)
     s1, s2 = np.sqrt(l1), np.sqrt(l2)
     den = s1 + s2
     coh = np.where(den > 0, (s1 - s2) / np.where(den > 0, den, 1.0), 0.0)

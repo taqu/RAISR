@@ -53,13 +53,14 @@ def accumulate_image(acc: NormalEquationAccumulator, lr_rgb, hr_rgb, cfg: RaisrC
 def train(cfg: RaisrConfig, dataset_dir: str | Path, output: str | Path | None = None,
           split: str = "train", checkpoint: str | Path | None = None, resume: bool = False,
           progress=None) -> RaisrModel:
-    manifest = load_manifest(dataset_dir)
-    entries = select_entries(manifest, split)
+    from .datasets.paired import open_dataset    # legacy directory or Phase 2 JSONL manifest
+    ds = open_dataset(dataset_dir)
+    entries = ds.entries(split, for_training=True)
     if not entries:
         raise ValueError(f"no images in split {split!r}")
     if cfg.train.max_images:
         entries = entries[:cfg.train.max_images]
-    fp = _split_fingerprint(manifest, entries, split)
+    fp = _split_fingerprint({"fingerprint": ds.fingerprint}, entries, split)
     cfgd = cfg.to_dict()
     taps = cfg.filter_size ** 2
     if resume:
@@ -76,16 +77,16 @@ def train(cfg: RaisrConfig, dataset_dir: str | Path, output: str | Path | None =
     t0 = time.perf_counter()
     since_ckpt = 0
     for idx, e in enumerate(entries):
-        if e["id"] in done:
+        if e["image_id"] in done:
             continue
         if cfg.train.max_samples and acc.accepted >= cfg.train.max_samples:
             break
-        lr, hr = load_pair(dataset_dir, e, cfg.scale)
+        lr, hr = ds.load_pair(e, cfg.scale)
         rng = np.random.default_rng([cfg.train.seed, idx])
         remaining = (cfg.train.max_samples - acc.accepted) if cfg.train.max_samples else None
         accumulate_image(acc, lr, hr, cfg, rng, remaining)
         acc.images += 1
-        acc.completed.append(e["id"])
+        acc.completed.append(e["image_id"])
         since_ckpt += 1
         ckpt_state = "off"
         if checkpoint and since_ckpt >= cfg.train.checkpoint_every:
@@ -125,5 +126,5 @@ def model_from_accumulator(acc: NormalEquationAccumulator, cfg: RaisrConfig, fin
 
 def _split_fingerprint(manifest: dict, entries: list[dict], split: str) -> str:
     import hashlib
-    key = [manifest["fingerprint"], split, [e["id"] for e in entries]]
+    key = [manifest["fingerprint"], split, [e.get("image_id", e.get("id")) for e in entries]]
     return hashlib.sha256(json.dumps(key).encode()).hexdigest()

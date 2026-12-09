@@ -1,0 +1,6 @@
+# V1: exact analytical conversion of a Phase 0 HR-domain model. No training.
+# The LR filter size is DERIVED from the interpolation support (11x11 HR -> 7x7 LR), never configured.
+[conversion]
+method = "exact-polyphase"
+sum_tolerance = 1.0e-10     # |sum(W_lr) - sum(K_hr)| <= tol * max(1, L1(K_hr))
+verify_oracle = true
