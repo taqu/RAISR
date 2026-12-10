@@ -30,7 +30,7 @@
 
 float4 LoadFilterWeightsSparse(uint hash, uint tap)
 {
-    return FilterWeights[hash * RAISR_FILTER_TAPS + tap];
+    return RAISRLoadWeights(hash, tap);
 }
 
 // Apply the sparse polyphase filter using the compile-time offset table.
@@ -38,14 +38,13 @@ float4 LoadFilterWeightsSparse(uint hash, uint tap)
 float4 ApplySparseFilter(LumaPatch patch, uint hash)
 {
     float4 result = 0.0f;
-    uint base = hash * RAISR_FILTER_TAPS;
 
     [unroll]
     for (uint tap = 0; tap < (uint)RAISR_FILTER_TAPS; ++tap)
     {
         int2 offset = RAISR_TAP_OFFSETS[tap];
         float sample = patch.values[RAISR_PATCH_INDEX(offset.x, offset.y)];
-        float4 w = FilterWeights[base + tap];
+        float4 w = RAISRLoadWeights(hash, tap);
 #if RAISR_ACCUM_MAD
         result = mad(sample, w, result);
 #else

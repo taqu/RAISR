@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -24,15 +25,29 @@ std::string Esc(const std::string& s)
     return o;
 }
 
-const char* ModeFile(uint32_t mode)
+// --shader-file NAME.dxil: run a different shader that shares the RAISR root signature (diagnostic / baseline shaders). Empty = normal selection.
+std::string g_shaderFileOverride;
+
+const char* ModeBase(uint32_t mode)
 {
     switch (mode)
     {
-    case kModeRaw: return "raisr_raw.dxil";
-    case kModeFixedHash: return "raisr_fixed_hash.dxil";
-    case kModeDebug: return "raisr_debug.dxil";
-    default: return "raisr_fixed_hash_debug.dxil";
+    case kModeRaw: return "raisr_raw";
+    case kModeFixedHash: return "raisr_fixed_hash";
+    case kModeDebug: return "raisr_debug";
+    default: return "raisr_fixed_hash_debug";
     }
+}
+
+// raisr_raw[.dxil] (fp32, RGBA32F)  |  raisr_raw_packed  |  raisr_raw_cbv  |  ..._rgba16f / _rgba8 for the practical output formats.
+std::string ModeFile(uint32_t mode, WeightStorage storage = WeightStorage::Fp32Structured, raisr::TextureFormat fmt = raisr::TextureFormat::Rgba32F)
+{
+    std::string n = ModeBase(mode);
+    if (storage == WeightStorage::PackedFp16) n += "_packed";
+    if (storage == WeightStorage::Fp32Cbv) n += "_cbv";
+    if (fmt == raisr::TextureFormat::Rgba16F) n += "_rgba16f";
+    if (fmt == raisr::TextureFormat::Rgba8) n += "_rgba8";
+    return n + ".dxil";
 }
 
 uint32_t ParseMode(const std::string& s)
@@ -44,11 +59,14 @@ uint32_t ParseMode(const std::string& s)
     throw std::runtime_error("unknown --mode '" + s + "' (raw | fixed-hash | debug | fixed-hash-debug)");
 }
 
-std::unique_ptr<RaisrSession> MakeSession(Environment& env, uint32_t mode)
+std::unique_ptr<RaisrSession> MakeSession(Environment& env, uint32_t mode, WeightStorage storage = WeightStorage::Fp32Structured,
+                                          raisr::TextureFormat fmt = raisr::TextureFormat::Rgba32F)
 {
     SessionConfig c;
     c.mode = mode;
-    c.dxil = ReadBinary(env.shaderDir / ModeFile(mode));
+    c.weightStorage = storage;
+    c.outputFormat = fmt;
+    c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, fmt) : g_shaderFileOverride));
     c.hashCount = static_cast<uint32_t>(env.model.meta.hashCount);
     c.taps = static_cast<uint32_t>(env.model.meta.Taps());
     c.angleBins = env.model.meta.angleBins; c.strengthBins = env.model.meta.strengthBins; c.coherenceBins = env.model.meta.coherenceBins;
@@ -62,6 +80,18 @@ struct Image
     uint32_t w = 0, h = 0;
     std::vector<float> rgb;
 };
+
+// If --packed-payload FILE is given, the bytes the harness uploads (its own binary16 conversion) must equal the Python-generated payload.
+void CheckPackedPayload(const RaisrSession& s, const CliOptions& opt)
+{
+    if (!opt.Has("packed-payload")) return;
+    if (s.PackedPayload().empty()) throw std::runtime_error("--packed-payload requires --weights packed");
+    std::vector<uint8_t> ref = ReadBinary(opt.Get("packed-payload"));
+    if (ref != s.PackedPayload())
+        throw std::runtime_error("harness binary16 payload differs from " + opt.Get("packed-payload") + " (" + std::to_string(ref.size()) + " vs " +
+                                 std::to_string(s.PackedPayload().size()) + " bytes)");
+    std::cout << "packed payload: " << ref.size() << " bytes identical to " << opt.Get("packed-payload") << "\n";
+}
 
 Image LoadImage(const fs::path& p)
 {
@@ -185,6 +215,7 @@ void LoadEnvironment(Environment& env, const fs::path& modelDir, const fs::path&
 
 int RunInference(Environment& env, const CliOptions& opt)
 {
+    g_shaderFileOverride = opt.Get("shader-file", "");
     const uint32_t mode = ParseMode(opt.Get("mode", opt.Flag("dump-intermediates") ? "debug" : "raw"));
     Image im = LoadImage(opt.Get("input"));
     std::vector<uint32_t> hashMap;
@@ -195,14 +226,16 @@ int RunInference(Environment& env, const CliOptions& opt)
         if (h.shape.size() != 2 || h.shape[0] != im.h || h.shape[1] != im.w) throw std::runtime_error("hash map shape must be (H, W) of the input");
         hashMap = NpyToUint32(h);
     }
-    auto session = MakeSession(env, mode);
+    const WeightStorage storage = ParseWeightStorage(opt.Get("weights", "fp32"));
+    auto session = MakeSession(env, mode, storage);
+    CheckPackedPayload(*session, opt);
     session->SetInput(im.w, im.h, im.rgb, (mode & kModeFixedHash) ? &hashMap : nullptr);
     DispatchOutput out = session->Dispatch();
     std::vector<float> rgb = DropAlpha(out);
     size_t bad = CountNonFinite(rgb) + CountNonFinite(out.debugFloat);
     if (opt.Has("output")) SaveNpy(opt.Get("output"), {out.outputHeight, out.outputWidth, 3}, rgb.data());
     if ((mode & kModeDebug) && opt.Has("output-dir")) DumpDebug(opt.Get("output-dir"), im.w, im.h, out);
-    std::cout << "inference: " << im.w << "x" << im.h << " -> " << out.outputWidth << "x" << out.outputHeight << " mode=" << opt.Get("mode", "raw")
+    std::cout << "inference: " << im.w << "x" << im.h << " -> " << out.outputWidth << "x" << out.outputHeight << " mode=" << opt.Get("mode", "raw") << " weights=" << ToString(storage)
               << " gpu_ms=" << out.gpuMs << " non_finite=" << bad << " debug_layer_errors=" << out.debugLayerErrors.size() << "\n";
     for (const auto& e : out.debugLayerErrors) std::cerr << "D3D12 ERROR: " << e << "\n";
     return (bad || !out.debugLayerErrors.empty()) ? 1 : 0;
@@ -216,7 +249,9 @@ int RunProbes(Environment& env, const CliOptions& opt)
     if (in.shape.size() != 2 || in.shape[1] != 3) throw std::runtime_error("probe input must have shape (N, 3)");
     const uint32_t n = static_cast<uint32_t>(in.shape[0]);
     std::vector<float> xyz = NpyToFloat(in);
-    std::vector<uint8_t> dxil = ReadBinary(env.shaderDir / (kind == "tensor" ? "raisr_probe_tensor.dxil" : "raisr_probe_feature.dxil"));
+    // --probe-dxil FILE (Phase 8): run a custom tensor-classification probe shader with the same bindings (b0 count, t0 float3, u0 floats, u1 uints).
+    const fs::path probeDxil = opt.Has("probe-dxil") ? fs::path(opt.Get("probe-dxil")) : env.shaderDir / (kind == "tensor" ? "raisr_probe_tensor.dxil" : "raisr_probe_feature.dxil");
+    std::vector<uint8_t> dxil = ReadBinary(probeDxil);
     ProbeOutput o = RunProbe(*env.ctx, dxil, xyz, n);
     const fs::path dir = opt.Get("output-dir", ".");
     SaveNpy(dir / (kind + "_probe_floats.npy"), {n, 8}, o.floats.data());
@@ -298,10 +333,14 @@ int RunSuite(Environment& env, const CliOptions& opt)
 
 int RunBenchmark(Environment& env, const CliOptions& opt)
 {
+    g_shaderFileOverride = opt.Get("shader-file", "");
     Image im = LoadImage(opt.Get("input"));
     const uint32_t warm = static_cast<uint32_t>(std::stoul(opt.Get("warmup", "100"))), iters = static_cast<uint32_t>(std::stoul(opt.Get("iterations", "500")));
     if (iters == 0) throw std::runtime_error("--iterations must be > 0");
-    auto session = MakeSession(env, kModeRaw);
+    const WeightStorage storage = ParseWeightStorage(opt.Get("weights", "fp32"));
+    const raisr::TextureFormat outFmt = raisr::ParseTextureFormat(opt.Get("output-format", "rgba32f"));
+    auto session = MakeSession(env, kModeRaw, storage, outFmt);
+    CheckPackedPayload(*session, opt);
     session->SetInput(im.w, im.h, im.rgb, nullptr);
     std::vector<double> ms = session->Benchmark(warm, iters);
     double sum = std::accumulate(ms.begin(), ms.end(), 0.0), mean = sum / ms.size();
@@ -315,8 +354,9 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
       << "  \"gpu_ms\": {\"min\": " << mn << ", \"median\": " << med << ", \"mean\": " << mean << ", \"p95\": " << Percentile(ms, 95)
       << ", \"p99\": " << Percentile(ms, 99) << ", \"max\": " << *std::max_element(ms.begin(), ms.end()) << "},\n"
       << "  \"output_megapixels_per_second_at_median\": " << (med > 0 ? mpix / (med / 1000.0) : 0) << ",\n"
-      << "  \"formats\": {\"input\": \"R32G32B32A32_FLOAT\", \"output\": \"R32G32B32A32_FLOAT\", \"weights\": \"StructuredBuffer<float4> FP32\"},\n"
-      << "  \"shader\": {\"file\": \"" << ModeFile(kModeRaw) << "\", \"spec_fingerprint\": \"" << env.spec.fingerprint << "\"},\n"
+      << "  \"formats\": {\"input\": \"R32G32B32A32_FLOAT\", \"output\": \"" << raisr::ToString(outFmt) << "\", \"weights\": \"" << ToString(storage)
+      << "\", \"weight_bytes\": " << session->WeightBytes() << ", \"weight_allocation_bytes\": " << session->WeightAllocationBytes() << "},\n"
+      << "  \"shader\": {\"file\": \"" << (g_shaderFileOverride.empty() ? ModeFile(kModeRaw, storage, outFmt) : g_shaderFileOverride) << "\", \"spec_fingerprint\": \"" << env.spec.fingerprint << "\"},\n"
       << "  \"timing\": \"D3D12 GPU timestamps around each Dispatch; the UAV barrier between dispatches is outside the timed region; no readback in the loop\",\n"
       << "  \"debug_layer\": " << (env.ctx->DebugLayerEnabled() ? "true" : "false") << ",\n"
       << "  \"samples_ms\": [";
@@ -326,6 +366,95 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
     std::cout << "benchmark " << im.w << "x" << im.h << ": median " << med << " ms, mean " << mean << " ms, p99 " << Percentile(ms, 99) << " ms"
               << (env.ctx->Adapter().software ? "  [SOFTWARE ADAPTER: not a hardware GPU measurement]" : "") << "\n";
     return 0;
+}
+
+namespace {
+
+// Independent binary16 -> binary32 bit conversion (exact, subnormals normalised); used as the expected value for the device decode.
+uint32_t HalfToFloatBits(uint16_t h)
+{
+    const uint32_t sgn = (static_cast<uint32_t>(h) & 0x8000u) << 16;
+    const uint32_t e = (h >> 10) & 0x1Fu;
+    uint32_t m = h & 0x3FFu;
+    if (e == 0)
+    {
+        if (m == 0) return sgn;
+        int shift = 0;
+        while (!(m & 0x400u)) { m <<= 1; ++shift; }
+        m &= 0x3FFu;
+        return sgn | (static_cast<uint32_t>(113 - shift) << 23) | (m << 13);
+    }
+    if (e == 0x1Fu) return sgn | 0x7F800000u | (m << 13);
+    return sgn | ((e + 112u) << 23) | (m << 13);
+}
+
+bool IsNanBits(uint32_t b) { return (b & 0x7F800000u) == 0x7F800000u && (b & 0x7FFFFFu) != 0; }
+
+}  // namespace
+
+// --decode-test: every binary16 pattern (65536) decoded on the device by the production expression, compared bit-exactly with an
+// independent host decode (NaNs: class only).  Optional --decode-payload F.bin --decode-expected F32.bin checks a model payload too.
+int RunDecodeTest(Environment& env, const CliOptions& opt)
+{
+    std::vector<uint8_t> dxil = ReadBinary(env.shaderDir / "phase7_decode.dxil");
+    struct Set { std::string name; std::vector<uint32_t> words; std::vector<uint32_t> expected; };
+    std::vector<Set> sets;
+    {
+        Set all;
+        all.name = "exhaustive_binary16";
+        const uint32_t elements = 16384;
+        all.words.resize(static_cast<size_t>(elements) * 2);
+        all.expected.resize(static_cast<size_t>(elements) * 4);
+        for (uint32_t e = 0; e < elements; ++e)
+        {
+            uint16_t h[4] = {static_cast<uint16_t>(4 * e), static_cast<uint16_t>(4 * e + 1), static_cast<uint16_t>(4 * e + 2), static_cast<uint16_t>(4 * e + 3)};
+            all.words[2 * e] = h[0] | (static_cast<uint32_t>(h[1]) << 16);
+            all.words[2 * e + 1] = h[2] | (static_cast<uint32_t>(h[3]) << 16);
+            for (int k = 0; k < 4; ++k) all.expected[4 * e + k] = HalfToFloatBits(h[k]);
+        }
+        sets.push_back(std::move(all));
+    }
+    if (opt.Has("decode-payload"))
+    {
+        if (!opt.Has("decode-expected")) throw std::runtime_error("--decode-payload needs --decode-expected");
+        std::vector<uint8_t> pay = ReadBinary(opt.Get("decode-payload")), exp = ReadBinary(opt.Get("decode-expected"));
+        if (pay.size() % 8 != 0 || exp.size() != pay.size() * 2) throw std::runtime_error("decode payload/expected size mismatch");
+        Set m;
+        m.name = "payload:" + fs::path(opt.Get("decode-payload")).filename().string();
+        m.words.resize(pay.size() / 4);
+        std::memcpy(m.words.data(), pay.data(), pay.size());
+        m.expected.resize(exp.size() / 4);
+        std::memcpy(m.expected.data(), exp.data(), exp.size());
+        sets.push_back(std::move(m));
+    }
+    int failures = 0;
+    std::ostringstream js;
+    for (size_t si = 0; si < sets.size(); ++si)
+    {
+        const Set& set = sets[si];
+        const uint32_t elements = static_cast<uint32_t>(set.words.size() / 2);
+        std::vector<uint32_t> got = RunDecodeProbe(*env.ctx, dxil, set.words, elements);
+        size_t mism = 0, subnormal = 0, nan = 0, inf = 0, zero = 0;
+        for (size_t i = 0; i < got.size(); ++i)
+        {
+            const uint32_t want = set.expected[i], g = got[i];
+            const uint32_t mag = want & 0x7FFFFFFFu;
+            if (IsNanBits(want)) ++nan; else if (mag == 0x7F800000u) ++inf; else if (mag == 0) ++zero; else if (mag < 0x38800000u) ++subnormal;
+            const bool ok = IsNanBits(want) ? IsNanBits(g) : (g == want);
+            if (!ok) { if (mism < 8) std::cerr << "  MISMATCH " << set.name << " [" << i << "] want 0x" << std::hex << want << " got 0x" << g << std::dec << "\n"; ++mism; }
+        }
+        // FP32 values below 2^-14 are exactly the binary16 subnormals here (every decoded half is representable in FP32).
+        std::cout << "decode " << set.name << ": " << got.size() << " values, mismatches=" << mism << " (subnormal=" << subnormal << " zero=" << zero
+                  << " inf=" << inf << " nan=" << nan << ")\n";
+        if (mism) ++failures;
+        js << (si ? ",\n" : "") << "    {\"set\": \"" << Esc(set.name) << "\", \"values\": " << got.size() << ", \"mismatches\": " << mism
+           << ", \"subnormal\": " << subnormal << ", \"zero\": " << zero << ", \"inf\": " << inf << ", \"nan\": " << nan << "}";
+    }
+    for (const auto& e : env.ctx->DrainDebugErrors()) { std::cerr << "D3D12 ERROR: " << e << "\n"; ++failures; }
+    if (opt.Has("json"))
+        WriteText(opt.Get("json"), std::string("{\n  \"test\": \"binary16_decode_f16tof32\",\n  \"adapter\": ") + AdapterJson(env.ctx->Adapter(), env.ctx->TimestampFrequency()) +
+                  ",\n  \"status\": \"" + (failures ? "FAIL" : "PASS") + "\",\n  \"sets\": [\n" + js.str() + "\n  ]\n}\n");
+    return failures ? 1 : 0;
 }
 
 }  // namespace gpu

@@ -150,17 +150,21 @@ GpuStatus D3D12Context::Init(const ContextOptions& opt, std::string& message)
 
     D3D12_DESCRIPTOR_RANGE srv = {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, kSrvCount, 0, 0, D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND};
     D3D12_DESCRIPTOR_RANGE uav = {D3D12_DESCRIPTOR_RANGE_TYPE_UAV, kUavCount, 0, 0, D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND};
-    D3D12_ROOT_PARAMETER params[3] = {};
+    D3D12_ROOT_PARAMETER params[4] = {};
     params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
     params[0].Descriptor = {0, 0};
     params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+    // [3] root CBV b1: Phase 7 FP32 constant-buffer coefficients (RAISR_WEIGHT_STORAGE=2). Always bound (to the parameter buffer when unused).
+    params[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    params[3].Descriptor = {1, 0};
+    params[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
     params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
     params[1].DescriptorTable = {1, &srv};
     params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
     params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
     params[2].DescriptorTable = {1, &uav};
     params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-    D3D12_ROOT_SIGNATURE_DESC rsd = {3, params, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE};
+    D3D12_ROOT_SIGNATURE_DESC rsd = {4, params, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE};
     ComPtr<ID3DBlob> blob, err;
     HRESULT hr = D3D12SerializeRootSignature(&rsd, D3D_ROOT_SIGNATURE_VERSION_1_0, &blob, &err);
     if (FAILED(hr)) throw std::runtime_error(std::string("root signature serialization failed: ") + (err ? static_cast<const char*>(err->GetBufferPointer()) : ""));

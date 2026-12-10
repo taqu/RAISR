@@ -14,8 +14,17 @@ inline constexpr uint32_t kModeRaw = 0, kModeFixedHash = 1, kModeDebug = 2, kMod
 
 DXGI_FORMAT ToDxgi(raisr::TextureFormat fmt);
 
+// Coefficient storage (Phase 7). Must match the DXIL's RAISR_WEIGHT_STORAGE.  Embedded (3) has no resource and is not a session option.
+enum class WeightStorage { Fp32Structured = 0, PackedFp16 = 1, Fp32Cbv = 2 };
+const char* ToString(WeightStorage s);
+WeightStorage ParseWeightStorage(const std::string& s);   // "fp32" | "packed" | "cbv"; throws on anything else
+uint16_t FloatToHalfBits(float f);                         // IEEE binary16, round-to-nearest-even (exact; subnormals preserved)
+// Little-endian uint2-per-float4 payload: x = p0 | p1 << 16, y = p2 | p3 << 16 (8 bytes per element).
+std::vector<uint8_t> PackWeightsFp16(const std::vector<float>& weights);
+
 struct SessionConfig
 {
+    WeightStorage weightStorage = WeightStorage::Fp32Structured;
     uint32_t mode = kModeRaw;
     std::vector<uint8_t> dxil;
     uint32_t hashCount = 0;
@@ -53,6 +62,9 @@ public:
 
     uint32_t Width() const { return width_; }
     uint32_t Height() const { return height_; }
+    uint64_t WeightBytes() const { return weightBytes_; }           // bytes of coefficient data actually uploaded (before CBV alignment)
+    uint64_t WeightAllocationBytes() const { return weightAllocBytes_; }
+    const std::vector<uint8_t>& PackedPayload() const { return packedPayload_; }   // PackedFp16 only: the exact bytes uploaded
 
 private:
     void WriteDescriptors();
@@ -68,7 +80,12 @@ private:
     ComPtr<ID3D12Resource> keepAlive_[3];
     uint32_t width_ = 0, height_ = 0;
     uint32_t descriptorSize_ = 0;
+    uint64_t weightBytes_ = 0, weightAllocBytes_ = 0;
+    std::vector<uint8_t> packedPayload_;
 };
+
+// Phase 7 decode probe (shaders/Phase7Decode.hlsl): `elements` uint2 words in, 4 uints (asuint(f16tof32(half))) per element out.
+std::vector<uint32_t> RunDecodeProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const std::vector<uint32_t>& packedWords, uint32_t elements);
 
 // Probe kernels (RAISRProbe.hlsl): inputs N x float3, outputs N*8 floats and N*4 uints.
 struct ProbeOutput

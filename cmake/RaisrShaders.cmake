@@ -98,6 +98,21 @@ raisr_add_shader(raisr_raw_rgba16f       CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -
 # ---- RAISR RGBA8 output variant ------------------------------------------------------------------------------------------
 raisr_add_shader(raisr_raw_rgba8         CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_OUTPUT_FMT=2)
 
+# ---- Phase 7 coefficient storage variants (arithmetic stays FP32; only storage/decode differs) --------------------------------
+# packed = StructuredBuffer<uint2> binary16 (RAISR_WEIGHT_STORAGE=1), cbv = FP32 root CBV b1 (RAISR_WEIGHT_STORAGE=2).
+# Embedded FP32 (RAISR_WEIGHT_STORAGE=3) needs a single-hash model + a generated RAISREmbeddedWeights.hlsli, so it is compiled by
+# tools/compile_phase7_variants.py against the matching model configuration, not here.
+foreach(_ws IN ITEMS packed:1 cbv:2)
+  string(REPLACE ":" ";" _p "${_ws}")
+  list(GET _p 0 _wn)
+  list(GET _p 1 _wv)
+  raisr_add_shader(raisr_raw_${_wn}              CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_WEIGHT_STORAGE=${_wv})
+  raisr_add_shader(raisr_fixed_hash_${_wn}       CSMain RAISR.hlsl -O3 -D RAISR_MODE=1 -D RAISR_WEIGHT_STORAGE=${_wv})
+  raisr_add_shader(raisr_raw_${_wn}_rgba16f      CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_WEIGHT_STORAGE=${_wv} -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
+  raisr_add_shader(raisr_raw_${_wn}_rgba8        CSMain RAISR.hlsl -O3 -D RAISR_MODE=0 -D RAISR_WEIGHT_STORAGE=${_wv} -D RAISR_OUTPUT_FMT=2)
+endforeach()
+raisr_add_shader(phase7_decode                   CSDecode Phase7Decode.hlsl -O3)
+
 # ---- baseline shaders (RGBA32F reference) ---------------------------------------------------------------------------------
 raisr_add_shader(baseline_nearest        CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0)
 raisr_add_shader(baseline_bilinear       CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=1)

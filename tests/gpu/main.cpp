@@ -10,8 +10,9 @@
 namespace {
 
 const std::set<std::string> kValueOptions = {"model", "shader-dir", "input", "output", "output-dir", "mode", "hash-map", "adapter-index", "adapter-name",
-                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label"};
-const std::set<std::string> kFlagOptions = {"warp", "debug-layer", "dump-intermediates", "benchmark", "list-adapters", "help"};
+                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label", "weights", "output-format", "packed-payload",
+                                             "decode-payload", "decode-expected", "probe-dxil", "shader-file"};
+const std::set<std::string> kFlagOptions = {"warp", "debug-layer", "dump-intermediates", "benchmark", "list-adapters", "decode-test", "help"};
 
 void Usage()
 {
@@ -23,7 +24,10 @@ void Usage()
         "               [--dump-intermediates --output-dir DIR]\n"
         "  probes:      --probe tensor|feature --probe-input in.npy --output-dir DIR\n"
         "  suite:       --suite tests/fixtures/phase3_golden --output-dir DIR\n"
-        "  benchmark:   --benchmark --input in.npy [--warmup 100] [--iterations 500] [--json out.json] [--label NAME]\n";
+        "  benchmark:   --benchmark --input in.npy [--warmup 100] [--iterations 500] [--json out.json] [--label NAME]\n"
+        "  weights:     --weights fp32|packed|cbv (inference/benchmark; selects raisr_*_packed / raisr_*_cbv DXIL)  [--packed-payload F.bin]\n"
+        "  decode:      --decode-test [--decode-payload F.bin --decode-expected F32.bin] [--json out.json]   (exhaustive binary16 f16tof32 check)\n"
+        "  benchmark format: --output-format rgba32f|rgba16f|rgba8\n";
 }
 
 }  // namespace
@@ -82,6 +86,7 @@ int main(int argc, char** argv)
         int rc;
         if (opt.Has("probe")) rc = gpu::RunProbes(env, opt);
         else if (opt.Has("suite")) rc = gpu::RunSuite(env, opt);
+        else if (opt.Flag("decode-test")) rc = gpu::RunDecodeTest(env, opt);
         else if (opt.Flag("benchmark")) rc = gpu::RunBenchmark(env, opt);
         else if (opt.Has("input")) rc = gpu::RunInference(env, opt);
         else { std::cerr << "no command given\n"; Usage(); return 2; }

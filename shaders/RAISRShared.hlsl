@@ -133,14 +133,14 @@ void CSMain(
     StructureTensor tensor = ComputeStructureTensorFromPatch(patch, pixel);
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins   bins     = QuantizeFeatureBins(features);
-    hash                   = ComputeHash(bins);
+    hash                   = RAISR_FINAL_HASH(tensor, bins);
 
 #elif RAISR_SHARED_VARIANT == 1 || RAISR_SHARED_VARIANT == 2
     // ---- G1 / G2: Shared luma tile, per-thread gradient + tensor ----------------------------------------
     StructureTensor tensor = ComputeStructureTensorFromSharedLuma(localCenter, pixel);
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins   bins     = QuantizeFeatureBins(features);
-    hash                   = ComputeHash(bins);
+    hash                   = RAISR_FINAL_HASH(tensor, bins);
 
 #elif RAISR_SHARED_VARIANT == 3
     // ---- G3: Shared gradient vector field ---------------------------------------------------------------
@@ -148,7 +148,7 @@ void CSMain(
     StructureTensor tensor = AggregateFromGradientField(localGradCenter);
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins   bins     = QuantizeFeatureBins(features);
-    hash                   = ComputeHash(bins);
+    hash                   = RAISR_FINAL_HASH(tensor, bins);
 
 #elif RAISR_SHARED_VARIANT == 4 || (RAISR_SHARED_VARIANT == 6 && RAISR_HAS_ADAPTIVE_FEATURES)
     // ---- G4 / G6: Shared gradient-product field, 2D tensor aggregation ----------------------------------
@@ -156,14 +156,14 @@ void CSMain(
     StructureTensor tensor = AggregateStructureTensorFromShared(localGradCenter);
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins   bins     = QuantizeFeatureBins(features);
-    hash                   = ComputeHash(bins);
+    hash                   = RAISR_FINAL_HASH(tensor, bins);
 
 #elif RAISR_SHARED_VARIANT == 5
     // ---- G5: Separable tensor aggregation (vertical pass only; horizontal was done cooperatively) --------
     StructureTensor tensor = AggregateVerticalTensor(int2(groupThreadID.xy));
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins   bins     = QuantizeFeatureBins(features);
-    hash                   = ComputeHash(bins);
+    hash                   = RAISR_FINAL_HASH(tensor, bins);
 
 #endif  // hash selection
 

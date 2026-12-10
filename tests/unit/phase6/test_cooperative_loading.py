@@ -78,6 +78,7 @@ def _all_groups(image_w: int, image_h: int,
         while oy < image_h:
             origins.append((ox, oy))
             oy += group_y
+        ox += group_x
     return origins
 
 

@@ -101,4 +101,6 @@ uint ComputeHash(FeatureBins b)
     return ComputeHash(b.angle, b.strength, b.coherence);
 }
 
+#include "RAISRFastHash.hlsli"
+
 #endif

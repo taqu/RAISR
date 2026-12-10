@@ -38,6 +38,7 @@ void LoadEnvironment(Environment& env, const std::filesystem::path& modelDir, co
 int RunInference(Environment& env, const CliOptions& opt);   // --input/--output[/--mode/--hash-map/--dump-intermediates/--output-dir]
 int RunProbes(Environment& env, const CliOptions& opt);      // --probe tensor|feature --probe-input in.npy --output-dir d
 int RunSuite(Environment& env, const CliOptions& opt);       // --suite fixtures --output-dir d
-int RunBenchmark(Environment& env, const CliOptions& opt);   // --benchmark --input in.npy [--warmup --iterations --json]
+int RunBenchmark(Environment& env, const CliOptions& opt);
+int RunDecodeTest(Environment& env, const CliOptions& opt);  // --decode-test [--decode-payload F --decode-expected F32] [--json out.json]   // --benchmark --input in.npy [--warmup --iterations --json --weights fp32|packed|cbv --output-format rgba32f|rgba16f|rgba8 --packed-payload F]
 
 }  // namespace gpu

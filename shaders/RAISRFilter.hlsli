@@ -9,7 +9,7 @@
 
 float4 LoadFilterWeights(uint hash, uint tap)
 {
-    return FilterWeights[hash * RAISR_FILTER_TAPS + tap];
+    return RAISRLoadWeights(hash, tap);
 }
 
 float4 ApplyPolyphaseFilter(LumaPatch patch, uint hash)

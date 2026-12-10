@@ -35,7 +35,7 @@ float4 ApplySharedLumaFilterDense(int2 localCenter, uint hash)
             uint   tap    = (uint)(ky * RAISR_FILTER_SIZE + kx);
             int2   offset = int2(kx - RAISR_FILTER_RADIUS, ky - RAISR_FILTER_RADIUS);
             float  sample = LoadSharedLuma(localCenter + offset);
-            float4 w      = FilterWeights[hash * RAISR_FILTER_TAPS + tap];
+            float4 w      = RAISRLoadWeights(hash, tap);
 #if RAISR_ACCUM_MAD
             result = mad(sample, w, result);
 #else
@@ -52,14 +52,13 @@ float4 ApplySharedLumaFilterDense(int2 localCenter, uint hash)
 float4 ApplySharedLumaFilterSparse(int2 localCenter, uint hash)
 {
     float4 result  = 0.0f;
-    uint   base    = hash * RAISR_FILTER_TAPS;
 
     [unroll]
     for (uint tap = 0; tap < (uint)RAISR_FILTER_TAPS; ++tap)
     {
         int2   offset = RAISR_TAP_OFFSETS[tap];
         float  sample = LoadSharedLuma(localCenter + offset);
-        float4 w      = FilterWeights[base + tap];
+        float4 w      = RAISRLoadWeights(hash, tap);
 #if RAISR_ACCUM_MAD
         result = mad(sample, w, result);
 #else

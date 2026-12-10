@@ -33,7 +33,9 @@ void CSMain(uint3 dispatchThreadID : SV_DispatchThreadID)
 
     LumaPatch patch = LoadLumaPatch(pixel);
 
-#if !RAISR_FIXED_HASH || RAISR_DEBUG_OUT
+// Non-adaptive models (one hash) need no feature extraction: the hash is the constant 0 (Phase 8 audit: previously the full
+// gradient/tensor/atan2 chain was still emitted because min(x, 0) on a dx.op intrinsic is not folded).
+#if (!RAISR_FIXED_HASH && RAISR_HASH_COUNT > 1) || RAISR_DEBUG_OUT
     StructureTensor tensor = ComputeStructureTensorFromPatch(patch, pixel);
     FeatureValues features = ComputeFeatures(tensor);
     FeatureBins bins = QuantizeFeatureBins(features);
@@ -41,8 +43,10 @@ void CSMain(uint3 dispatchThreadID : SV_DispatchThreadID)
 #if RAISR_FIXED_HASH
     // The host validates hash < RAISR_HASH_COUNT; min() only prevents an out-of-bounds read on invalid input.
     uint hash = min(ReferenceHashTexture.Load(int3(pixel, 0)), (uint)(RAISR_HASH_COUNT - 1));
+#elif RAISR_HASH_COUNT == 1
+    uint hash = 0u;
 #else
-    uint hash = ComputeHash(bins);
+    uint hash = RAISR_FINAL_HASH(tensor, bins);
 #endif
 
     float4 reconstructedLuma = ApplyPolyphaseFilter(patch, hash);

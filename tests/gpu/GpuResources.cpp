@@ -9,6 +9,70 @@
 
 namespace gpu {
 
+const char* ToString(WeightStorage s)
+{
+    switch (s)
+    {
+    case WeightStorage::Fp32Structured: return "fp32";
+    case WeightStorage::PackedFp16: return "packed";
+    case WeightStorage::Fp32Cbv: return "cbv";
+    }
+    return "?";
+}
+
+WeightStorage ParseWeightStorage(const std::string& s)
+{
+    if (s == "fp32") return WeightStorage::Fp32Structured;
+    if (s == "packed") return WeightStorage::PackedFp16;
+    if (s == "cbv") return WeightStorage::Fp32Cbv;
+    throw std::runtime_error("unknown --weights '" + s + "' (fp32 | packed | cbv)");
+}
+
+uint16_t FloatToHalfBits(float f)
+{
+    uint32_t x;
+    std::memcpy(&x, &f, 4);
+    const uint32_t sign = (x >> 16) & 0x8000u;
+    const uint32_t e = (x >> 23) & 0xFFu;
+    uint32_t m = x & 0x7FFFFFu;
+    if (e == 0xFFu) return static_cast<uint16_t>(sign | 0x7C00u | (m ? 0x200u : 0u));
+    const int32_t exp = static_cast<int32_t>(e) - 127 + 15;
+    if (exp >= 31) return static_cast<uint16_t>(sign | 0x7C00u);                 // overflow -> inf (callers reject non-finite results)
+    if (exp <= 0)                                                                 // binary16 subnormal or zero
+    {
+        if (exp < -10) return static_cast<uint16_t>(sign);
+        m |= 0x800000u;
+        const uint32_t shift = static_cast<uint32_t>(14 - exp);
+        uint32_t half = m >> shift;
+        const uint32_t rem = m & ((1u << shift) - 1u), mid = 1u << (shift - 1);
+        if (rem > mid || (rem == mid && (half & 1u))) ++half;
+        return static_cast<uint16_t>(sign | half);
+    }
+    uint32_t half = (static_cast<uint32_t>(exp) << 10) | (m >> 13);
+    const uint32_t rem = m & 0x1FFFu;
+    if (rem > 0x1000u || (rem == 0x1000u && (half & 1u))) ++half;                 // a carry into the exponent is correct
+    return static_cast<uint16_t>(sign | half);
+}
+
+std::vector<uint8_t> PackWeightsFp16(const std::vector<float>& w)
+{
+    if (w.size() % 4 != 0) throw std::runtime_error("coefficient count must be a multiple of 4");
+    std::vector<uint8_t> out(w.size() / 4 * 8);
+    for (size_t i = 0; i < w.size() / 4; ++i)
+    {
+        uint16_t h[4];
+        for (int p = 0; p < 4; ++p)
+        {
+            h[p] = FloatToHalfBits(w[4 * i + p]);
+            if ((h[p] & 0x7C00u) == 0x7C00u) throw std::runtime_error("coefficient not representable in binary16 (overflow or non-finite)");
+        }
+        const uint32_t x = h[0] | (static_cast<uint32_t>(h[1]) << 16), y = h[2] | (static_cast<uint32_t>(h[3]) << 16);
+        std::memcpy(&out[8 * i], &x, 4);
+        std::memcpy(&out[8 * i + 4], &y, 4);
+    }
+    return out;
+}
+
 DXGI_FORMAT ToDxgi(raisr::TextureFormat fmt)
 {
     switch (fmt)
@@ -200,13 +264,14 @@ ComPtr<ID3D12DescriptorHeap> NewHeap(ID3D12Device* d)
 }
 
 void BindCompute(ID3D12GraphicsCommandList* list, D3D12Context& ctx, ID3D12DescriptorHeap* heap, ID3D12PipelineState* pso,
-                 ID3D12Resource* constants, uint32_t descriptorSize)
+                 ID3D12Resource* constants, uint32_t descriptorSize, ID3D12Resource* weightsCbv = nullptr)
 {
     ID3D12DescriptorHeap* heaps[] = {heap};
     list->SetDescriptorHeaps(1, heaps);
     list->SetComputeRootSignature(ctx.RootSignature());
     list->SetPipelineState(pso);
     list->SetComputeRootConstantBufferView(0, constants->GetGPUVirtualAddress());
+    list->SetComputeRootConstantBufferView(3, (weightsCbv ? weightsCbv : constants)->GetGPUVirtualAddress());   // b1: coefficients (CBV mode) or an unused placeholder
     D3D12_GPU_DESCRIPTOR_HANDLE g = heap->GetGPUDescriptorHandleForHeapStart();
     list->SetComputeRootDescriptorTable(1, g);
     g.ptr += static_cast<UINT64>(descriptorSize) * kSrvCount;
@@ -230,13 +295,43 @@ void RaisrSession::SetWeights(const std::vector<float>& weights)
 {
     const size_t expected = static_cast<size_t>(cfg_.hashCount) * cfg_.taps * 4;
     if (weights.size() != expected) throw std::runtime_error("coefficient count does not match the session configuration");
-    const uint64_t bytes = expected * sizeof(float);
+    if (cfg_.weightStorage == WeightStorage::Fp32Cbv)
+    {
+        // Constant buffer: hashCount*taps float4 rows read through root CBV b1. Upload-heap resident (no copy, no state transition).
+        const uint64_t payload = expected * sizeof(float);
+        const uint64_t aligned = (payload + 255) / 256 * 256;
+        if (aligned > 65536) throw std::runtime_error("coefficient table exceeds the 64 KiB constant buffer limit (" + std::to_string(aligned) + " B)");
+        weights_ = ctx_.CreateBuffer(aligned, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+        void* mp = nullptr;
+        D3D12_RANGE none0 = {0, 0};
+        Check(weights_->Map(0, &none0, &mp), "Map(weights cbv)");
+        std::memset(mp, 0, aligned);
+        std::memcpy(mp, weights.data(), payload);
+        weights_->Unmap(0, nullptr);
+        weightBytes_ = payload;
+        weightAllocBytes_ = aligned;
+        if (!cfg_.sessionName.empty()) NameObject(weights_.Get(), (cfg_.sessionName + ".Weights.CBV").c_str());
+        if (input_) WriteDescriptors();
+        return;
+    }
+    std::vector<uint8_t> packed;
+    const void* src = weights.data();
+    uint64_t bytes = expected * sizeof(float);
+    if (cfg_.weightStorage == WeightStorage::PackedFp16)
+    {
+        packed = PackWeightsFp16(weights);
+        packedPayload_ = packed;
+        src = packed.data();
+        bytes = packed.size();
+    }
+    weightBytes_ = bytes;
+    weightAllocBytes_ = bytes;
     weights_ = ctx_.CreateBuffer(bytes, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
     ComPtr<ID3D12Resource> upload = ctx_.CreateBuffer(bytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
     void* p = nullptr;
     D3D12_RANGE none = {0, 0};
     Check(upload->Map(0, &none, &p), "Map(weights upload)");
-    std::memcpy(p, weights.data(), bytes);
+    std::memcpy(p, src, bytes);
     upload->Unmap(0, nullptr);
     allocator_->Reset();
     list_->Reset(allocator_.Get(), nullptr);
@@ -318,7 +413,12 @@ void RaisrSession::WriteDescriptors()
 {
     ID3D12Device* d = ctx_.Device();
     SrvTexture(d, input_.Get(), ToDxgi(cfg_.inputFormat), Slot(heap_.Get(), descriptorSize_, 0));
-    SrvStructured(d, weights_.Get(), cfg_.hashCount * cfg_.taps, 16, Slot(heap_.Get(), descriptorSize_, 1));
+    switch (cfg_.weightStorage)
+    {
+    case WeightStorage::Fp32Structured: SrvStructured(d, weights_.Get(), cfg_.hashCount * cfg_.taps, 16, Slot(heap_.Get(), descriptorSize_, 1)); break;
+    case WeightStorage::PackedFp16:     SrvStructured(d, weights_.Get(), cfg_.hashCount * cfg_.taps, 8, Slot(heap_.Get(), descriptorSize_, 1)); break;
+    case WeightStorage::Fp32Cbv:        SrvStructured(d, nullptr, 1, 4, Slot(heap_.Get(), descriptorSize_, 1)); break;   // t1 unused: weights are read through b1
+    }
     SrvTexture(d, hash_.Get(), DXGI_FORMAT_R32_UINT, Slot(heap_.Get(), descriptorSize_, 2));         // null when not in fixed-hash mode
     UavTexture(d, output_.Get(), ToDxgi(cfg_.outputFormat), Slot(heap_.Get(), descriptorSize_, kSrvCount + 0));
     UavStructured(d, dbgFloat_.Get(), width_ * height_ * raisr::kDebugFloatStride, 4, Slot(heap_.Get(), descriptorSize_, kSrvCount + 1));
@@ -341,7 +441,8 @@ DispatchOutput RaisrSession::Dispatch()
 
     allocator_->Reset();
     list_->Reset(allocator_.Get(), pso_.Get());
-    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_);
+    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
+                cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0);
     RecordDispatch(list_.Get());
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 1);
@@ -413,7 +514,8 @@ std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations
 
     allocator_->Reset();
     list_->Reset(allocator_.Get(), pso_.Get());
-    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_);
+    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
+                cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
     const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());
     // Each dispatch overwrites the same UAV; the UAV barrier orders consecutive dispatches. Barriers sit OUTSIDE the timestamp pair.
     for (uint32_t i = 0; i < warmup; ++i) { RecordDispatch(list_.Get()); list_->ResourceBarrier(1, &uav); }
@@ -490,6 +592,53 @@ ProbeOutput RunProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const 
     std::memcpy(o.floats.data(), f.data(), f.size());
     std::memcpy(o.uints.data(), u.data(), u.size());
     return o;
+}
+
+std::vector<uint32_t> RunDecodeProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const std::vector<uint32_t>& packedWords, uint32_t elements)
+{
+    if (packedWords.size() != static_cast<size_t>(elements) * 2) throw std::runtime_error("decode probe input must be elements*2 uint32 words");
+    ID3D12Device* dev = ctx.Device();
+    ComPtr<ID3D12PipelineState> pso = ctx.CreateComputePipeline(dxil);
+    ComPtr<ID3D12DescriptorHeap> heap = NewHeap(dev);
+    const uint32_t inc = dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    const uint64_t inBytes = static_cast<uint64_t>(elements) * 8, outBytes = static_cast<uint64_t>(elements) * 16;
+
+    ComPtr<ID3D12Resource> in = ctx.CreateBuffer(inBytes, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+    void* p = nullptr;
+    D3D12_RANGE none = {0, 0};
+    Check(in->Map(0, &none, &p), "Map(decode input)");
+    std::memcpy(p, packedWords.data(), inBytes);
+    in->Unmap(0, nullptr);
+    ComPtr<ID3D12Resource> cb = ctx.CreateBuffer(256, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+    const uint32_t params[4] = {elements, 0, 0, 0};
+    Check(cb->Map(0, &none, &p), "Map(decode cb)");
+    std::memcpy(p, params, sizeof(params));
+    cb->Unmap(0, nullptr);
+    ComPtr<ID3D12Resource> out = ctx.CreateBuffer(outBytes, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    ComPtr<ID3D12Resource> rb = ctx.CreateBuffer(outBytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+
+    SrvStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, 0));
+    SrvStructured(dev, in.Get(), elements, 8, Slot(heap.Get(), inc, 1));       // t1 = PackedFilterWeights (production binding)
+    SrvStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, 2));
+    UavStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, kSrvCount + 0));
+    UavStructured(dev, out.Get(), elements * 4, 4, Slot(heap.Get(), inc, kSrvCount + 1));
+    UavStructured(dev, nullptr, 1, 4, Slot(heap.Get(), inc, kSrvCount + 2));
+
+    ComPtr<ID3D12CommandAllocator> alloc = ctx.NewAllocator();
+    ComPtr<ID3D12GraphicsCommandList> list;
+    Check(dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_COMPUTE, alloc.Get(), pso.Get(), IID_PPV_ARGS(&list)), "CreateCommandList");
+    BindCompute(list.Get(), ctx, heap.Get(), pso.Get(), cb.Get(), inc);
+    list->Dispatch((elements + 63) / 64, 1, 1);
+    D3D12_RESOURCE_BARRIER b[2] = {UavBarrier(out.Get()), Transition(out.Get(), D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE)};
+    list->ResourceBarrier(2, b);
+    list->CopyBufferRegion(rb.Get(), 0, out.Get(), 0, outBytes);
+    Check(list->Close(), "Close");
+    ctx.ExecuteAndWait(list.Get());
+
+    std::vector<uint8_t> raw = MapReadbackBuffer(rb.Get(), outBytes);
+    std::vector<uint32_t> bits(raw.size() / 4);
+    std::memcpy(bits.data(), raw.data(), raw.size());
+    return bits;
 }
 
 }  // namespace gpu
