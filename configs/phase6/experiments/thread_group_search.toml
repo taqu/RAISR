@@ -1,0 +1,34 @@
+# Phase 6 Thread Group Search Configuration
+# Generated: 2026-12-10
+# Stage B: Identify best thread group size for each model using the winning variant from Stage A.
+
+title = "Phase 6 Thread Group Search"
+stage = "B"
+description = "Benchmark all primary thread group sizes for each candidate using the Stage A winner variant."
+status = "PENDING_HARDWARE"
+prerequisite = "variant_search.toml (Stage A must complete first)"
+
+candidates = ["J0", "J3", "J7", "J9", "J10"]
+variant = "G4"  # expected Stage A winner for adaptive models; will be updated after Stage A
+variant_note = "Placeholder — set to actual Stage A winner per model before running Stage B."
+group_sizes = [[8, 8], [16, 8], [8, 16], [16, 16]]
+
+[benchmark]
+input_format = "rgba32f"
+output_format = "rgba32f"
+input_width = 1920
+input_height = 1080
+output_width = 3840
+output_height = 2160
+warmup = 100
+iterations = 500
+repetitions = 3
+
+[output]
+result_file = "outputs/phase6/gpu_run/thread_group_search_results.json"
+log_file = "outputs/phase6/gpu_run/thread_group_search_log.txt"
+
+[selection_criterion]
+metric = "median_throughput_mpixels_per_sec"
+reference = "8x8_G0"
+psnr_floor_delta_db = -0.01

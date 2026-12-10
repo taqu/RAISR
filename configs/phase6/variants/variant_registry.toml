@@ -1,0 +1,143 @@
+# Phase 6 Variant Registry
+# Generated: 2026-12-10
+
+[[variants]]
+id = "G0"
+name = "direct_load_reference"
+description = "No groupshared memory. Each thread independently loads its LumaPatch from InputTexture."
+shared_variant = 0
+uses_groupshared = false
+barriers = 0
+shared_luma = false
+shared_color = false
+shared_gradient = false
+shared_gradient_products = false
+shared_horiz_tensor = false
+luma_bytes_8x8_halo2 = 0
+luma_bytes_8x8_halo1 = 0
+total_bytes_8x8_halo2 = 0
+applicable_models = ["J0", "J3", "J7", "J9", "J10"]
+role = "baseline"
+gpu_status = "PENDING_HARDWARE"
+
+[[variants]]
+id = "G1"
+name = "shared_luma"
+description = "Cooperative RGB load, luminance conversion, write to SharedLuma. All threads read from tile."
+shared_variant = 1
+uses_groupshared = true
+barriers = 1
+shared_luma = true
+shared_color = false
+shared_gradient = false
+shared_gradient_products = false
+shared_horiz_tensor = false
+luma_bytes_8x8_halo2 = 576
+luma_bytes_8x8_halo1 = 400
+total_bytes_8x8_halo2 = 576
+applicable_models = ["J0", "J3", "J7", "J9", "J10"]
+role = "primary"
+gpu_status = "PENDING_HARDWARE"
+
+[[variants]]
+id = "G2"
+name = "shared_color_ycbcr"
+description = "Extends G1. Three shared SoA arrays: SharedY, SharedCb, SharedCr."
+shared_variant = 2
+uses_groupshared = true
+barriers = 1
+shared_luma = true
+shared_color = true
+shared_gradient = false
+shared_gradient_products = false
+shared_horiz_tensor = false
+luma_bytes_8x8_halo2 = 576
+luma_bytes_8x8_halo1 = 400
+color_bytes_8x8_halo2 = 1152
+color_bytes_8x8_halo1 = 800
+total_bytes_8x8_halo2 = 1728
+applicable_models = ["J0", "J3", "J7", "J9", "J10"]
+role = "primary"
+gpu_status = "PENDING_HARDWARE"
+
+[[variants]]
+id = "G3"
+name = "shared_gradient"
+description = "Two cooperative stages: luma load then gradient computation into 10x10 gradient tile."
+shared_variant = 3
+uses_groupshared = true
+barriers = 2
+shared_luma = true
+shared_color = false
+shared_gradient = true
+shared_gradient_products = false
+shared_horiz_tensor = false
+luma_bytes_8x8_halo2 = 576
+gradient_tile_8x8 = "10x10"
+gradient_bytes_8x8 = 800
+total_bytes_8x8_halo2 = 1376
+applicable_models = ["J0", "J3", "J7"]
+role = "secondary"
+gpu_status = "PENDING_HARDWARE"
+
+[[variants]]
+id = "G4"
+name = "shared_gradient_products"
+description = "Fuses gradient and product computation cooperatively. Direct 2D tensor aggregation from shared Gxx/Gxy/Gyy."
+shared_variant = 4
+uses_groupshared = true
+barriers = 2
+shared_luma = true
+shared_color = false
+shared_gradient = false
+shared_gradient_products = true
+shared_horiz_tensor = false
+luma_bytes_8x8_halo2 = 576
+products_tile_8x8 = "10x10x3"
+products_bytes_8x8 = 1200
+total_bytes_8x8_halo2 = 1776
+applicable_models = ["J0", "J3", "J7"]
+role = "primary"
+gpu_status = "PENDING_HARDWARE"
+
+[[variants]]
+id = "G5"
+name = "separable_tensor"
+description = "Separable horizontal+vertical tensor pass. Only when Gaussian kernel is separable (verified eligible)."
+shared_variant = 5
+uses_groupshared = true
+barriers = 3
+shared_luma = true
+shared_color = false
+shared_gradient = false
+shared_gradient_products = true
+shared_horiz_tensor = true
+separability_verified = true
+gauss_1d_kernel = [0.274, 0.452, 0.274]
+luma_bytes_8x8_halo2 = 576
+products_bytes_8x8 = 1200
+horiz_tensor_bytes_8x8 = 960
+total_bytes_8x8_halo2 = 2736
+applicable_models = ["J0", "J3", "J7"]
+role = "secondary"
+gpu_status = "PENDING_HARDWARE"
+note = "Extra barrier vs G4 may exceed arithmetic savings for 3x3 tensor. Measure on hardware."
+
+[[variants]]
+id = "G6"
+name = "fused"
+description = "Post-search optimal fusion. Adaptive: G2+G4. Non-adaptive: G2 or G1."
+shared_variant = 6
+uses_groupshared = true
+barriers = 2
+shared_luma = true
+shared_color = true
+shared_gradient = false
+shared_gradient_products = true
+shared_horiz_tensor = false
+total_bytes_8x8_halo2_adaptive = 2304
+total_bytes_8x8_halo2_nonadaptive = 1728
+applicable_models = ["J0", "J3", "J7", "J9", "J10"]
+role = "final_candidate"
+gpu_status = "PENDING_HARDWARE"
+note = "Configuration finalized per model after Stage A-D hardware benchmarks."

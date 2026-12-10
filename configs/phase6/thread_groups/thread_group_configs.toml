@@ -1,0 +1,84 @@
+# Phase 6 Thread Group Configurations
+# Generated: 2026-12-10
+
+[[configs]]
+name = "8x8"
+group_x = 8
+group_y = 8
+threads = 64
+primary = true
+baseline = true
+halo2_tile_w = 12
+halo2_tile_h = 12
+halo2_tile_elements = 144
+halo2_luma_bytes = 576
+halo1_tile_w = 10
+halo1_tile_h = 10
+halo1_tile_elements = 100
+halo1_luma_bytes = 400
+samples_per_thread_halo2 = 2.25
+samples_per_thread_halo1 = 1.5625
+halo2_overhead_pct = 55.6
+halo1_overhead_pct = 36.0
+note = "Baseline for all relative comparisons."
+
+[[configs]]
+name = "16x8"
+group_x = 16
+group_y = 8
+threads = 128
+primary = true
+baseline = false
+halo2_tile_w = 20
+halo2_tile_h = 12
+halo2_tile_elements = 240
+halo2_luma_bytes = 960
+halo1_tile_w = 18
+halo1_tile_h = 10
+halo1_tile_elements = 180
+halo1_luma_bytes = 720
+samples_per_thread_halo2 = 1.875
+samples_per_thread_halo1 = 1.40625
+halo2_overhead_pct = 46.7
+halo1_overhead_pct = 28.9
+
+[[configs]]
+name = "8x16"
+group_x = 8
+group_y = 16
+threads = 128
+primary = true
+baseline = false
+halo2_tile_w = 12
+halo2_tile_h = 20
+halo2_tile_elements = 240
+halo2_luma_bytes = 960
+halo1_tile_w = 10
+halo1_tile_h = 18
+halo1_tile_elements = 180
+halo1_luma_bytes = 720
+samples_per_thread_halo2 = 1.875
+samples_per_thread_halo1 = 1.40625
+halo2_overhead_pct = 46.7
+halo1_overhead_pct = 28.9
+
+[[configs]]
+name = "16x16"
+group_x = 16
+group_y = 16
+threads = 256
+primary = true
+baseline = false
+halo2_tile_w = 20
+halo2_tile_h = 20
+halo2_tile_elements = 400
+halo2_luma_bytes = 1600
+halo1_tile_w = 18
+halo1_tile_h = 18
+halo1_tile_elements = 324
+halo1_luma_bytes = 1296
+samples_per_thread_halo2 = 1.5625
+samples_per_thread_halo1 = 1.265625
+halo2_overhead_pct = 36.0
+halo1_overhead_pct = 20.9
+note = "Lowest halo overhead. Higher shared memory per group may reduce occupancy."
