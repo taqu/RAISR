@@ -1,0 +1,17 @@
+Usage: pixtool [--help [<command>]] [...] <command> [<command>] [...]
+
+set-gpu-capture-parameters [--frames=<n>] [...]
+
+Sets the parameters for all subsequent captures
+
+    --frames=<n>                        Number of frames to capture.
+                                        Default: 1
+
+    --capture-key=<F1-F12>              Sets the key to take captures manually. Can only be the keys F1-F12.
+                                        Default: F11
+
+    --winml                             Uses Windows ML Work as the frame delimiter instead of Present-to-Present.
+
+    --remote=<machine name>             Specifies the remote capture machine to configure these parameters for.
+                                        Default: localhost
+

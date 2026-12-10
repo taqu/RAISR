@@ -21,8 +21,14 @@ struct ModelMetadata
     double priorStrength = -1;     // training provenance only; never used by shader arithmetic
     float lumaWeights[3] = {0, 0, 0};   // derived from color_conversion ("BT.601 full-range YCbCr")
 
+    // Optional sparse kernel support; -1 means dense (ActiveTaps() == Taps())
+    int activeTapCount = -1;
+    std::vector<int> tapOffsetsX, tapOffsetsY;  // signed, length = ActiveTaps() when sparse
+
     int Taps() const { return filterSize * filterSize; }
-    size_t CoefficientCount() const { return static_cast<size_t>(hashCount) * Taps() * 4; }
+    int ActiveTaps() const { return activeTapCount >= 0 ? activeTapCount : Taps(); }
+    bool IsSparse() const { return activeTapCount >= 0 && activeTapCount < Taps(); }
+    size_t CoefficientCount() const { return static_cast<size_t>(hashCount) * ActiveTaps() * 4; }
     size_t WeightBytes() const { return CoefficientCount() * sizeof(float); }
 };
 

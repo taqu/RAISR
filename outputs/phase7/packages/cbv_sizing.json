@@ -1,0 +1,32 @@
+{
+  "J7": {
+    "hash_count": 8,
+    "tap_count": 13,
+    "phase_count": 4,
+    "float_count": 416,
+    "fp32_payload_bytes": 1664,
+    "expected_payload_bytes": 1664,
+    "payload_matches_spec": true,
+    "cbv_aligned_bytes": 1792
+  },
+  "J9": {
+    "hash_count": 1,
+    "tap_count": 13,
+    "phase_count": 4,
+    "float_count": 52,
+    "fp32_payload_bytes": 208,
+    "expected_payload_bytes": 208,
+    "payload_matches_spec": true,
+    "cbv_aligned_bytes": 256
+  },
+  "J10": {
+    "hash_count": 1,
+    "tap_count": 9,
+    "phase_count": 4,
+    "float_count": 36,
+    "fp32_payload_bytes": 144,
+    "expected_payload_bytes": 144,
+    "payload_matches_spec": true,
+    "cbv_aligned_bytes": 256
+  }
+}

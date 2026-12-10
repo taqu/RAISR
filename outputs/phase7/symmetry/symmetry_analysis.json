@@ -1,0 +1,176 @@
+{
+  "J9": {
+    "kernel": "d13",
+    "offsets": [
+      [
+        0,
+        -2
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "symmetry": {
+      "horizontal": {
+        "symmetry": "horizontal",
+        "tap_pair_count": 4,
+        "phase_pair_count": 2,
+        "observation_count": 8,
+        "fp32_max_abs_residual": 0.016456469893455505,
+        "fp32_rms_residual": 0.010330859642413918,
+        "fp16_max_abs_residual": 0.0164794921875,
+        "fp16_rms_residual": 0.010330449528129221,
+        "delta_max_abs": 2.302229404449463e-05,
+        "delta_rms": 1.4996895943054068e-05
+      },
+      "vertical": {
+        "symmetry": "vertical",
+        "tap_pair_count": 4,
+        "phase_pair_count": 2,
+        "observation_count": 8,
+        "fp32_max_abs_residual": 0.01342097669839859,
+        "fp32_rms_residual": 0.00725562815488857,
+        "fp16_max_abs_residual": 0.0134124755859375,
+        "fp16_rms_residual": 0.007245035097387527,
+        "delta_max_abs": 4.807114601135254e-05,
+        "delta_rms": 1.9503610759459757e-05
+      },
+      "180": {
+        "symmetry": "180",
+        "tap_pair_count": 6,
+        "phase_pair_count": 2,
+        "observation_count": 12,
+        "fp32_max_abs_residual": 0.009503953158855438,
+        "fp32_rms_residual": 0.005413549236029681,
+        "fp16_max_abs_residual": 0.009521484375,
+        "fp16_rms_residual": 0.005422113236191596,
+        "delta_max_abs": 6.313621997833252e-05,
+        "delta_rms": 2.686600096381356e-05
+      }
+    }
+  },
+  "J10": {
+    "kernel": "s9",
+    "offsets": [
+      [
+        -1,
+        -1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "symmetry": {
+      "horizontal": {
+        "symmetry": "horizontal",
+        "tap_pair_count": 3,
+        "phase_pair_count": 2,
+        "observation_count": 6,
+        "fp32_max_abs_residual": 0.01958826184272766,
+        "fp32_rms_residual": 0.013953222563742776,
+        "fp16_max_abs_residual": 0.0196533203125,
+        "fp16_rms_residual": 0.013972472468443457,
+        "delta_max_abs": 6.505846977233887e-05,
+        "delta_rms": 2.872873898261274e-05
+      },
+      "vertical": {
+        "symmetry": "vertical",
+        "tap_pair_count": 3,
+        "phase_pair_count": 2,
+        "observation_count": 6,
+        "fp32_max_abs_residual": 0.013470788253471255,
+        "fp32_rms_residual": 0.008202945793284235,
+        "fp16_max_abs_residual": 0.013469696044921875,
+        "fp16_rms_residual": 0.008202722051173957,
+        "delta_max_abs": 8.659064769744873e-05,
+        "delta_rms": 3.6611460488912896e-05
+      },
+      "180": {
+        "symmetry": "180",
+        "tap_pair_count": 4,
+        "phase_pair_count": 2,
+        "observation_count": 8,
+        "fp32_max_abs_residual": 0.009277775883674622,
+        "fp32_rms_residual": 0.0058994233208905355,
+        "fp16_max_abs_residual": 0.00927734375,
+        "fp16_rms_residual": 0.005885415316502901,
+        "delta_max_abs": 6.608664989471436e-05,
+        "delta_rms": 2.702705263537761e-05
+      }
+    }
+  }
+}

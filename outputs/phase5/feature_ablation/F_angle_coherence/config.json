@@ -1,0 +1,11 @@
+{
+  "ablation_id": "F_angle_coherence",
+  "angle_bins": 8,
+  "strength_bins": 1,
+  "coherence_bins": 2,
+  "hash_count": 16,
+  "strength_thresholds": [],
+  "coherence_thresholds": [
+    0.6828605012651394
+  ]
+}

@@ -1,0 +1,27 @@
+﻿{
+    "started":  "2026-12-11T01:50:21.7998949+09:00",
+    "steps":  {
+                  "pytest:tests\\application":  5,
+                  "pytest:tests\\integration":  0,
+                  "pytest:tests\\unit\\phase2":  0,
+                  "pytest:tests\\unit\\phase3":  0,
+                  "pytest:tests\\unit\\phase5":  0,
+                  "pytest:tests\\unit\\phase6":  0,
+                  "pytest:tests\\unit\\phase7":  0,
+                  "pytest:tests\\unit\\phase8":  0,
+                  "pytest:tests\\unit\\polyphase":  0,
+                  "pytest:tests\\unit\\test_color_interp.py":  0,
+                  "pytest:tests\\unit\\test_dataset_golden.py":  0,
+                  "pytest:tests\\unit\\test_features.py":  0,
+                  "pytest:tests\\unit\\test_filters_census_model.py":  0,
+                  "pytest:tests\\unit\\test_numerical_requirements.py":  0,
+                  "pytest:tests\\unit\\test_training.py":  0,
+                  "ctest":  0
+              },
+    "blocked":  [
+                    "BLOCKED_INPUT_FORMATS: harness input is RGBA32F only (F3/F4/F8 not executable)",
+                    "PROFILER: PIX/Nsight counters are not collected by this script (tool-dependent, manual)"
+                ],
+    "status":  "PASS",
+    "exit_code":  0
+}

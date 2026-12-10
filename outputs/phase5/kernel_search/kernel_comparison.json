@@ -1,0 +1,70 @@
+[
+  {
+    "kernel": "dense_3x3",
+    "status": "BLOCKED_MISSING_ACCUMULATOR"
+  },
+  {
+    "kernel": "s25",
+    "tap_count": 25,
+    "hash_count": 48,
+    "radius": 2,
+    "required_lr_halo": 2,
+    "d4_symmetric": true,
+    "macs_per_lr_pixel": 100,
+    "fp32_kib": 18.75,
+    "max_abs_dc_dev": 3.8413716652030416e-14,
+    "status": "OK"
+  },
+  {
+    "kernel": "dense_7x7",
+    "status": "BLOCKED_MISSING_ACCUMULATOR"
+  },
+  {
+    "kernel": "s9",
+    "tap_count": 9,
+    "hash_count": 48,
+    "radius": 1,
+    "required_lr_halo": 2,
+    "d4_symmetric": true,
+    "macs_per_lr_pixel": 36,
+    "fp32_kib": 6.75,
+    "max_abs_dc_dev": 6.439293542825908e-15,
+    "status": "OK"
+  },
+  {
+    "kernel": "d13",
+    "tap_count": 13,
+    "hash_count": 48,
+    "radius": 2,
+    "required_lr_halo": 2,
+    "d4_symmetric": true,
+    "macs_per_lr_pixel": 52,
+    "fp32_kib": 9.75,
+    "max_abs_dc_dev": 1.2878587085651816e-14,
+    "status": "OK"
+  },
+  {
+    "kernel": "k17",
+    "tap_count": 17,
+    "hash_count": 48,
+    "radius": 2,
+    "required_lr_halo": 2,
+    "d4_symmetric": true,
+    "macs_per_lr_pixel": 68,
+    "fp32_kib": 12.75,
+    "max_abs_dc_dev": 1.2878587085651816e-14,
+    "status": "OK"
+  },
+  {
+    "kernel": "n21",
+    "tap_count": 21,
+    "hash_count": 48,
+    "radius": 2,
+    "required_lr_halo": 2,
+    "d4_symmetric": true,
+    "macs_per_lr_pixel": 84,
+    "fp32_kib": 15.75,
+    "max_abs_dc_dev": 8.770761894538737e-15,
+    "status": "OK"
+  }
+]

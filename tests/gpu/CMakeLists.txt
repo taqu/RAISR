@@ -16,5 +16,7 @@ if(TARGET raisr_shaders)
   set(_gpu_args --model "${RAISR_MODEL_DIR}" --shader-dir "${CMAKE_BINARY_DIR}/shaders")
   add_test(NAME gpu_suite COMMAND raisr_gpu_test ${_gpu_args} --suite "${CMAKE_SOURCE_DIR}/tests/fixtures/phase3_golden"
            --output-dir "${CMAKE_BINARY_DIR}/gpu_validation")
-  set_tests_properties(gpu_suite PROPERTIES SKIP_RETURN_CODE 10)
+  set_tests_properties(gpu_suite PROPERTIES
+    SKIP_RETURN_CODE 10
+    SKIP_REGULAR_EXPRESSION "STATUS: SKIPPED_MISSING_MODEL|STATUS: SKIPPED_UNSUPPORTED_SHADER_MODEL")
 endif()

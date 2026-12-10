@@ -1,0 +1,13 @@
+{
+  "config_id": "A8_S2_C2",
+  "angle_bins": 8,
+  "strength_bins": 2,
+  "coherence_bins": 2,
+  "hash_count": 32,
+  "strength_thresholds": [
+    0.003862446085607797
+  ],
+  "coherence_thresholds": [
+    0.6828605012651394
+  ]
+}

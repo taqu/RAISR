@@ -64,6 +64,11 @@ def make_config(base: str, kernel: str, fs: int, a: int, s: int, c: int, sparse:
 
 
 def dxc_path() -> str:
+    # Prefer the Windows SDK DXC over the VulkanSDK one; the VulkanSDK dxil.dll 1.10
+    # produces a PSVRuntimeInfoSize mismatch that fails DXIL validation.
+    winsdk = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe"
+    if Path(winsdk).exists():
+        return winsdk
     return "dxc"
 
 

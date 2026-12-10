@@ -1,0 +1,107 @@
+{
+  "s9": [
+    {
+      "kernel": "s9",
+      "image": "scene_18",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "hr_shape": [
+        64,
+        64,
+        3
+      ],
+      "hash_count": 48,
+      "tap_count": 9,
+      "coeff_bytes": 6912,
+      "sparse_dense_max_abs_diff": 0.0,
+      "output_dir": "outputs\\phase5\\gpu_validation\\fixtures\\s9\\scene_18"
+    }
+  ],
+  "d13": [
+    {
+      "kernel": "d13",
+      "image": "scene_18",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "hr_shape": [
+        64,
+        64,
+        3
+      ],
+      "hash_count": 48,
+      "tap_count": 13,
+      "coeff_bytes": 9984,
+      "sparse_dense_max_abs_diff": 1.1102230246251565e-16,
+      "output_dir": "outputs\\phase5\\gpu_validation\\fixtures\\d13\\scene_18"
+    }
+  ],
+  "k17": [
+    {
+      "kernel": "k17",
+      "image": "scene_18",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "hr_shape": [
+        64,
+        64,
+        3
+      ],
+      "hash_count": 48,
+      "tap_count": 17,
+      "coeff_bytes": 13056,
+      "sparse_dense_max_abs_diff": 2.220446049250313e-16,
+      "output_dir": "outputs\\phase5\\gpu_validation\\fixtures\\k17\\scene_18"
+    }
+  ],
+  "n21": [
+    {
+      "kernel": "n21",
+      "image": "scene_18",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "hr_shape": [
+        64,
+        64,
+        3
+      ],
+      "hash_count": 48,
+      "tap_count": 21,
+      "coeff_bytes": 16128,
+      "sparse_dense_max_abs_diff": 2.220446049250313e-16,
+      "output_dir": "outputs\\phase5\\gpu_validation\\fixtures\\n21\\scene_18"
+    }
+  ],
+  "s25": [
+    {
+      "kernel": "s25",
+      "image": "scene_18",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "hr_shape": [
+        64,
+        64,
+        3
+      ],
+      "hash_count": 48,
+      "tap_count": 25,
+      "coeff_bytes": 19200,
+      "sparse_dense_max_abs_diff": 0.0,
+      "output_dir": "outputs\\phase5\\gpu_validation\\fixtures\\s25\\scene_18"
+    }
+  ]
+}

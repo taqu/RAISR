@@ -1,0 +1,406 @@
+{
+  "scale": "extended",
+  "tensors_per_config": 10000000,
+  "seed": 123,
+  "chunk": 1000000,
+  "generator": "raisr.phase8.tensors.random_tensors (25% boundary-enriched, log-uniform magnitude 1e-8..10)",
+  "configs": {
+    "8x3x2": {
+      "spec_source": "SYNTHETIC (repo default config values; not trained thresholds)",
+      "strength_thresholds": [
+        0.0002,
+        0.002
+      ],
+      "coherence_thresholds": [
+        0.25
+      ],
+      "tensors": 10000000,
+      "invalid_tensors_in_input": 918072,
+      "non_finite_inputs": 0,
+      "hash_out_of_range": {
+        "H0": 0,
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0
+      },
+      "threshold_aware": true,
+      "variants": {
+        "H0": {
+          "EXACT_MATCH": 9696588,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 233114,
+          "DEGENERACY_POLICY_DIFFERENCE": 70298
+        },
+        "H1": {
+          "EXACT_MATCH": 9910900,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 45534,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 35266
+        },
+        "H2": {
+          "EXACT_MATCH": 9694637,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 217144,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 17921,
+          "DEGENERACY_POLICY_DIFFERENCE": 70298
+        },
+        "H3": {
+          "EXACT_MATCH": 9703268,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 203550,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 22404,
+          "DEGENERACY_POLICY_DIFFERENCE": 70778
+        },
+        "H4": {
+          "EXACT_MATCH": 9925242,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 48625,
+          "DEGENERACY_POLICY_DIFFERENCE": 26133
+        }
+      },
+      "fp32_variant_vs_H0_mismatches": {
+        "H0": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 0
+        },
+        "H1": {
+          "angle": 235368,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 235368
+        },
+        "H2": {
+          "angle": 0,
+          "strength": 5821,
+          "coherence": 0,
+          "hash": 5821
+        },
+        "H3": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 34254,
+          "hash": 34254
+        },
+        "H4": {
+          "angle": 235368,
+          "strength": 5821,
+          "coherence": 34254,
+          "hash": 265830
+        }
+      }
+    },
+    "8x3x2b": {
+      "spec_source": "SYNTHETIC",
+      "strength_thresholds": [
+        0.001,
+        0.01
+      ],
+      "coherence_thresholds": [
+        0.5
+      ],
+      "tensors": 10000000,
+      "invalid_tensors_in_input": 918825,
+      "non_finite_inputs": 0,
+      "hash_out_of_range": {
+        "H0": 0,
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0
+      },
+      "threshold_aware": true,
+      "variants": {
+        "H0": {
+          "EXACT_MATCH": 9693790,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 237020,
+          "DEGENERACY_POLICY_DIFFERENCE": 69190
+        },
+        "H1": {
+          "EXACT_MATCH": 9913763,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 49440,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 28497
+        },
+        "H2": {
+          "EXACT_MATCH": 9695199,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 216979,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 18632,
+          "DEGENERACY_POLICY_DIFFERENCE": 69190
+        },
+        "H3": {
+          "EXACT_MATCH": 9694264,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 207621,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 28855,
+          "DEGENERACY_POLICY_DIFFERENCE": 69260
+        },
+        "H4": {
+          "EXACT_MATCH": 9918355,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 55787,
+          "DEGENERACY_POLICY_DIFFERENCE": 25858
+        }
+      },
+      "fp32_variant_vs_H0_mismatches": {
+        "H0": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 0
+        },
+        "H1": {
+          "angle": 235368,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 235368
+        },
+        "H2": {
+          "angle": 0,
+          "strength": 8871,
+          "coherence": 0,
+          "hash": 8871
+        },
+        "H3": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 20255,
+          "hash": 20255
+        },
+        "H4": {
+          "angle": 235368,
+          "strength": 8871,
+          "coherence": 20255,
+          "hash": 261785
+        }
+      }
+    },
+    "8x1x1": {
+      "spec_source": "SYNTHETIC angle-only",
+      "strength_thresholds": [],
+      "coherence_thresholds": [],
+      "tensors": 10000000,
+      "invalid_tensors_in_input": 917822,
+      "non_finite_inputs": 0,
+      "hash_out_of_range": {
+        "H0": 0,
+        "H1": 0,
+        "H4": 0,
+        "H5": 0
+      },
+      "threshold_aware": true,
+      "variants": {
+        "H0": {
+          "EXACT_MATCH": 9744019,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 187112,
+          "DEGENERACY_POLICY_DIFFERENCE": 68869
+        },
+        "H1": {
+          "EXACT_MATCH": 9965716,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 25984
+        },
+        "H4": {
+          "EXACT_MATCH": 9965716,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 25984
+        },
+        "H5": {
+          "EXACT_MATCH": 9965716,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 25984
+        }
+      },
+      "fp32_variant_vs_H0_mismatches": {
+        "H0": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 0
+        },
+        "H1": {
+          "angle": 234865,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 234865
+        },
+        "H4": {
+          "angle": 234865,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 234865
+        },
+        "H5": {
+          "angle": 234865,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 234865
+        }
+      }
+    },
+    "8x4x3": {
+      "spec_source": "SYNTHETIC (extra bins)",
+      "strength_thresholds": [
+        0.0001,
+        0.001,
+        0.01
+      ],
+      "coherence_thresholds": [
+        0.2,
+        0.6
+      ],
+      "tensors": 10000000,
+      "invalid_tensors_in_input": 918795,
+      "non_finite_inputs": 0,
+      "hash_out_of_range": {
+        "H0": 0,
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0
+      },
+      "threshold_aware": true,
+      "variants": {
+        "H0": {
+          "EXACT_MATCH": 9693004,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 236495,
+          "DEGENERACY_POLICY_DIFFERENCE": 70501
+        },
+        "H1": {
+          "EXACT_MATCH": 9905336,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 48702,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 37662
+        },
+        "H2": {
+          "EXACT_MATCH": 9694329,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 217398,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 17772,
+          "DEGENERACY_POLICY_DIFFERENCE": 70501
+        },
+        "H3": {
+          "EXACT_MATCH": 9696519,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 206890,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 25120,
+          "DEGENERACY_POLICY_DIFFERENCE": 71471
+        },
+        "H4": {
+          "EXACT_MATCH": 9922198,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 51192,
+          "DEGENERACY_POLICY_DIFFERENCE": 26610
+        }
+      },
+      "fp32_variant_vs_H0_mismatches": {
+        "H0": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 0
+        },
+        "H1": {
+          "angle": 235347,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 235347
+        },
+        "H2": {
+          "angle": 0,
+          "strength": 6407,
+          "coherence": 0,
+          "hash": 6407
+        },
+        "H3": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 36542,
+          "hash": 36542
+        },
+        "H4": {
+          "angle": 235347,
+          "strength": 6407,
+          "coherence": 36542,
+          "hash": 266274
+        }
+      }
+    },
+    "golden_thresholds_8x3x2": {
+      "spec_source": "golden model metadata (stand-in, NOT J0) weights_sha256=7ad66efabedada4c39b2ae8f776d90133b65f777df9e280cdd6ce8df4b6830a3",
+      "strength_thresholds": [
+        0.0005597399886391695,
+        0.004801659541030281
+      ],
+      "coherence_thresholds": [
+        0.7560918801604306
+      ],
+      "tensors": 10000000,
+      "invalid_tensors_in_input": 918416,
+      "non_finite_inputs": 0,
+      "hash_out_of_range": {
+        "H0": 0,
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0
+      },
+      "threshold_aware": true,
+      "variants": {
+        "H0": {
+          "EXACT_MATCH": 9684394,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 246832,
+          "DEGENERACY_POLICY_DIFFERENCE": 68774
+        },
+        "H1": {
+          "EXACT_MATCH": 9906278,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 59252,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 8300,
+          "DEGENERACY_POLICY_DIFFERENCE": 26170
+        },
+        "H2": {
+          "EXACT_MATCH": 9690887,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 224350,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 15989,
+          "DEGENERACY_POLICY_DIFFERENCE": 68774
+        },
+        "H3": {
+          "EXACT_MATCH": 9685622,
+          "HISTORICAL_REFERENCE_BOUNDARY_DIFFERENCE": 210062,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 35535,
+          "DEGENERACY_POLICY_DIFFERENCE": 68781
+        },
+        "H4": {
+          "EXACT_MATCH": 9914450,
+          "NEW_FLOATING_POINT_BOUNDARY_DIFFERENCE": 59824,
+          "DEGENERACY_POLICY_DIFFERENCE": 25726
+        }
+      },
+      "fp32_variant_vs_H0_mismatches": {
+        "H0": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 0
+        },
+        "H1": {
+          "angle": 235368,
+          "strength": 0,
+          "coherence": 0,
+          "hash": 235368
+        },
+        "H2": {
+          "angle": 0,
+          "strength": 14833,
+          "coherence": 0,
+          "hash": 14833
+        },
+        "H3": {
+          "angle": 0,
+          "strength": 0,
+          "coherence": 21286,
+          "hash": 21286
+        },
+        "H4": {
+          "angle": 235368,
+          "strength": 14833,
+          "coherence": 21286,
+          "hash": 271036
+        }
+      }
+    }
+  }
+}

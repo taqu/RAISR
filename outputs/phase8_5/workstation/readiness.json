@@ -1,0 +1,141 @@
+{
+  "source_revision": {
+    "status": "measured",
+    "head": "533093fe51979181a724777472393eb27251006c",
+    "uncommitted_paths": 15
+  },
+  "frozen_model_packages": {
+    "status": "available",
+    "present": {
+      "J0": true,
+      "J3": true,
+      "J7": true,
+      "J9": true,
+      "J10": true
+    },
+    "blocker": null
+  },
+  "frozen_thresholds_r1": {
+    "status": "available",
+    "path": "outputs/phase5/reference/r1/thresholds.json",
+    "blocker": null
+  },
+  "golden_stand_in_model": {
+    "status": "verified",
+    "note": "J0-shaped (8x3x2, dense 5x5); NOT a frozen J model; the only executable model on this machine",
+    "weights_sha256_recomputed": "7ad66efabedada4c39b2ae8f776d90133b65f777df9e280cdd6ce8df4b6830a3",
+    "weights_sha256_metadata": "7ad66efabedada4c39b2ae8f776d90133b65f777df9e280cdd6ce8df4b6830a3",
+    "sha_matches": true,
+    "features": {
+      "domain": "lr",
+      "gradient_operator": "central_difference",
+      "gradient_window": 3,
+      "gaussian_sigma": 1.0,
+      "angle_bins": 8,
+      "strength_bins": 3,
+      "coherence_bins": 2,
+      "strength_thresholds": [
+        0.0005597399886391695,
+        0.004801659541030281
+      ],
+      "coherence_thresholds": [
+        0.7560918801604306
+      ],
+      "threshold_mode": "file",
+      "flat_epsilon": 1e-12,
+      "tensor_snap_rel": 1e-12,
+      "hash_mode": "auto"
+    },
+    "hash_index": "((angle * strength_bins) + strength) * coherence_bins + coherence",
+    "boundary": "clamp",
+    "threshold_policy": "frozen in this file; training split only"
+  },
+  "hash_implementation_h0": {
+    "status": "implemented",
+    "file": "shaders/RAISRHash.hlsli",
+    "threshold_rule": "bin = #{thresholds <= value} (equality -> upper bin)",
+    "flat_policy": "flat -> features 0, hash from quantised zeros (not forced to 0)",
+    "coherence_formula": "(sqrt l1 - sqrt l2)/(sqrt l1 + sqrt l2), den > 0 guard, no epsilon",
+    "atan2_present": true
+  },
+  "phase8_variants": {
+    "status": "implemented",
+    "shaders": [
+      "RAISRAngleClassification.hlsli",
+      "RAISRCoherenceClassification.hlsli",
+      "RAISRStrengthClassification.hlsli",
+      "RAISRFastHash.hlsli",
+      "RAISRHashDegeneracy.hlsli",
+      "Phase8TensorClassify.hlsl"
+    ]
+  },
+  "shader_compiler": {
+    "status": "available",
+    "version": "dxcompiler.dll: 1.9(5184-21d28f72)(1.9.2602.17) - 1.9.2602.17 (21d28f727)",
+    "path": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\dxc.exe"
+  },
+  "gpu_adapters": {
+    "status": "measured",
+    "adapters": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "vendor_id": 4318,
+        "device_id": 9989,
+        "driver_version": "32.0.16.1088",
+        "dedicated_video_memory_bytes": 16841179136,
+        "max_shader_model": "6.8",
+        "software": false,
+        "timestamp_frequency_hz": 0
+      },
+      {
+        "index": 1,
+        "name": "Intel(R) UHD Graphics 770",
+        "vendor_id": 32902,
+        "device_id": 18048,
+        "driver_version": "32.0.101.7092",
+        "dedicated_video_memory_bytes": 134217728,
+        "max_shader_model": "6.7",
+        "software": false,
+        "timestamp_frequency_hz": 0
+      },
+      {
+        "index": 2,
+        "name": "Microsoft Basic Render Driver",
+        "vendor_id": 5140,
+        "device_id": 140,
+        "driver_version": "10.0.26100.9818",
+        "dedicated_video_memory_bytes": 0,
+        "max_shader_model": "6.8",
+        "software": true,
+        "timestamp_frequency_hz": 0
+      }
+    ],
+    "hardware": [
+      "NVIDIA GeForce RTX 4070 Ti SUPER",
+      "Intel(R) UHD Graphics 770"
+    ]
+  },
+  "phase6_hardware_baseline": {
+    "status": "unavailable",
+    "blocker": "BLOCKED_MISSING_GPU_BASELINE"
+  },
+  "phase7_hardware_evidence": {
+    "status": "unavailable",
+    "scope": "golden J0-shaped stand-in only (packed FP16 / CBV vs FP32)"
+  },
+  "benchmark_contract": {
+    "status": "available",
+    "file": "docs/phase5_benchmark_contract.md",
+    "version": "not stated in document"
+  },
+  "sparse_model_loader": {
+    "status": "unavailable",
+    "detail": "harness loads dense exports only (metadata weights_shape [hash, taps, 4] with taps == filter_size^2); d13/s9 execution is compile-only",
+    "blocker": "D13 sparse GPU execution NOT implemented in Phase 8 (see docs/phase8_report.md)"
+  },
+  "non_adaptive_bypass_direct_load": {
+    "status": "implemented",
+    "detail": "RAISR.hlsl: one-hash models skip gradient/tensor/atan2 (Phase 8 fix; before: atan=1 sqrt=1 in the J9/J10-shaped DXIL)"
+  }
+}

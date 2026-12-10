@@ -1,0 +1,52 @@
+[
+  {
+    "solver_id": "S0",
+    "mode": "reference",
+    "dc": false,
+    "first_moment": false,
+    "prior_strength": 0.0,
+    "global_max_abs_dev": 0.010166451459450943,
+    "global_min_sum": 0.9898335485405491,
+    "global_max_sum": 1.0099344137461441
+  },
+  {
+    "solver_id": "S1",
+    "mode": "prior",
+    "dc": false,
+    "first_moment": false,
+    "prior_strength": 0.001,
+    "global_max_abs_dev": 0.010251582233534617,
+    "global_min_sum": 0.9897484177664654,
+    "global_max_sum": 1.0095114026151903
+  },
+  {
+    "solver_id": "S2",
+    "mode": "dc",
+    "dc": true,
+    "first_moment": false,
+    "prior_strength": 0.0,
+    "global_max_abs_dev": 2.4202861936828413e-14,
+    "global_min_sum": 0.9999999999999943,
+    "global_max_sum": 1.0000000000000242
+  },
+  {
+    "solver_id": "S3",
+    "mode": "prior",
+    "dc": true,
+    "first_moment": false,
+    "prior_strength": 0.001,
+    "global_max_abs_dev": 3.8413716652030416e-14,
+    "global_min_sum": 0.9999999999999855,
+    "global_max_sum": 1.0000000000000384
+  },
+  {
+    "solver_id": "S4",
+    "mode": "prior",
+    "dc": true,
+    "first_moment": true,
+    "prior_strength": 0.001,
+    "global_max_abs_dev": 4.285460875053104e-14,
+    "global_min_sum": 0.9999999999999571,
+    "global_max_sum": 1.0000000000000109
+  }
+]

@@ -10,8 +10,8 @@
 namespace {
 
 const std::set<std::string> kValueOptions = {"model", "shader-dir", "input", "output", "output-dir", "mode", "hash-map", "adapter-index", "adapter-name",
-                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label", "weights", "output-format", "packed-payload",
-                                             "decode-payload", "decode-expected", "probe-dxil", "shader-file"};
+                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label", "weights", "output-format", "input-format",
+                                             "packed-payload", "decode-payload", "decode-expected", "probe-dxil", "shader-file"};
 const std::set<std::string> kFlagOptions = {"warp", "debug-layer", "dump-intermediates", "benchmark", "list-adapters", "decode-test", "help"};
 
 void Usage()
@@ -27,7 +27,7 @@ void Usage()
         "  benchmark:   --benchmark --input in.npy [--warmup 100] [--iterations 500] [--json out.json] [--label NAME]\n"
         "  weights:     --weights fp32|packed|cbv (inference/benchmark; selects raisr_*_packed / raisr_*_cbv DXIL)  [--packed-payload F.bin]\n"
         "  decode:      --decode-test [--decode-payload F.bin --decode-expected F32.bin] [--json out.json]   (exhaustive binary16 f16tof32 check)\n"
-        "  benchmark format: --output-format rgba32f|rgba16f|rgba8\n";
+        "  benchmark format: --output-format rgba32f|rgba16f|rgba8   --input-format rgba32f|rgba16f|rgba8\n";
 }
 
 }  // namespace

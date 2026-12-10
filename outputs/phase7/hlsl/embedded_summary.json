@@ -1,0 +1,18 @@
+{
+  "J9": {
+    "kernel": "d13",
+    "tap_count": 13,
+    "source_fingerprint": "12432258302916328872",
+    "output_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase7\\hlsl\\J9_embedded_fp32.hlsli",
+    "tap_entries_found": 13,
+    "tap_count_matches": true
+  },
+  "J10": {
+    "kernel": "s9",
+    "tap_count": 9,
+    "source_fingerprint": "8322623299274739337",
+    "output_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase7\\hlsl\\J10_embedded_fp32.hlsli",
+    "tap_entries_found": 9,
+    "tap_count_matches": true
+  }
+}

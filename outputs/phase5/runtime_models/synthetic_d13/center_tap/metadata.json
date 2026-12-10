@@ -1,0 +1,74 @@
+{
+  "format": "raisr-polyphase-export-1",
+  "variant": "V3",
+  "scale": 2,
+  "weights_file": "weights_fp32.bin",
+  "weights_shape": [
+    48,
+    13,
+    4
+  ],
+  "weights_layout": "[hash][tap][phase], tap row-major (dy-major), phase = py*2+px",
+  "weights_sha256": "7a65d8830411fb346572dc92a9f3d37092a6c0cf86f8003235abc1b7e5ba07aa",
+  "model_fingerprint": "synthetic-d13-center_tap-606d6aa657ae73ea",
+  "filter_size": 5,
+  "hash_count": 48,
+  "hash_index": "((angle * strength_bins) + strength) * coherence_bins + coherence",
+  "required_lr_halo": 2,
+  "boundary": "clamp",
+  "coordinate_convention": "half_pixel: lr = (hr + 0.5)/2 - 0.5, origin upper-left, [y,x]",
+  "color_conversion": "BT.601 full-range YCbCr; chroma: phase-specific bilinear",
+  "output_clamp": "saturate(YCbCr->RGB) clips reconstructed RGB to [0,1]; raw luma is not clamped before colour conversion; alpha=1",
+  "hash_mode": "auto",
+  "features": {
+    "domain": "lr",
+    "gradient_operator": "central_difference",
+    "gradient_window": 3,
+    "gaussian_sigma": 1.0,
+    "angle_bins": 8,
+    "strength_bins": 3,
+    "coherence_bins": 2,
+    "strength_thresholds": [
+      0.0010870805010231852,
+      0.008756809715986314
+    ],
+    "coherence_thresholds": [
+      0.6755026134925375
+    ],
+    "flat_epsilon": 1e-12,
+    "tensor_snap_rel": 1e-12,
+    "hash_mode": "auto"
+  },
+  "note": "DIAGNOSTIC filter bank for implementation validation only; not a trained model",
+  "active_tap_count": 13,
+  "tap_offsets_x": [
+    0,
+    -1,
+    0,
+    1,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    -1,
+    0,
+    1,
+    0
+  ],
+  "tap_offsets_y": [
+    -2,
+    -1,
+    -1,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2
+  ]
+}

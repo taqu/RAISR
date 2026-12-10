@@ -1,0 +1,62 @@
+{
+  "J0": {
+    "config_id": "J0",
+    "psnr_luma_val": 27.377188,
+    "mean_diff_vs_j0": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "confidence": 0.95,
+    "n_images": 78,
+    "n_iter": 1000,
+    "regression_freq": 0.0,
+    "worst_regression": 0.0
+  },
+  "J1": {
+    "config_id": "J1",
+    "psnr_luma_val": 27.25966,
+    "mean_diff_vs_j0": -0.11752836997616302,
+    "ci_low": -0.2080180947355354,
+    "ci_high": -0.0334965018214633,
+    "confidence": 0.95,
+    "n_images": 78,
+    "n_iter": 1000,
+    "regression_freq": 0.5384615384615384,
+    "worst_regression": -1.3771258354160771
+  },
+  "J2": {
+    "config_id": "J2",
+    "psnr_luma_val": 27.194794,
+    "mean_diff_vs_j0": -0.18239416882487083,
+    "ci_low": -0.2615046781174899,
+    "ci_high": -0.10742929791601168,
+    "confidence": 0.95,
+    "n_images": 78,
+    "n_iter": 1000,
+    "regression_freq": 0.7051282051282052,
+    "worst_regression": -1.8278928273390491
+  },
+  "J3": {
+    "config_id": "J3",
+    "psnr_luma_val": 27.095539,
+    "mean_diff_vs_j0": -0.2816488670974982,
+    "ci_low": -0.4461393790970371,
+    "ci_high": -0.16930764947948615,
+    "confidence": 0.95,
+    "n_images": 78,
+    "n_iter": 1000,
+    "regression_freq": 0.9102564102564102,
+    "worst_regression": -5.285195530497816
+  },
+  "J7": {
+    "config_id": "J7",
+    "psnr_luma_val": 26.987404,
+    "mean_diff_vs_j0": -0.389783393064939,
+    "ci_low": -0.5212993679957146,
+    "ci_high": -0.25333886780831094,
+    "confidence": 0.95,
+    "n_images": 78,
+    "n_iter": 1000,
+    "regression_freq": 0.8846153846153846,
+    "worst_regression": -3.008298595781987
+  }
+}

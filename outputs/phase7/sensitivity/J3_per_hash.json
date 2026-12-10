@@ -1,0 +1,1058 @@
+[
+  {
+    "hash_id": 0,
+    "pixel_count": 14020,
+    "coefficient_error_l1": 0.0007547875866293907,
+    "coefficient_error_l2": 0.0001767508353170311,
+    "raw_luma_quantization_mse": 1.7762261997098656e-09,
+    "raw_luma_quantization_max_error": 0.0001275997900188619,
+    "reference_reconstruction_mse": 0.08888472502217522,
+    "quantized_reconstruction_mse": 0.0888839924742175,
+    "dc_residual_fp32": [
+      6.51925802230835e-09,
+      4.6566128730773926e-09,
+      7.450580596923828e-09,
+      -1.7695128917694092e-08
+    ],
+    "dc_residual_fp16": [
+      -3.814697265625e-05,
+      3.24249267578125e-05,
+      -0.0001373291015625,
+      -6.866455078125e-05
+    ]
+  },
+  {
+    "hash_id": 1,
+    "pixel_count": 7440,
+    "coefficient_error_l1": 0.0014226832427084446,
+    "coefficient_error_l2": 0.00028121281708276644,
+    "raw_luma_quantization_mse": 5.75349659179691e-09,
+    "raw_luma_quantization_max_error": 0.0002002431186535203,
+    "reference_reconstruction_mse": 0.08762323632902644,
+    "quantized_reconstruction_mse": 0.08762208777502074,
+    "dc_residual_fp32": [
+      -1.862645149230957e-09,
+      -7.450580596923828e-09,
+      -6.05359673500061e-09,
+      9.313225746154785e-09
+    ],
+    "dc_residual_fp16": [
+      5.340576171875e-05,
+      -0.0001220703125,
+      -0.0001983642578125,
+      -0.0001983642578125
+    ]
+  },
+  {
+    "hash_id": 2,
+    "pixel_count": 6428,
+    "coefficient_error_l1": 0.0018805461004376411,
+    "coefficient_error_l2": 0.0006085098509668309,
+    "raw_luma_quantization_mse": 1.8652939873380918e-08,
+    "raw_luma_quantization_max_error": 0.0003849240645108498,
+    "reference_reconstruction_mse": 0.05329966708543643,
+    "quantized_reconstruction_mse": 0.053297473652655095,
+    "dc_residual_fp32": [
+      -5.774199962615967e-08,
+      -6.379559636116028e-08,
+      -2.9336661100387573e-08,
+      -1.7695128917694092e-08
+    ],
+    "dc_residual_fp16": [
+      -0.00030517578125,
+      -0.00042724609375,
+      -0.000255584716796875,
+      -0.00011444091796875
+    ]
+  },
+  {
+    "hash_id": 3,
+    "pixel_count": 5456,
+    "coefficient_error_l1": 0.0016246268060058355,
+    "coefficient_error_l2": 0.0003495722613175634,
+    "raw_luma_quantization_mse": 6.688156836931747e-09,
+    "raw_luma_quantization_max_error": 0.0003148172368134805,
+    "reference_reconstruction_mse": 0.07281668060954372,
+    "quantized_reconstruction_mse": 0.07282087346623628,
+    "dc_residual_fp32": [
+      4.656612873077393e-10,
+      5.587935447692871e-09,
+      -2.561137080192566e-08,
+      -3.026798367500305e-09
+    ],
+    "dc_residual_fp16": [
+      6.103515625e-05,
+      0.0001220703125,
+      0.0,
+      0.0003147125244140625
+    ]
+  },
+  {
+    "hash_id": 4,
+    "pixel_count": 6012,
+    "coefficient_error_l1": 0.0021497139241546392,
+    "coefficient_error_l2": 0.0006698763096961188,
+    "raw_luma_quantization_mse": 3.746571138974112e-08,
+    "raw_luma_quantization_max_error": 0.00061833127281119,
+    "reference_reconstruction_mse": 0.04575439803544246,
+    "quantized_reconstruction_mse": 0.04575192153708058,
+    "dc_residual_fp32": [
+      -4.190951585769653e-09,
+      3.3760443329811096e-08,
+      -1.7695128917694092e-08,
+      7.450580596923828e-09
+    ],
+    "dc_residual_fp16": [
+      0.0002994537353515625,
+      0.00030517578125,
+      -0.0003509521484375,
+      -0.0005950927734375
+    ]
+  },
+  {
+    "hash_id": 5,
+    "pixel_count": 6648,
+    "coefficient_error_l1": 0.0012820265255868435,
+    "coefficient_error_l2": 0.0002910970209723996,
+    "raw_luma_quantization_mse": 3.0448579153525825e-09,
+    "raw_luma_quantization_max_error": 0.00017542303332884757,
+    "reference_reconstruction_mse": 0.05905895917809559,
+    "quantized_reconstruction_mse": 0.05905983681452842,
+    "dc_residual_fp32": [
+      9.313225746154785e-10,
+      -2.2351741790771484e-08,
+      -6.984919309616089e-09,
+      -1.862645149230957e-09
+    ],
+    "dc_residual_fp16": [
+      4.57763671875e-05,
+      6.103515625e-05,
+      0.000148773193359375,
+      -0.0001220703125
+    ]
+  },
+  {
+    "hash_id": 6,
+    "pixel_count": 3224,
+    "coefficient_error_l1": 0.001711004413664341,
+    "coefficient_error_l2": 0.00036036127736977685,
+    "raw_luma_quantization_mse": 1.47733560542482e-08,
+    "raw_luma_quantization_max_error": 0.0004262394505508693,
+    "reference_reconstruction_mse": 0.06651739305520823,
+    "quantized_reconstruction_mse": 0.06651774544555175,
+    "dc_residual_fp32": [
+      -2.3283064365386963e-08,
+      2.421438694000244e-08,
+      2.60770320892334e-08,
+      -3.3527612686157227e-08
+    ],
+    "dc_residual_fp16": [
+      -0.000213623046875,
+      1.52587890625e-05,
+      -3.0517578125e-05,
+      0.000457763671875
+    ]
+  },
+  {
+    "hash_id": 7,
+    "pixel_count": 2904,
+    "coefficient_error_l1": 0.0032186582684516907,
+    "coefficient_error_l2": 0.0006683168112307066,
+    "raw_luma_quantization_mse": 1.7331127949711032e-09,
+    "raw_luma_quantization_max_error": 0.0001644896203589763,
+    "reference_reconstruction_mse": 0.06868749742883692,
+    "quantized_reconstruction_mse": 0.06868869742432791,
+    "dc_residual_fp32": [
+      -3.725290298461914e-08,
+      1.4901161193847656e-08,
+      1.30385160446167e-08,
+      1.30385160446167e-08
+    ],
+    "dc_residual_fp16": [
+      -6.103515625e-05,
+      6.103515625e-05,
+      -2.09808349609375e-05,
+      0.000152587890625
+    ]
+  },
+  {
+    "hash_id": 8,
+    "pixel_count": 7304,
+    "coefficient_error_l1": 0.0015707994389231317,
+    "coefficient_error_l2": 0.0005834094685499003,
+    "raw_luma_quantization_mse": 1.7082387778066203e-08,
+    "raw_luma_quantization_max_error": 0.00038533018670006136,
+    "reference_reconstruction_mse": 0.05394691692980486,
+    "quantized_reconstruction_mse": 0.05394876342814215,
+    "dc_residual_fp32": [
+      9.313225746154785e-09,
+      -1.4435499906539917e-08,
+      1.4901161193847656e-08,
+      2.6957422960549593e-08
+    ],
+    "dc_residual_fp16": [
+      0.00012969970703125,
+      -0.0003871917724609375,
+      -0.00042724609375,
+      -1.4066696166992188e-05
+    ]
+  },
+  {
+    "hash_id": 9,
+    "pixel_count": 4408,
+    "coefficient_error_l1": 0.0015051942318677902,
+    "coefficient_error_l2": 0.00032409648462841233,
+    "raw_luma_quantization_mse": 2.266622385772842e-09,
+    "raw_luma_quantization_max_error": 0.0001451770385715312,
+    "reference_reconstruction_mse": 0.058183247667952985,
+    "quantized_reconstruction_mse": 0.058183081365229455,
+    "dc_residual_fp32": [
+      3.725290298461914e-09,
+      -2.421438694000244e-08,
+      2.60770320892334e-08,
+      -7.450580596923828e-09
+    ],
+    "dc_residual_fp16": [
+      -0.000152587890625,
+      0.0001220703125,
+      -6.103515625e-05,
+      7.62939453125e-05
+    ]
+  },
+  {
+    "hash_id": 10,
+    "pixel_count": 9208,
+    "coefficient_error_l1": 0.00163911166600883,
+    "coefficient_error_l2": 0.00048702748566090083,
+    "raw_luma_quantization_mse": 1.4342639394366623e-08,
+    "raw_luma_quantization_max_error": 0.0004219665619376034,
+    "reference_reconstruction_mse": 0.04104107825742431,
+    "quantized_reconstruction_mse": 0.041042456069683236,
+    "dc_residual_fp32": [
+      -3.725290298461914e-08,
+      -3.4924596548080444e-09,
+      -4.190951585769653e-08,
+      -5.122274160385132e-08
+    ],
+    "dc_residual_fp16": [
+      0.0001220703125,
+      -0.0001468658447265625,
+      0.0003814697265625,
+      0.000270843505859375
+    ]
+  },
+  {
+    "hash_id": 11,
+    "pixel_count": 9852,
+    "coefficient_error_l1": 0.001284830505028367,
+    "coefficient_error_l2": 0.0002628269807948441,
+    "raw_luma_quantization_mse": 3.181450984573249e-09,
+    "raw_luma_quantization_max_error": 0.00018703853244095292,
+    "reference_reconstruction_mse": 0.03919967122230809,
+    "quantized_reconstruction_mse": 0.039199639763942744,
+    "dc_residual_fp32": [
+      4.563480615615845e-08,
+      6.984919309616089e-10,
+      2.7008354663848877e-08,
+      -2.3283064365386963e-09
+    ],
+    "dc_residual_fp16": [
+      -0.00019073486328125,
+      9.1552734375e-05,
+      0.0001068115234375,
+      4.1961669921875e-05
+    ]
+  },
+  {
+    "hash_id": 12,
+    "pixel_count": 3420,
+    "coefficient_error_l1": 0.0020231767557561398,
+    "coefficient_error_l2": 0.0004455906832689305,
+    "raw_luma_quantization_mse": 1.6255642282988866e-08,
+    "raw_luma_quantization_max_error": 0.0003229762220233745,
+    "reference_reconstruction_mse": 0.05838167689357158,
+    "quantized_reconstruction_mse": 0.058383521273350045,
+    "dc_residual_fp32": [
+      -1.909211277961731e-08,
+      -3.3527612686157227e-08,
+      -3.166496753692627e-08,
+      0.0
+    ],
+    "dc_residual_fp16": [
+      -0.000347137451171875,
+      -0.00030517578125,
+      -0.0001220703125,
+      -0.000244140625
+    ]
+  },
+  {
+    "hash_id": 13,
+    "pixel_count": 2440,
+    "coefficient_error_l1": 0.003458835184574127,
+    "coefficient_error_l2": 0.0006441829390412938,
+    "raw_luma_quantization_mse": 3.6471249897266083e-08,
+    "raw_luma_quantization_max_error": 0.0004967735206027335,
+    "reference_reconstruction_mse": 0.07756082465993411,
+    "quantized_reconstruction_mse": 0.07756107905930032,
+    "dc_residual_fp32": [
+      0.0,
+      -5.587935447692871e-08,
+      -1.1175870895385742e-08,
+      -1.1920928955078125e-07
+    ],
+    "dc_residual_fp16": [
+      0.0,
+      0.00054931640625,
+      -0.0004730224609375,
+      -6.103515625e-05
+    ]
+  },
+  {
+    "hash_id": 14,
+    "pixel_count": 7268,
+    "coefficient_error_l1": 0.0015635986346751451,
+    "coefficient_error_l2": 0.0004510261355338082,
+    "raw_luma_quantization_mse": 3.859128816177284e-09,
+    "raw_luma_quantization_max_error": 0.00022485945993044876,
+    "reference_reconstruction_mse": 0.05177931226154188,
+    "quantized_reconstruction_mse": 0.05177802530295694,
+    "dc_residual_fp32": [
+      2.2351741790771484e-08,
+      3.818422555923462e-08,
+      -6.356276571750641e-08,
+      -3.725290298461914e-08
+    ],
+    "dc_residual_fp16": [
+      -3.0517578125e-05,
+      0.000244140625,
+      0.0001373291015625,
+      3.0517578125e-05
+    ]
+  },
+  {
+    "hash_id": 15,
+    "pixel_count": 4276,
+    "coefficient_error_l1": 0.001638632151298225,
+    "coefficient_error_l2": 0.00037999350730757195,
+    "raw_luma_quantization_mse": 7.034662393826352e-09,
+    "raw_luma_quantization_max_error": 0.00023583459798748319,
+    "reference_reconstruction_mse": 0.05747895667609364,
+    "quantized_reconstruction_mse": 0.05747930933689062,
+    "dc_residual_fp32": [
+      -3.14321368932724e-09,
+      -2.2351741790771484e-08,
+      2.60770320892334e-08,
+      1.909211277961731e-08
+    ],
+    "dc_residual_fp16": [
+      -0.0001373291015625,
+      0.000244140625,
+      -0.000213623046875,
+      -0.000148773193359375
+    ]
+  },
+  {
+    "hash_id": 16,
+    "pixel_count": 8188,
+    "coefficient_error_l1": 0.001429921598173678,
+    "coefficient_error_l2": 0.0003786152632762716,
+    "raw_luma_quantization_mse": 1.218806031336633e-08,
+    "raw_luma_quantization_max_error": 0.0003370608879667003,
+    "reference_reconstruction_mse": 0.043189353399123914,
+    "quantized_reconstruction_mse": 0.04318935978337009,
+    "dc_residual_fp32": [
+      -2.60770320892334e-08,
+      1.5832483768463135e-08,
+      -4.284083843231201e-08,
+      -2.4563632905483246e-08
+    ],
+    "dc_residual_fp16": [
+      0.00029754638671875,
+      -3.0517578125e-05,
+      -0.000362396240234375,
+      -2.384185791015625e-05
+    ]
+  },
+  {
+    "hash_id": 17,
+    "pixel_count": 6696,
+    "coefficient_error_l1": 0.0019413840491324663,
+    "coefficient_error_l2": 0.0005160704543793178,
+    "raw_luma_quantization_mse": 8.94086754618693e-09,
+    "raw_luma_quantization_max_error": 0.00024727346788311344,
+    "reference_reconstruction_mse": 0.044742320999782606,
+    "quantized_reconstruction_mse": 0.044743119447161875,
+    "dc_residual_fp32": [
+      1.3969838619232178e-09,
+      4.842877388000488e-08,
+      4.842877388000488e-08,
+      -4.1211023926734924e-08
+    ],
+    "dc_residual_fp16": [
+      0.0001068115234375,
+      0.0001983642578125,
+      0.00018310546875,
+      -0.0002231597900390625
+    ]
+  },
+  {
+    "hash_id": 18,
+    "pixel_count": 5336,
+    "coefficient_error_l1": 0.0010550713632255793,
+    "coefficient_error_l2": 0.00029253104922215305,
+    "raw_luma_quantization_mse": 2.779594795914511e-09,
+    "raw_luma_quantization_max_error": 0.00019095038185479307,
+    "reference_reconstruction_mse": 0.06930976769209485,
+    "quantized_reconstruction_mse": 0.06930959355563324,
+    "dc_residual_fp32": [
+      5.587935447692871e-09,
+      -4.190951585769653e-09,
+      1.0477378964424133e-08,
+      1.4901161193847656e-08
+    ],
+    "dc_residual_fp16": [
+      -3.814697265625e-05,
+      -1.9073486328125e-05,
+      -8.20159912109375e-05,
+      0.00019073486328125
+    ]
+  },
+  {
+    "hash_id": 19,
+    "pixel_count": 12000,
+    "coefficient_error_l1": 0.0010322631569579244,
+    "coefficient_error_l2": 0.0002240653618882474,
+    "raw_luma_quantization_mse": 1.1937005143563096e-09,
+    "raw_luma_quantization_max_error": 0.00010279895299691866,
+    "reference_reconstruction_mse": 0.06846345347772359,
+    "quantized_reconstruction_mse": 0.06846325506753209,
+    "dc_residual_fp32": [
+      -2.7939677238464355e-09,
+      -2.491287887096405e-08,
+      8.381903171539307e-09,
+      -3.4924596548080444e-10
+    ],
+    "dc_residual_fp16": [
+      -6.4849853515625e-05,
+      -1.52587890625e-05,
+      3.0517578125e-05,
+      0.000110626220703125
+    ]
+  },
+  {
+    "hash_id": 20,
+    "pixel_count": 6700,
+    "coefficient_error_l1": 0.0014610534999519587,
+    "coefficient_error_l2": 0.0005302779282082442,
+    "raw_luma_quantization_mse": 8.018007616139836e-09,
+    "raw_luma_quantization_max_error": 0.0003338112052164721,
+    "reference_reconstruction_mse": 0.052022218613290226,
+    "quantized_reconstruction_mse": 0.05202218389565136,
+    "dc_residual_fp32": [
+      -3.166496753692627e-08,
+      -7.450580596923828e-09,
+      5.4249539971351624e-08,
+      5.8673322200775146e-08
+    ],
+    "dc_residual_fp16": [
+      4.57763671875e-05,
+      -0.000362396240234375,
+      0.00017547607421875,
+      3.814697265625e-06
+    ]
+  },
+  {
+    "hash_id": 21,
+    "pixel_count": 5812,
+    "coefficient_error_l1": 0.0015835585072636604,
+    "coefficient_error_l2": 0.0003980844368887099,
+    "raw_luma_quantization_mse": 5.043369023256876e-09,
+    "raw_luma_quantization_max_error": 0.00023557620723024808,
+    "reference_reconstruction_mse": 0.05528711834985799,
+    "quantized_reconstruction_mse": 0.05528647337716243,
+    "dc_residual_fp32": [
+      -1.1175870895385742e-08,
+      2.7939677238464355e-09,
+      4.563480615615845e-08,
+      -2.7939677238464355e-09
+    ],
+    "dc_residual_fp16": [
+      -7.62939453125e-06,
+      0.0001373291015625,
+      0.0002593994140625,
+      -9.1552734375e-05
+    ]
+  },
+  {
+    "hash_id": 22,
+    "pixel_count": 5212,
+    "coefficient_error_l1": 0.002100281184539199,
+    "coefficient_error_l2": 0.0007395552121026719,
+    "raw_luma_quantization_mse": 3.195693622369873e-08,
+    "raw_luma_quantization_max_error": 0.0005261871325540346,
+    "reference_reconstruction_mse": 0.04187790011887943,
+    "quantized_reconstruction_mse": 0.041878462970853646,
+    "dc_residual_fp32": [
+      3.3993273973464966e-08,
+      -6.705522537231445e-08,
+      -5.820766091346741e-09,
+      3.725290298461914e-09
+    ],
+    "dc_residual_fp16": [
+      0.000141143798828125,
+      0.00043487548828125,
+      -0.0002899169921875,
+      -0.0005035400390625
+    ]
+  },
+  {
+    "hash_id": 23,
+    "pixel_count": 4984,
+    "coefficient_error_l1": 0.0013421161565929651,
+    "coefficient_error_l2": 0.0003060367940225913,
+    "raw_luma_quantization_mse": 8.99942180945493e-09,
+    "raw_luma_quantization_max_error": 0.0003713378503529263,
+    "reference_reconstruction_mse": 0.03390652644145787,
+    "quantized_reconstruction_mse": 0.0339069519640705,
+    "dc_residual_fp32": [
+      -1.7695128917694092e-08,
+      7.683411240577698e-09,
+      -2.2351741790771484e-08,
+      -1.955777406692505e-08
+    ],
+    "dc_residual_fp16": [
+      1.52587890625e-05,
+      0.00037384033203125,
+      5.340576171875e-05,
+      -3.0517578125e-05
+    ]
+  },
+  {
+    "hash_id": 24,
+    "pixel_count": 6084,
+    "coefficient_error_l1": 0.001071280799806118,
+    "coefficient_error_l2": 0.00026850448333440676,
+    "raw_luma_quantization_mse": 8.403709810364339e-09,
+    "raw_luma_quantization_max_error": 0.0002777549112020772,
+    "reference_reconstruction_mse": 0.06604515210950307,
+    "quantized_reconstruction_mse": 0.06604529177068193,
+    "dc_residual_fp32": [
+      4.6566128730773926e-09,
+      -5.587935447692871e-09,
+      1.6763806343078613e-08,
+      2.7939677238464355e-09
+    ],
+    "dc_residual_fp16": [
+      -6.4849853515625e-05,
+      0.000213623046875,
+      -0.000278472900390625,
+      -9.1552734375e-05
+    ]
+  },
+  {
+    "hash_id": 25,
+    "pixel_count": 23140,
+    "coefficient_error_l1": 0.0008164029568433762,
+    "coefficient_error_l2": 0.0001660131124686286,
+    "raw_luma_quantization_mse": 1.5485601243021484e-09,
+    "raw_luma_quantization_max_error": 0.00011365155618059397,
+    "reference_reconstruction_mse": 0.06695063192298407,
+    "quantized_reconstruction_mse": 0.0669506671293772,
+    "dc_residual_fp32": [
+      1.6763806343078613e-08,
+      8.381903171539307e-09,
+      -1.862645149230957e-09,
+      -9.313225746154785e-10
+    ],
+    "dc_residual_fp16": [
+      3.814697265625e-05,
+      4.57763671875e-05,
+      -6.103515625e-05,
+      0.0001220703125
+    ]
+  },
+  {
+    "hash_id": 26,
+    "pixel_count": 6564,
+    "coefficient_error_l1": 0.0017973990179598331,
+    "coefficient_error_l2": 0.0006517831859820954,
+    "raw_luma_quantization_mse": 2.134445485451689e-08,
+    "raw_luma_quantization_max_error": 0.0004585188649184335,
+    "reference_reconstruction_mse": 0.051419985761882774,
+    "quantized_reconstruction_mse": 0.05141884997379004,
+    "dc_residual_fp32": [
+      -9.313225746154785e-10,
+      1.0710209608078003e-08,
+      5.029141902923584e-08,
+      1.5832483768463135e-08
+    ],
+    "dc_residual_fp16": [
+      -0.00034332275390625,
+      0.00025177001953125,
+      0.00048828125,
+      -7.62939453125e-06
+    ]
+  },
+  {
+    "hash_id": 27,
+    "pixel_count": 6504,
+    "coefficient_error_l1": 0.001709376520011574,
+    "coefficient_error_l2": 0.00041311824416158214,
+    "raw_luma_quantization_mse": 1.4174265337725713e-08,
+    "raw_luma_quantization_max_error": 0.00043437579409855154,
+    "reference_reconstruction_mse": 0.05449708790485803,
+    "quantized_reconstruction_mse": 0.05449863611166426,
+    "dc_residual_fp32": [
+      -2.9802322387695312e-08,
+      9.313225746154785e-09,
+      -5.122274160385132e-09,
+      -2.08965502679348e-08
+    ],
+    "dc_residual_fp16": [
+      -0.000152587890625,
+      -0.0004730224609375,
+      8.0108642578125e-05,
+      -2.9087066650390625e-05
+    ]
+  },
+  {
+    "hash_id": 28,
+    "pixel_count": 5496,
+    "coefficient_error_l1": 0.001601463183760643,
+    "coefficient_error_l2": 0.00046258893723199443,
+    "raw_luma_quantization_mse": 6.346762793456581e-09,
+    "raw_luma_quantization_max_error": 0.000280425608800261,
+    "reference_reconstruction_mse": 0.04011425611887965,
+    "quantized_reconstruction_mse": 0.04011332070733189,
+    "dc_residual_fp32": [
+      3.3527612686157227e-08,
+      2.2351741790771484e-08,
+      -2.60770320892334e-08,
+      2.421438694000244e-08
+    ],
+    "dc_residual_fp16": [
+      -0.0002593994140625,
+      0.000152587890625,
+      -0.0001220703125,
+      4.57763671875e-05
+    ]
+  },
+  {
+    "hash_id": 29,
+    "pixel_count": 5384,
+    "coefficient_error_l1": 0.001412901096045971,
+    "coefficient_error_l2": 0.0003344512486675104,
+    "raw_luma_quantization_mse": 8.473794524999656e-09,
+    "raw_luma_quantization_max_error": 0.0002562970339087256,
+    "reference_reconstruction_mse": 0.04496483088254763,
+    "quantized_reconstruction_mse": 0.044965180083712995,
+    "dc_residual_fp32": [
+      1.955777406692505e-08,
+      5.587935447692871e-09,
+      -3.306195139884949e-08,
+      -2.561137080192566e-08
+    ],
+    "dc_residual_fp16": [
+      -0.00019073486328125,
+      0.0,
+      0.00028228759765625,
+      0.00017547607421875
+    ]
+  },
+  {
+    "hash_id": 30,
+    "pixel_count": 4440,
+    "coefficient_error_l1": 0.001414051279425621,
+    "coefficient_error_l2": 0.0003591503596645144,
+    "raw_luma_quantization_mse": 7.757753967739493e-09,
+    "raw_luma_quantization_max_error": 0.0002717072562324896,
+    "reference_reconstruction_mse": 0.06091129202541628,
+    "quantized_reconstruction_mse": 0.060912897954429494,
+    "dc_residual_fp32": [
+      -2.7939677238464355e-08,
+      -3.725290298461914e-09,
+      1.862645149230957e-09,
+      1.30385160446167e-08
+    ],
+    "dc_residual_fp16": [
+      -9.34600830078125e-05,
+      -0.0001983642578125,
+      0.00012969970703125,
+      -0.00029754638671875
+    ]
+  },
+  {
+    "hash_id": 31,
+    "pixel_count": 3688,
+    "coefficient_error_l1": 0.0020778216421604156,
+    "coefficient_error_l2": 0.00041104435748267145,
+    "raw_luma_quantization_mse": 2.2479045054121375e-09,
+    "raw_luma_quantization_max_error": 0.00020377247576319757,
+    "reference_reconstruction_mse": 0.046014802145580264,
+    "quantized_reconstruction_mse": 0.046015202224317736,
+    "dc_residual_fp32": [
+      -5.587935447692871e-09,
+      -3.725290298461914e-08,
+      -7.450580596923828e-09,
+      -5.587935447692871e-09
+    ],
+    "dc_residual_fp16": [
+      -2.288818359375e-05,
+      6.103515625e-05,
+      6.103515625e-05,
+      0.000213623046875
+    ]
+  },
+  {
+    "hash_id": 32,
+    "pixel_count": 8532,
+    "coefficient_error_l1": 0.000968974782153964,
+    "coefficient_error_l2": 0.000243541857075699,
+    "raw_luma_quantization_mse": 4.34441037747075e-09,
+    "raw_luma_quantization_max_error": 0.00024275299320797306,
+    "reference_reconstruction_mse": 0.0508732327517761,
+    "quantized_reconstruction_mse": 0.05087331503796279,
+    "dc_residual_fp32": [
+      -2.2817403078079224e-08,
+      -2.60770320892334e-08,
+      1.210719347000122e-08,
+      6.076879799365997e-08
+    ],
+    "dc_residual_fp16": [
+      4.863739013671875e-05,
+      0.0001068115234375,
+      9.1552734375e-05,
+      -0.0002613067626953125
+    ]
+  },
+  {
+    "hash_id": 33,
+    "pixel_count": 5184,
+    "coefficient_error_l1": 0.001737937331199646,
+    "coefficient_error_l2": 0.0004044943861233926,
+    "raw_luma_quantization_mse": 4.810782748223185e-09,
+    "raw_luma_quantization_max_error": 0.00020007094403484693,
+    "reference_reconstruction_mse": 0.051308964608093914,
+    "quantized_reconstruction_mse": 0.05130886696873836,
+    "dc_residual_fp32": [
+      2.7939677238464355e-08,
+      1.1175870895385742e-08,
+      1.1175870895385742e-08,
+      1.6763806343078613e-08
+    ],
+    "dc_residual_fp16": [
+      1.52587890625e-05,
+      0.000213623046875,
+      -0.000213623046875,
+      -9.1552734375e-05
+    ]
+  },
+  {
+    "hash_id": 34,
+    "pixel_count": 8812,
+    "coefficient_error_l1": 0.0016176009085029364,
+    "coefficient_error_l2": 0.0005394775784729602,
+    "raw_luma_quantization_mse": 1.3770010687429045e-08,
+    "raw_luma_quantization_max_error": 0.0004215224404514606,
+    "reference_reconstruction_mse": 0.03794207515358269,
+    "quantized_reconstruction_mse": 0.03794041201024822,
+    "dc_residual_fp32": [
+      -1.6763806343078613e-08,
+      -3.725290298461914e-08,
+      -1.1175870895385742e-08,
+      -9.080395102500916e-09
+    ],
+    "dc_residual_fp16": [
+      -0.00041961669921875,
+      -0.000244140625,
+      -6.103515625e-05,
+      1.9073486328125e-05
+    ]
+  },
+  {
+    "hash_id": 35,
+    "pixel_count": 8536,
+    "coefficient_error_l1": 0.002362658269703388,
+    "coefficient_error_l2": 0.0007065916017601647,
+    "raw_luma_quantization_mse": 2.398828313101728e-08,
+    "raw_luma_quantization_max_error": 0.0003749964672914441,
+    "reference_reconstruction_mse": 0.033161201208417215,
+    "quantized_reconstruction_mse": 0.033158886159880635,
+    "dc_residual_fp32": [
+      -2.0489096641540527e-08,
+      -4.6566128730773926e-08,
+      -2.514570951461792e-08,
+      -1.862645149230957e-08
+    ],
+    "dc_residual_fp16": [
+      -0.0003662109375,
+      5.340576171875e-05,
+      0.00032806396484375,
+      -0.000396728515625
+    ]
+  },
+  {
+    "hash_id": 36,
+    "pixel_count": 4432,
+    "coefficient_error_l1": 0.0014512231573462486,
+    "coefficient_error_l2": 0.00031830711574079557,
+    "raw_luma_quantization_mse": 8.507432706637513e-09,
+    "raw_luma_quantization_max_error": 0.00031228864735910467,
+    "reference_reconstruction_mse": 0.055286007923122486,
+    "quantized_reconstruction_mse": 0.05528506889947658,
+    "dc_residual_fp32": [
+      1.862645149230957e-08,
+      8.381903171539307e-09,
+      1.30385160446167e-08,
+      -1.862645149230957e-09
+    ],
+    "dc_residual_fp16": [
+      0.000213623046875,
+      7.62939453125e-06,
+      -1.52587890625e-05,
+      0.000335693359375
+    ]
+  },
+  {
+    "hash_id": 37,
+    "pixel_count": 3020,
+    "coefficient_error_l1": 0.003661954775452614,
+    "coefficient_error_l2": 0.0007851873639303557,
+    "raw_luma_quantization_mse": 2.8941077897994594e-08,
+    "raw_luma_quantization_max_error": 0.00045467426477185935,
+    "reference_reconstruction_mse": 0.05334953730429603,
+    "quantized_reconstruction_mse": 0.0533512516342137,
+    "dc_residual_fp32": [
+      3.725290298461914e-09,
+      1.0244548320770264e-07,
+      -7.450580596923828e-09,
+      2.9802322387695312e-08
+    ],
+    "dc_residual_fp16": [
+      9.1552734375e-05,
+      0.00048828125,
+      -0.000244140625,
+      -0.00048828125
+    ]
+  },
+  {
+    "hash_id": 38,
+    "pixel_count": 7652,
+    "coefficient_error_l1": 0.0018734510522335768,
+    "coefficient_error_l2": 0.0006481088564793332,
+    "raw_luma_quantization_mse": 1.9309726197521516e-08,
+    "raw_luma_quantization_max_error": 0.00033605180725937434,
+    "reference_reconstruction_mse": 0.05359924272591994,
+    "quantized_reconstruction_mse": 0.053597938098818625,
+    "dc_residual_fp32": [
+      4.377216100692749e-08,
+      0.0,
+      -1.862645149230957e-09,
+      1.234002411365509e-08
+    ],
+    "dc_residual_fp16": [
+      0.00035858154296875,
+      0.000354766845703125,
+      0.0002899169921875,
+      0.00019216537475585938
+    ]
+  },
+  {
+    "hash_id": 39,
+    "pixel_count": 3996,
+    "coefficient_error_l1": 0.0017274636775255203,
+    "coefficient_error_l2": 0.0003488653879658876,
+    "raw_luma_quantization_mse": 5.898594628215189e-09,
+    "raw_luma_quantization_max_error": 0.00020061388306558126,
+    "reference_reconstruction_mse": 0.06538821829292646,
+    "quantized_reconstruction_mse": 0.06538796837489153,
+    "dc_residual_fp32": [
+      3.725290298461914e-08,
+      2.0489096641540527e-08,
+      -1.862645149230957e-08,
+      3.3527612686157227e-08
+    ],
+    "dc_residual_fp16": [
+      -0.0001220703125,
+      -6.103515625e-05,
+      0.000213623046875,
+      -0.000152587890625
+    ]
+  },
+  {
+    "hash_id": 40,
+    "pixel_count": 8956,
+    "coefficient_error_l1": 0.0017154492670670152,
+    "coefficient_error_l2": 0.0005664057559256881,
+    "raw_luma_quantization_mse": 1.4804671988837304e-08,
+    "raw_luma_quantization_max_error": 0.00046780092165543685,
+    "reference_reconstruction_mse": 0.042638718365995955,
+    "quantized_reconstruction_mse": 0.04263511455265562,
+    "dc_residual_fp32": [
+      -4.470348358154297e-08,
+      -2.293381839990616e-08,
+      -3.073364496231079e-08,
+      5.4016709327697754e-08
+    ],
+    "dc_residual_fp16": [
+      -6.866455078125e-05,
+      -0.00014400482177734375,
+      2.288818359375e-05,
+      -0.00048065185546875
+    ]
+  },
+  {
+    "hash_id": 41,
+    "pixel_count": 9668,
+    "coefficient_error_l1": 0.002097870921716094,
+    "coefficient_error_l2": 0.0005863746926406291,
+    "raw_luma_quantization_mse": 1.8626414908561775e-08,
+    "raw_luma_quantization_max_error": 0.0003946658548521498,
+    "reference_reconstruction_mse": 0.04424675407693358,
+    "quantized_reconstruction_mse": 0.044247477358477776,
+    "dc_residual_fp32": [
+      -1.6763806343078613e-08,
+      4.190951585769653e-08,
+      1.909211277961731e-08,
+      4.0279701352119446e-08
+    ],
+    "dc_residual_fp16": [
+      0.0003814697265625,
+      -0.00022125244140625,
+      -8.392333984375e-05,
+      0.000293731689453125
+    ]
+  },
+  {
+    "hash_id": 42,
+    "pixel_count": 4968,
+    "coefficient_error_l1": 0.001170981558971107,
+    "coefficient_error_l2": 0.00027810780591263674,
+    "raw_luma_quantization_mse": 4.849366328782666e-09,
+    "raw_luma_quantization_max_error": 0.0002028523728822007,
+    "reference_reconstruction_mse": 0.0660822983843273,
+    "quantized_reconstruction_mse": 0.06608219333451341,
+    "dc_residual_fp32": [
+      1.501757651567459e-08,
+      1.6763806343078613e-08,
+      -4.842877388000488e-08,
+      -1.862645149230957e-09
+    ],
+    "dc_residual_fp16": [
+      -0.00021839141845703125,
+      -3.0517578125e-05,
+      6.103515625e-05,
+      0.0001697540283203125
+    ]
+  },
+  {
+    "hash_id": 43,
+    "pixel_count": 6568,
+    "coefficient_error_l1": 0.0013843360356986523,
+    "coefficient_error_l2": 0.00026393086074768477,
+    "raw_luma_quantization_mse": 1.658552388400828e-09,
+    "raw_luma_quantization_max_error": 0.00011518508371266556,
+    "reference_reconstruction_mse": 0.06289452568842317,
+    "quantized_reconstruction_mse": 0.06289451865969505,
+    "dc_residual_fp32": [
+      -7.916241884231567e-09,
+      1.6763806343078613e-08,
+      -3.166496753692627e-08,
+      1.3969838619232178e-08
+    ],
+    "dc_residual_fp16": [
+      -9.1552734375e-05,
+      -1.52587890625e-05,
+      0.0001220703125,
+      6.866455078125e-05
+    ]
+  },
+  {
+    "hash_id": 44,
+    "pixel_count": 6840,
+    "coefficient_error_l1": 0.0016168057918548584,
+    "coefficient_error_l2": 0.0005969640137586439,
+    "raw_luma_quantization_mse": 2.0066989907350097e-08,
+    "raw_luma_quantization_max_error": 0.0005049316474051713,
+    "reference_reconstruction_mse": 0.05319968550991823,
+    "quantized_reconstruction_mse": 0.053199795804295874,
+    "dc_residual_fp32": [
+      3.771856427192688e-08,
+      3.91155481338501e-08,
+      2.7008354663848877e-08,
+      -2.8405338525772095e-08
+    ],
+    "dc_residual_fp16": [
+      0.0001316070556640625,
+      -0.00054931640625,
+      0.00011444091796875,
+      0.000244140625
+    ]
+  },
+  {
+    "hash_id": 45,
+    "pixel_count": 5456,
+    "coefficient_error_l1": 0.0014590012724511325,
+    "coefficient_error_l2": 0.0003336120550252723,
+    "raw_luma_quantization_mse": 5.630065590731694e-09,
+    "raw_luma_quantization_max_error": 0.00023659726834046602,
+    "reference_reconstruction_mse": 0.05647491967243455,
+    "quantized_reconstruction_mse": 0.05647529733206591,
+    "dc_residual_fp32": [
+      -3.166496753692627e-08,
+      5.587935447692871e-09,
+      -3.725290298461914e-09,
+      -2.578599378466606e-08
+    ],
+    "dc_residual_fp16": [
+      8.392333984375e-05,
+      0.0001220703125,
+      0.0001068115234375,
+      -0.00025463104248046875
+    ]
+  },
+  {
+    "hash_id": 46,
+    "pixel_count": 5768,
+    "coefficient_error_l1": 0.0011827927082777023,
+    "coefficient_error_l2": 0.0002557650908267279,
+    "raw_luma_quantization_mse": 5.643280596320775e-09,
+    "raw_luma_quantization_max_error": 0.00021967350528695473,
+    "reference_reconstruction_mse": 0.04551718298934853,
+    "quantized_reconstruction_mse": 0.04551750437950239,
+    "dc_residual_fp32": [
+      -1.6763806343078613e-08,
+      -1.4901161193847656e-08,
+      -6.891787052154541e-08,
+      -3.725290298461914e-09
+    ],
+    "dc_residual_fp16": [
+      0.0,
+      -1.52587890625e-05,
+      0.0002288818359375,
+      -0.000213623046875
+    ]
+  },
+  {
+    "hash_id": 47,
+    "pixel_count": 4564,
+    "coefficient_error_l1": 0.001721059437841177,
+    "coefficient_error_l2": 0.000390185693795071,
+    "raw_luma_quantization_mse": 8.159299322293442e-09,
+    "raw_luma_quantization_max_error": 0.0002128351649415272,
+    "reference_reconstruction_mse": 0.035955460295490065,
+    "quantized_reconstruction_mse": 0.03595723974829659,
+    "dc_residual_fp32": [
+      -3.026798367500305e-08,
+      -1.4901161193847656e-08,
+      1.1175870895385742e-08,
+      2.7939677238464355e-08
+    ],
+    "dc_residual_fp16": [
+      0.00014495849609375,
+      0.000152587890625,
+      0.0001983642578125,
+      0.00017547607421875
+    ]
+  }
+]

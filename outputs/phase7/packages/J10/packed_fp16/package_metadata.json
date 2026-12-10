@@ -1,0 +1,15 @@
+{
+  "model_id": "J10",
+  "source_model_fingerprint": "8322623299274739337",
+  "kernel": "s9",
+  "hash_count": 1,
+  "tap_count": 9,
+  "phase_count": 4,
+  "coefficient_layout": "[hash * taps + tap]; float4 = {P0, P1, P2, P3}",
+  "fp16_packing": "uint2 per tap: x={P0_lo16|P1_hi16}, y={P2_lo16|P3_hi16}",
+  "fp32_payload_bytes": 144,
+  "fp32_payload_fingerprint": "a11b6cb8a95b5594577525ebd9c569433808e24c5c81e81a65d439ac3449f946",
+  "fp16_packed_bytes": 72,
+  "fp16_packed_fingerprint": "9190fbae22cd5b3d4e74d3a5d6ea18dad77cd1dcc2bb0a13524791fb7082196d",
+  "fp16_conversion": "IEEE binary16, round-to-nearest ties-to-even"
+}

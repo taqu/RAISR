@@ -120,21 +120,30 @@ def compute_shared_gradient_products(
             abs_x = group_origin_x - tensor_radius + gx
             abs_y = group_origin_y - tensor_radius + gy
 
-            # Double-clamp: clamp to image boundary first.
-            clamped_x = int(np.clip(abs_x, 0, image_w - 1))
-            clamped_y = int(np.clip(abs_y, 0, image_h - 1))
+            # Double-clamp: clamp every sample coordinate to the image boundary
+            # individually, including the ±1 gradient neighbours, so that at an
+            # image edge the two clamped neighbours collapse to the same pixel
+            # and the gradient is zero (matches the patch reference).
 
-            # Tile-local coordinates.
-            lx = clamped_x - group_origin_x + halo
-            ly = clamped_y - group_origin_y + halo
+            # x-direction: row at clamped abs_y, cols at clamped abs_x±1.
+            row_y = int(np.clip(abs_y, 0, image_h - 1))
+            row_ly = row_y - group_origin_y + halo
 
-            # Centred difference from shared tile.
-            ix0 = int(np.clip(lx - 1, 0, tile_w - 1))
-            ix1 = int(np.clip(lx + 1, 0, tile_w - 1))
-            iy0 = int(np.clip(ly - 1, 0, tile_h - 1))
-            iy1 = int(np.clip(ly + 1, 0, tile_h - 1))
-            dx = float(shared_luma[ly, ix1]) - float(shared_luma[ly, ix0])
-            dy_ = float(shared_luma[iy1, lx]) - float(shared_luma[iy0, lx])
+            x0 = int(np.clip(abs_x - 1, 0, image_w - 1))
+            x1 = int(np.clip(abs_x + 1, 0, image_w - 1))
+            lx0 = x0 - group_origin_x + halo
+            lx1 = x1 - group_origin_x + halo
+            dx = float(shared_luma[row_ly, lx1]) - float(shared_luma[row_ly, lx0])
+
+            # y-direction: col at clamped abs_x, rows at clamped abs_y±1.
+            col_x = int(np.clip(abs_x, 0, image_w - 1))
+            col_lx = col_x - group_origin_x + halo
+
+            y0 = int(np.clip(abs_y - 1, 0, image_h - 1))
+            y1 = int(np.clip(abs_y + 1, 0, image_h - 1))
+            ly0 = y0 - group_origin_y + halo
+            ly1 = y1 - group_origin_y + halo
+            dy_ = float(shared_luma[ly1, col_lx]) - float(shared_luma[ly0, col_lx])
 
             Gxx[gy, gx] = dx * dx
             Gxy[gy, gx] = dx * dy_

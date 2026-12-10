@@ -1,0 +1,2308 @@
+{
+  "version": 1,
+  "seed": 42,
+  "scale": 2,
+  "entries": [
+    {
+      "id": "scene_00",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_00.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_00.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "565e3624fe27baf8a1a713c6871878f16e941a5236d3a46aa604fc059d99f8db"
+    },
+    {
+      "id": "scene_01",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_01.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_01.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "a79bd1365fb095da53ccd2e7b7da18a28d4699da3ac724bc6f8090620e2bf552"
+    },
+    {
+      "id": "scene_02",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_02.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_02.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "2f102b7ee54ea26f595f3d6f2b4386c01552baf9b1ebe3270c5a19934ed48597"
+    },
+    {
+      "id": "scene_03",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_03.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_03.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "ec610c0f627c23bd0ecc43f374111333bd578043a5cfa3d8b61f254d0d515a8e"
+    },
+    {
+      "id": "scene_04",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_04.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_04.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "b09db4338bceb2343492b3385a05d64db837194c0f895021c9e9921a375346af"
+    },
+    {
+      "id": "scene_05",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_05.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_05.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "64bc229fba3b26ebb04a3434970455b2a0516e1970a6236c53efa6e61b103e2a"
+    },
+    {
+      "id": "scene_06",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_06.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_06.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "18e8cecd43cc813944e30cb1b24868629aeb6877fd42bd91c7aefdc91e220ba7"
+    },
+    {
+      "id": "scene_07",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_07.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_07.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "6729834dbdeeade8e919d1de60539980f54e40e77623d790b0c088715120ead1"
+    },
+    {
+      "id": "scene_08",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_08.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_08.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "3a0e8fe3b0c8e629c5b5e36db551a1845194cf7b5c0b9f443e00f0eebb8f8783"
+    },
+    {
+      "id": "scene_09",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_09.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_09.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "49f977e8999cae381d6281cce8272f7e18a6b95d680fa16240b158a2076bb09e"
+    },
+    {
+      "id": "scene_10",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_10.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_10.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "1a0f3b78dfaeb7e14e5b41cf168590cd3f7a4bd1361ed916ba0a5820038f27b0"
+    },
+    {
+      "id": "scene_11",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_11.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_11.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "812a995db6a87984b452df1861d4cea9d6f2b44248351ae1d285bc07db236c81"
+    },
+    {
+      "id": "scene_12",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_12.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_12.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "7f9f1717942a0f317b06047879db689170647df64d477f8acb03f2563fe50352"
+    },
+    {
+      "id": "scene_13",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_13.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_13.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "fdc0b64d860695ef758360b9df5378a780febfd9010dbe66aca1c9f1926f4697"
+    },
+    {
+      "id": "scene_14",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_14.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_14.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "47b3567671531bc1da026200355ffed6609f7de7c5b83b8cc5e503dc42398fdd"
+    },
+    {
+      "id": "scene_15",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_15.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_15.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "639bfd32515ebf8a79795f9d7b4dfd58f5262c3bdddaccdd68612117e9e16aaa"
+    },
+    {
+      "id": "scene_16",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_16.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_16.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "ab755850968f259c661b5036337efb40df6c410430bb63c9f5797ca58bd1801f"
+    },
+    {
+      "id": "scene_17",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_17.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_17.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "222e7e772b25abdef6686cf071e483b4ae3540ddea4b9f1c5b72c61997706797"
+    },
+    {
+      "id": "scene_18",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_18.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_18.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "77e68de544e6566e1f2d5ee19ad129524a3b1b0a57d492240b4572f923f0a9c3"
+    },
+    {
+      "id": "scene_19",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_19.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_19.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "bc1068b1a884f5c119369ffda1b256072285670248c7b0451399f4d39c67d2cc"
+    },
+    {
+      "id": "scene_20",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_20.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_20.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "11538afec7b9cb8722503506230cea90484ede8f32545641dca0bc25c70a8f7b"
+    },
+    {
+      "id": "scene_21",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_21.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_21.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "bfe88c30ccb899d92d6e31c98906de9b36517eba960bb87b155848091e8d6590"
+    },
+    {
+      "id": "scene_22",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_22.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_22.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "e11bf409cf4e5c4857a8aeb00afa2247803f9fa03700a4111ebb657e76034a51"
+    },
+    {
+      "id": "scene_23",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_23.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_23.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "cc90be6de1bbcb2031ce9ea63712d6b028d514f496c00ec560c1154e21334f9d"
+    },
+    {
+      "id": "scene_24",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_24.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_24.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "6a9f4e033430a9db73320d539343861ceb2e0703ee897915dfe2b2f824f2c373"
+    },
+    {
+      "id": "scene_25",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_25.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_25.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "014c2b95ad6f39c65911de19da96051fdc006b2f8593bc510995310eec948be6"
+    },
+    {
+      "id": "scene_26",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_26.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_26.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "2a40c116cab6cfd4104f1d7b480aaf3fb37db6d3c6d47b9767eac40d40342dd7"
+    },
+    {
+      "id": "scene_27",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_27.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_27.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "54a414b84a2620b2aeffc4a0457a9304f8cacec03d9681adc05338c75fa5bf97"
+    },
+    {
+      "id": "scene_28",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_28.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_28.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "03219937bb664dd9082233f0099677c81e577c32b723129737815939ac949b53"
+    },
+    {
+      "id": "scene_29",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_29.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_29.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "965de7d1188a5ab0e9e8266a8895ff2ccffecd45c6a1feddf094de85702223a4"
+    },
+    {
+      "id": "scene_30",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_30.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_30.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "2e30bc7110bb7529e4eedc90cc378335a5c1e3bf7f070a652fee3d54eb618e0d"
+    },
+    {
+      "id": "scene_31",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_31.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_31.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "f84ef278d036a46be781988e7368ea5b3b9bed0122d0fea0f74128ab07489cf8"
+    },
+    {
+      "id": "scene_32",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_32.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_32.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "272ff4a58238cf6f8c2029bcd24faaa8f2e6bd445eaf219d18ab94e5ff07c4bf"
+    },
+    {
+      "id": "scene_33",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_33.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_33.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "f3aff9cc0ce3b63e0eef21186e0f2a70f08ab65ced31ec6574ebc446678b583a"
+    },
+    {
+      "id": "scene_34",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_34.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_34.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d13da28c440025d62bd883d32ba61dc08fcb78c9aa44bd65069365b10420878a"
+    },
+    {
+      "id": "scene_35",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_35.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_35.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "7f6461ca7540c8201747995603e8c9d6de89e75bc6a8bae32448ae91af0c9095"
+    },
+    {
+      "id": "scene_36",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_36.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_36.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "34572ceef53356907129288857e66fc908ab674aa343ea4b8f39e89bd849a0b4"
+    },
+    {
+      "id": "scene_37",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_37.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_37.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "84e7e85a2025bf7c81bd4eb2d2dcb4aae9d343a82ca59efa34c19bf5be18c04d"
+    },
+    {
+      "id": "scene_38",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_38.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_38.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "79d7afa3f3c2c3b48f6df14fa6bb5a6bdf308663b5ab809d7b0fe81b4cea4424"
+    },
+    {
+      "id": "scene_39",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_39.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_39.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "367444b967ab8b971d1a214e0a4a31fc5d7d6189f7ba9a18eead4d81be27522c"
+    },
+    {
+      "id": "scene_40",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_40.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_40.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "f17050276b9871805d40a8198fb4e5a7b6d814b9b0d3b987a89c8f65f640b0fb"
+    },
+    {
+      "id": "scene_41",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_41.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_41.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "988e14455d49a962999e213a56098b6dd6d3b55bef80c4f5ae86d4a795e6311f"
+    },
+    {
+      "id": "scene_42",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_42.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_42.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "594f54b72dc29c0380b16154a892acab1bbdf8b9cee35092ff639d129ac3e35f"
+    },
+    {
+      "id": "scene_43",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_43.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_43.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "e4cdd23f3523681b2f246722a499c9fbf24013abbcf9e739b7629d6848565f28"
+    },
+    {
+      "id": "scene_44",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_44.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_44.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "3cbeb6ea0c83be40d225c0d9d41f50456ee7d242cb7e7de3408555d2e7d67ab5"
+    },
+    {
+      "id": "scene_45",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_45.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_45.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "5f04c23b545202185f545d180f0379427cb83e7e6109eb502c05121a691d8a97"
+    },
+    {
+      "id": "scene_46",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_46.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_46.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "48cdcf6cc883ee61f8e85de67eea55138ab8cf93208229b43d8e33caeff1fad0"
+    },
+    {
+      "id": "scene_47",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_47.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_47.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "0e84ac6e8d46f25072505a20ced735abcd7dd36952049cc3b086ec85488b85cf"
+    },
+    {
+      "id": "scene_48",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_48.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_48.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d3e0bb0759bce421b7ee8a928a77fbd6b7acf666b51e0815e00f1ba9690ea08f"
+    },
+    {
+      "id": "scene_49",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_49.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_49.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "171050fbd2a356c31680920789d70eaafea9b06be503d07a62060204d212f8a7"
+    },
+    {
+      "id": "scene_50",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_50.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_50.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "00e00ed0feff22bd7d3bd19c0721ebe2777c87df3c4871313da0bb9c125c049d"
+    },
+    {
+      "id": "scene_51",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_51.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_51.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d00550fc6c2f33622991967abae21d437ff55ec6ff4d00a2f4e7bc943353b1c9"
+    },
+    {
+      "id": "scene_52",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_52.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_52.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "cdb7d3e536d1f0d034bbdaccc6b13771d76076ec8b4e90f0145634096c88f19a"
+    },
+    {
+      "id": "scene_53",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_53.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_53.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "46f4d5398e49f8ab79b969af086e616142613247eb4775efa261de45e8ebabff"
+    },
+    {
+      "id": "scene_54",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_54.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_54.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "365f9ecc9c8120097552d23fca7b099daf59bcb31e86027f62aa08ce09b107d5"
+    },
+    {
+      "id": "scene_55",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_55.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_55.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d6d6d78ccc2af2f62f1c28f92ee5d5243225f800311c86d68b3705dcfc80307e"
+    },
+    {
+      "id": "scene_56",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_56.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_56.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "a81786b54f258c11b7cbeceb937d78f26263087b53c018e5df45049e8b7c3101"
+    },
+    {
+      "id": "scene_57",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_57.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_57.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "23a05bda6bd40d8e2cbd16634c6bdc6c5059fc2cb6a89fb91252528afd7f4987"
+    },
+    {
+      "id": "scene_58",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_58.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_58.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d5a5ef321eec1f409c37cd5572076920a4c5101adbe94c3dc8047cda72dec7ab"
+    },
+    {
+      "id": "scene_59",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_59.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_59.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "384a1ee2970319427b786d029f5c39fcc29294a84c7b76b894c35069ec8ada9e"
+    },
+    {
+      "id": "scene_60",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_60.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_60.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "0f612f986dce6afc43fd81421e742d0329db59dfa419e971dc72f03dd728c508"
+    },
+    {
+      "id": "scene_61",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_61.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_61.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "1b008960a35375017441205054cd82da7a52cdf9d58525f6d39446751d56af55"
+    },
+    {
+      "id": "scene_62",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_62.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_62.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "570b0545f15742624d69a5cb104eb24a25a46c2e678813fdf8357c6e747486ec"
+    },
+    {
+      "id": "scene_63",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_63.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_63.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "8c586d516e2c7cef0ae0a01d5a191ce624dbe6fe8ab7b156bf0feef3a378483e"
+    },
+    {
+      "id": "scene_64",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_64.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_64.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "5bbdf7de741474db88a0fb8c73e88ff869fe5439d670f2540d5ca2af7681fd1a"
+    },
+    {
+      "id": "scene_65",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_65.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_65.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "5e72b6382ef0c07620fb7cb4a8a30a3b51b64b055741386f70e345acc118649d"
+    },
+    {
+      "id": "scene_66",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_66.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_66.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "dfba8bd7370ea236202e1bb0d5fe512bb97912e64d1779527f588726d5ad8af6"
+    },
+    {
+      "id": "scene_67",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_67.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_67.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "a430094129978a27b6903c2bb301d45185fb1e35858bad9567ce2229b3109e0f"
+    },
+    {
+      "id": "scene_68",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_68.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_68.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "63314f1591d37942fce76af97389e6077b5ff9e1841c548f49bb08c6e3715e64"
+    },
+    {
+      "id": "scene_69",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_69.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_69.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "49e4704e38dfaf30f29fe1832065eb4699ce391a1ae015dfcbbac6c993347c85"
+    },
+    {
+      "id": "scene_70",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_70.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_70.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "2d34c4811a4be31157125304544b55ddcd30dcb1de16a3f395bf9e5fab2bb16b"
+    },
+    {
+      "id": "scene_71",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_71.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_71.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "689f33fdc0eb72aae9997eadf000ed2bfbbc99d257e6656b914a316f485da971"
+    },
+    {
+      "id": "scene_72",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_72.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_72.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "8b1253acf866f9baad356e35e5e4cc1df385b4818af7b11c698a7c18f0758de5"
+    },
+    {
+      "id": "scene_73",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_73.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_73.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "682b9bd5159d6f9255833f7bc7c13dcbd4fa1becbb0f78e1c448bd4188dd5812"
+    },
+    {
+      "id": "scene_74",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_74.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_74.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "8c55f779a4bdf1505acf1aa1df69617cd2e1a591858ab3102a846a3f19d8174a"
+    },
+    {
+      "id": "scene_75",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_75.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_75.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "e5b762905f598d770f160d2ac275b199858126fc5111abfb40326d8f03b015a6"
+    },
+    {
+      "id": "scene_76",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_76.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_76.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "a37a025571c935e2e1eafeb42e13ba51c42d7e20672bf04949b028c72d677b3f"
+    },
+    {
+      "id": "scene_77",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_77.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_77.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "7c4e7f0c680736b7c6ba7d4aae1cd27f8b9182ab4ed622714db533e114a0ac32"
+    },
+    {
+      "id": "scene_78",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_78.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_78.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "4e620556823a75d78b6da8cc277eefb3ba5a91e5409f257d05d323959480961b"
+    },
+    {
+      "id": "scene_79",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_79.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_79.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "471c0d42d8c3d7ff70a6e1cbea5118c4c78e25da3ff05df6da7027537609a0f7"
+    },
+    {
+      "id": "scene_80",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_80.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_80.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "7cb8975664a9f13e5f4d15a060d920c0c9e074f09c45cfa3a400dd4aa48a0811"
+    },
+    {
+      "id": "scene_81",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_81.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_81.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "feb6fdbc4bb06f3a6fd8c8f068aab107da11b0d51f95727ba70beed251292f0a"
+    },
+    {
+      "id": "scene_82",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_82.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_82.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "72e4f3b55d772c0644a39b699cee32145ca2296625d5b82c5ceaa2b3be729679"
+    },
+    {
+      "id": "scene_83",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_83.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_83.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "4593961ff0a1d60c77b61aba4615c97bbd571cff2052d9a1bd7980a77f72bd84"
+    },
+    {
+      "id": "scene_84",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_84.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_84.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "71880113f0c5be29bd298467db03fda94d0f655b9e2955258653f0f524125611"
+    },
+    {
+      "id": "scene_85",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_85.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_85.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "26919be29287809c861df1c3fff97fc64edc71c272d69e07454a4b58ea9b851f"
+    },
+    {
+      "id": "scene_86",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_86.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_86.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "a9bfa8f4cb0f45a61d02c90eae12be4a99f0183000692cd09177b0e7cd357fe9"
+    },
+    {
+      "id": "scene_87",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_87.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_87.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "93aa58b08cb721363205dccac90de98033371a88ef7ea524cfb9d72521bbdffd"
+    },
+    {
+      "id": "scene_88",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_88.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_88.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "dee3eeb179c97d4974cdd277bdf01131ab7423a2c4a3a5ccde1f93deb4541102"
+    },
+    {
+      "id": "scene_89",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_89.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_89.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "2022f6d91e2b6f9cc88abf1d5af209f2c6d52b73c0b0963e8d2562f5ef4cdebb"
+    },
+    {
+      "id": "scene_90",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_90.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_90.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "6d6fcfd93660b40d157099ad7f50a5d52b34f4a77c7d938c898e34173e77407d"
+    },
+    {
+      "id": "scene_91",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_91.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_91.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "0de58167071829ecc3ff2b4250aee954fe187fbe4376b447a749d2881e27604f"
+    },
+    {
+      "id": "scene_92",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_92.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_92.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "test",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "0f3a9dd1b0cef31dddee716194f60ed38f534019f0fe010dab8de5f93b20e757"
+    },
+    {
+      "id": "scene_93",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_93.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_93.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "5eac54d0d2368026af2a16cc6548a9bab3c3b805c2d841e2693d15a9e9f02b26"
+    },
+    {
+      "id": "scene_94",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_94.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_94.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "ecab9e299fb78c3c292fa62993df1701f306e40b3956a955d24e2b32d34f4862"
+    },
+    {
+      "id": "scene_95",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_95.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_95.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "1972bd379e801d3b5715da64a195d9d6ff34f35852f8536f2623a0e2345873de"
+    },
+    {
+      "id": "scene_96",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_96.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_96.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "ef7472c5c05c11cf048c41584e57c015eaecdb2b9b736d5f9c31a13f26c6c50f"
+    },
+    {
+      "id": "scene_97",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_97.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_97.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "8c99a0c79d9e7046ed86a63c99ccbc5727b6be7ba58188198d7f5afce44d337b"
+    },
+    {
+      "id": "scene_98",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_98.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_98.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "train",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "f6e27fc3a0b0f0bd953838a803edbcfe320404c1fdc01d994a7b5c2ad925041a"
+    },
+    {
+      "id": "scene_99",
+      "hr_path": "D:\\Projects\\Cpp\\RAISR\\outputs\\phase5\\datasets\\r1_synthetic\\hr\\scene_99.png",
+      "lr_source_path": null,
+      "lr_array": "lr/scene_99.npy",
+      "hr_size": [
+        64,
+        64
+      ],
+      "lr_size": [
+        32,
+        32
+      ],
+      "split": "val",
+      "degradation": {
+        "mode": "synthetic",
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0,
+        "scale": 2
+      },
+      "checksum": "d766a894812ac804c88f299cb8a5142510cc22e56d1d52d6149d4ad7709bb3ff"
+    }
+  ],
+  "fingerprint": "cf1f976ef57d8bb4329ce71482d5c608e4b80622ef848f62bf5df457e51cbda8"
+}

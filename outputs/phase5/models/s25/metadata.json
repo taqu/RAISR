@@ -1,0 +1,145 @@
+{
+  "kernel_name": "s25",
+  "active_tap_count": 25,
+  "bounding_radius": 2,
+  "tap_offsets": [
+    [
+      -2,
+      -2
+    ],
+    [
+      -1,
+      -2
+    ],
+    [
+      0,
+      -2
+    ],
+    [
+      1,
+      -2
+    ],
+    [
+      2,
+      -2
+    ],
+    [
+      -2,
+      -1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      2,
+      -1
+    ],
+    [
+      -2,
+      0
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      -2,
+      2
+    ],
+    [
+      -1,
+      2
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "tap_ordering": "canonical_row_major",
+  "hash_count": 48,
+  "angle_bins": 8,
+  "strength_bins": 3,
+  "coherence_bins": 2,
+  "strength_thresholds": [
+    0.0010870805010231852,
+    0.008756809715986314
+  ],
+  "coherence_thresholds": [
+    0.6755026134925375
+  ],
+  "gradient_operator": "central_difference",
+  "gradient_window": 3,
+  "gradient_sigma": 1.0,
+  "flat_epsilon": 1e-12,
+  "tensor_snap_rel": 1e-12,
+  "phase_count": 4,
+  "phase_ordering": "row_major_2x2",
+  "coefficient_layout": "hash_tap_phase",
+  "output_range": [
+    0.0,
+    1.0
+  ],
+  "output_clipping": "clamp",
+  "model_fingerprint": "5e9cb5014d7c4551e4fa50caad16a13b106e1c7c4059708ed4813f0df0d846f4",
+  "evaluation_label": "EVAL_ONLY_EXPANDED_DENSE",
+  "solver": "S2_dc_only",
+  "psnr_luma_synthetic": 27.6797,
+  "dc_residual_fp32": "3.576279e-07",
+  "hlsl_config": {
+    "RAISR_ANGLE_BINS": 8,
+    "RAISR_STRENGTH_BINS": 3,
+    "RAISR_COHERENCE_BINS": 2,
+    "RAISR_TAP_COUNT": 25,
+    "RAISR_FILTER_RADIUS": 2,
+    "RAISR_TAP_OFFSETS_HLSL": "const int2 RAISR_TAP_OFFSETS[25] = {int2(-2,-2), int2(-1,-2), int2(0,-2), int2(1,-2), int2(2,-2), int2(-2,-1), int2(-1,-1), int2(0,-1), int2(1,-1), int2(2,-1), int2(-2,0), int2(-1,0), int2(0,0), int2(1,0), int2(2,0), int2(-2,1), int2(-1,1), int2(0,1), int2(1,1), int2(2,1), int2(-2,2), int2(-1,2), int2(0,2), int2(1,2), int2(2,2)};"
+  }
+}

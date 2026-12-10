@@ -1,0 +1,6 @@
+{
+  "generated": "2026-12-10",
+  "status": "PENDING_HARDWARE",
+  "note": "GPU Pareto frontier requires Direct3D 12 execution. Use scripts/Run-Phase5GpuValidation.ps1 on a D3D12 workstation to populate candidate_timings.csv, then re-run frontier analysis.",
+  "frontier_points": []
+}

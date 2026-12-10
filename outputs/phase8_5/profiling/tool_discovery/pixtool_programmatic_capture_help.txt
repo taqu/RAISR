@@ -1,0 +1,10 @@
+Usage: pixtool [--help [<command>]] [...] <command> [<command>] [...]
+
+programmatic-capture [--open] [--until-exit]
+
+Wait for a programmatic capture to be triggered by the currently launched app
+
+    --open                              Opens the programmatic capture on the target machine after it is triggered.
+    --until-exit                        Captures all programmatic captures from the app into multiple capture files.  
+                                        Use save-all-captures to save these files to a specific directory.
+

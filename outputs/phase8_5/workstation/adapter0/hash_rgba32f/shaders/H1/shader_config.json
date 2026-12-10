@@ -1,0 +1,47 @@
+{
+  "spec": {
+    "scale": 2,
+    "filter_size": 5,
+    "tensor_window": 3,
+    "angle_bins": 8,
+    "strength_bins": 3,
+    "coherence_bins": 2,
+    "hash_count": 48,
+    "phase_count": 4,
+    "coefficient_layout": "[hash][tap][phase]",
+    "gradient_operator": "central_difference",
+    "gaussian_sigma": 1.0,
+    "strength_thresholds": [
+      0.0005597400013357401,
+      0.004801659379154444
+    ],
+    "coherence_thresholds": [
+      0.7560918927192688
+    ],
+    "flat_epsilon": 9.999999960041972e-13,
+    "tensor_snap_rel": 9.999999960041972e-13,
+    "luma_weights": [
+      0.29899999499320984,
+      0.5870000123977661,
+      0.11400000005960464
+    ],
+    "boundary": "clamp",
+    "threshold_rule": "bin = count(thresholds <= value)"
+  },
+  "spec_fingerprint": "ce2e5ec8efa1bf8c1fbc6443573701e615cb44c90112a79db275c7b6e970dc90",
+  "compile_only": false,
+  "source_model_fingerprint": "84817e5e99143217c58ef345cb161d478389ed4b732e468e5708cebb0f0b7324",
+  "source_weights_sha256": "7ad66efabedada4c39b2ae8f776d90133b65f777df9e280cdd6ce8df4b6830a3",
+  "source_export": "D:/Projects/Cpp/RAISR/tests/fixtures/phase3_golden/model",
+  "gaussian_weights": [
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.2041799555716581,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152
+  ]
+}

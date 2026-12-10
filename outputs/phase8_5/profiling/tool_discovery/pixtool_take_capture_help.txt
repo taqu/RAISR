@@ -1,0 +1,13 @@
+Usage: pixtool [--help [<command>]] [...] <command> [<command>] [...]
+
+take-capture [--open] [...]
+
+Take a GPU capture of the currently launched app
+
+    --open                              Opens this capture on the target machine after taking it.
+
+    --winml                             Uses Windows ML Work as the frame delimiter instead of Present-to-Present
+
+    --frames=<n>                        Number of frames to capture
+                                        Default: 1, or as specified by set-gpu-capture-parameters
+

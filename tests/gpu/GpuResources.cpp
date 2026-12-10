@@ -443,9 +443,12 @@ DispatchOutput RaisrSession::Dispatch()
     list_->Reset(allocator_.Get(), pso_.Get());
     BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
                 cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
+    static const wchar_t kEvtDispatch[] = L"RAISR_Dispatch";
+    list_->BeginEvent(1, kEvtDispatch, sizeof(kEvtDispatch));
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0);
     RecordDispatch(list_.Get());
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 1);
+    list_->EndEvent();
 
     // UAV writes -> copy source (explicit; no implicit promotion), copy out, restore to UAV so Dispatch() is repeatable.
     std::vector<D3D12_RESOURCE_BARRIER> toCopy, toUav;
@@ -517,8 +520,13 @@ std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations
     BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
                 cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
     const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());
+    static const wchar_t kEvtWarmup[] = L"RAISR_Warmup";
+    static const wchar_t kEvtMeasured[] = L"RAISR_Measured";
     // Each dispatch overwrites the same UAV; the UAV barrier orders consecutive dispatches. Barriers sit OUTSIDE the timestamp pair.
+    list_->BeginEvent(1, kEvtWarmup, sizeof(kEvtWarmup));
     for (uint32_t i = 0; i < warmup; ++i) { RecordDispatch(list_.Get()); list_->ResourceBarrier(1, &uav); }
+    list_->EndEvent();
+    list_->BeginEvent(1, kEvtMeasured, sizeof(kEvtMeasured));
     for (uint32_t i = 0; i < iterations; ++i)
     {
         list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i);
@@ -526,6 +534,7 @@ std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations
         list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i + 1);
         list_->ResourceBarrier(1, &uav);
     }
+    list_->EndEvent();
     list_->ResolveQueryData(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0, 2 * iterations, qrb.Get(), 0);
     Check(list_->Close(), "Close");
     ctx_.ExecuteAndWait(list_.Get());

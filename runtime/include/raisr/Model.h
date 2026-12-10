@@ -13,7 +13,7 @@ struct Model
     // weights[(hash * taps + tap) * 4 + phase]; identical to the StructuredBuffer<float4> element layout on the GPU.
     std::vector<float> weights;
 
-    float Weight(int hash, int tap, int phase) const { return weights[(static_cast<size_t>(hash) * meta.Taps() + tap) * 4 + phase]; }
+    float Weight(int hash, int tap, int phase) const { return weights[(static_cast<size_t>(hash) * meta.ActiveTaps() + tap) * 4 + phase]; }
 };
 
 // Validates: metadata semantics, exact file size, little-endian FP32 representation, finite values and the SHA-256 of the

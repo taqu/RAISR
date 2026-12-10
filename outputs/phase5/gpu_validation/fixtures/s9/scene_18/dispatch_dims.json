@@ -1,0 +1,9 @@
+{
+  "lr_height": 32,
+  "lr_width": 32,
+  "hr_height": 64,
+  "hr_width": 64,
+  "dispatch_x": 32,
+  "dispatch_y": 32,
+  "dispatch_note": "one thread per LR pixel; dispatch dims are LR input dims"
+}

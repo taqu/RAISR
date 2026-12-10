@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "dataset": "outputs/phase5/datasets/r1_synthetic",
+    "split": "test",
+    "manifest_fingerprint": "cf1f976ef57d8bb4329ce71482d5c608e4b80622ef848f62bf5df457e51cbda8",
+    "methods": [
+      "bilinear",
+      "raisr"
+    ],
+    "model_id": "outputs/phase5/reference/r1/model.npz",
+    "border": 8,
+    "backend": "vectorized",
+    "tile_rows": 32,
+    "back_projection_iterations": 3,
+    "images": 10,
+    "degradation": [
+      "{\"antialias\": true, \"method\": \"bicubic\", \"mode\": \"synthetic\", \"prefilter_sigma\": 0.0, \"scale\": 2}"
+    ],
+    "training_config": {
+      "algorithm": "raisr_polyphase",
+      "interpolation": "bilinear",
+      "chroma_interpolation": "bilinear",
+      "color_space": "ycbcr_bt601_full",
+      "boundary": "clamp",
+      "coordinate_convention": "half_pixel",
+      "upscale": {
+        "factor": 2
+      },
+      "filter": {
+        "domain": "lr",
+        "size": 5
+      },
+      "features": {
+        "domain": "lr",
+        "gradient_operator": "central_difference",
+        "gradient_window": 3,
+        "gaussian_sigma": 1.0,
+        "angle_bins": 8,
+        "strength_bins": 3,
+        "coherence_bins": 2,
+        "strength_thresholds": [
+          0.0010870805010231852,
+          0.008756809715986314
+        ],
+        "coherence_thresholds": [
+          0.6755026134925375
+        ],
+        "threshold_mode": "file",
+        "flat_epsilon": 1e-12,
+        "tensor_snap_rel": 1e-12,
+        "hash_mode": "auto"
+      },
+      "degradation": {
+        "method": "bicubic",
+        "antialias": true,
+        "prefilter_sigma": 0.0
+      },
+      "train": {
+        "seed": 42,
+        "batch_size": 20000,
+        "max_images": 0,
+        "max_pixels_per_image": 0,
+        "max_samples": 0,
+        "checkpoint_every": 10,
+        "val_fraction": 0.1,
+        "test_fraction": 0.1
+      },
+      "solver": {
+        "mode": "prior",
+        "regularization": 0.0,
+        "min_samples": 250,
+        "rank_rtol": 1e-12,
+        "dc": false,
+        "first_moment": false,
+        "prior_strength": 0.001,
+        "max_cond": 0.0,
+        "min_rank_fraction": 0.0
+      },
+      "sampling": {
+        "mode": "all_valid",
+        "samples_per_stratum": 0,
+        "weighting": "none",
+        "margin": 0
+      },
+      "blend": {
+        "census_threshold": 0.0,
+        "lcc_saturation": 3,
+        "hamming_max": 4
+      },
+      "back_projection": {
+        "iterations": 0,
+        "beta": 1.0
+      }
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+    "python": "3.14.9",
+    "numpy": "2.5.5",
+    "peak_memory": "not measured"
+  },
+  "aggregate": {
+    "bilinear": {
+      "time_s": 0.0002410600078292191,
+      "luma_full_psnr": 24.925385782276543,
+      "luma_full_ssim": 0.8117537895134541,
+      "luma_full_mae": 0.03556665531666208,
+      "luma_full_rmse": 0.05834994465615974,
+      "luma_full_max_abs_error": 0.3013504072136711,
+      "luma_border_psnr": 24.453523304395198,
+      "luma_border_ssim": 0.7865997517738565,
+      "luma_border_mae": 0.03961275988811082,
+      "luma_border_rmse": 0.060945055673505034,
+      "luma_border_max_abs_error": 0.2922489860973786,
+      "rgb_full_psnr": 23.204130803775563,
+      "rgb_full_ssim": 0.8177019737162039,
+      "rgb_full_mae": 0.04100354765269436,
+      "rgb_full_rmse": 0.07024048098827565,
+      "rgb_full_max_abs_error": 0.44206928452476857,
+      "rgb_border_psnr": 22.80348162197334,
+      "rgb_border_ssim": 0.8006242937453374,
+      "rgb_border_mae": 0.04514655336938474,
+      "rgb_border_rmse": 0.07332643640517614,
+      "rgb_border_max_abs_error": 0.39910980612039565,
+      "back_projection": false
+    },
+    "raisr": {
+      "time_s": 0.0014801000128500164,
+      "luma_full_psnr": 27.636642945850575,
+      "luma_full_ssim": 0.8678570037102628,
+      "luma_full_mae": 0.026184012541520973,
+      "luma_full_rmse": 0.043206844029293846,
+      "luma_full_max_abs_error": 0.2788896724723279,
+      "luma_border_psnr": 27.47737254291472,
+      "luma_border_ssim": 0.8525282105310483,
+      "luma_border_mae": 0.028211148096740846,
+      "luma_border_rmse": 0.043789620927021995,
+      "luma_border_max_abs_error": 0.2552330613357946,
+      "rgb_full_psnr": 24.635764561931623,
+      "rgb_full_ssim": 0.8443796719349768,
+      "rgb_full_mae": 0.0347279111051036,
+      "rgb_full_rmse": 0.059647392747699625,
+      "rgb_full_max_abs_error": 0.4336456931196153,
+      "rgb_border_psnr": 24.43239127577423,
+      "rgb_border_ssim": 0.8319549403904452,
+      "rgb_border_mae": 0.03744329826486079,
+      "rgb_border_rmse": 0.061252111351746005,
+      "rgb_border_max_abs_error": 0.39699488282203677,
+      "back_projection": false
+    }
+  }
+}

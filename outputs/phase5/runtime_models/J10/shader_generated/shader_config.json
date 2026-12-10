@@ -1,0 +1,42 @@
+{
+  "spec": {
+    "scale": 2,
+    "filter_size": 3,
+    "tensor_window": 3,
+    "angle_bins": 1,
+    "strength_bins": 1,
+    "coherence_bins": 1,
+    "hash_count": 1,
+    "phase_count": 4,
+    "coefficient_layout": "[hash][tap][phase]",
+    "gradient_operator": "central_difference",
+    "gaussian_sigma": 1.0,
+    "strength_thresholds": [],
+    "coherence_thresholds": [],
+    "flat_epsilon": 9.999999960041972e-13,
+    "tensor_snap_rel": 9.999999960041972e-13,
+    "luma_weights": [
+      0.29899999499320984,
+      0.5870000123977661,
+      0.11400000005960464
+    ],
+    "boundary": "clamp",
+    "threshold_rule": "bin = count(thresholds <= value)"
+  },
+  "spec_fingerprint": "f1c77f37cc51328b1385faf4675c8043700d776ddffaf8af851070833d4643c3",
+  "compile_only": false,
+  "source_model_fingerprint": "2b9c197bc8b8ee89e71d06909d9ccee028aef57ffd2829c31805615082293f60",
+  "source_weights_sha256": "a11b6cb8a95b5594577525ebd9c569433808e24c5c81e81a65d439ac3449f946",
+  "source_export": "outputs/phase5/runtime_models/J10",
+  "gaussian_weights": [
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.2041799555716581,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152
+  ]
+}

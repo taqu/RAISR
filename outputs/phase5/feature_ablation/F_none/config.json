@@ -1,0 +1,9 @@
+{
+  "ablation_id": "F_none",
+  "angle_bins": 1,
+  "strength_bins": 1,
+  "coherence_bins": 1,
+  "hash_count": 1,
+  "strength_thresholds": [],
+  "coherence_thresholds": []
+}

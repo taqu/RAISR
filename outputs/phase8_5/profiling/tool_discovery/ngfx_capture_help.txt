@@ -1,0 +1,125 @@
+NVIDIA Nsight Graphics Capture CLI Tool
+
+
+ngfx-capture [Options]
+
+Options:
+  -h, --help                              Print this help message and exit
+    --version                             Display program version information and exit
+
+Launch Type:
+  The type of capture to launch.
+  [Exactly 1 of the following options are required]
+  
+  Application Launch Options:
+  -e, --exe TEXT                          Executable path.
+    --recapture                           Recapture an existing Graphics Capture with the latest capture format. This is useful for updating older captures to the newest format.
+    --recompress                          Recompress an existing Graphics Capture using different compression settings.
+
+Application Launch Options:
+    --working-dir, --wd TEXT              Working directory.
+    --args TEXT ...                       Arguments to pass to executable.
+    --env TEXT ...                        Environment variables to inject into process.
+    --no-hud                              Disable the Nsight Graphics Capture HUD.
+    --hud-position TEXT                   Set the initial position of the Nsight Graphics Capture HUD. May also be used to make the HUD hidden. (default; "Top Left")
+    --new-console                         Create a separate, new console from the one the ngfx-capture executable is launched in.
+    --terminate-after-capture             Terminate the application after capture is complete.
+
+Capture Output Options:
+  -o, --output-file TEXT                  Output capture file name
+    --output-dir TEXT                     Output directory
+  -n, --frame-count :UINT in [1 - 600]    The number of frames to capture.
+    --bundle-replayer                     Bundle the ngfx-replay replayer and its dependencies within the capture file (default).
+    --no-bundle-replayer                  Do not bundle the ngfx-replay replayer and its dependencies within the capture file.
+    --non-portable                        Disable portability of this capture. This will reduce capture size and may lead to increased performance for the system on which the application was captured. The capture may not be able to be replayed on a different system, however.
+    --compression-level-standard          Compress using standard compression.
+    --compression-level-high              Higher Compression. Captures may be generated/load more slowly but with reduced disk space.
+    --compression-library-zstd            Compress using ZSTD library (default for recompress)
+    --compression-library-lz4             Compress using LZ4 library (default)
+    --no-compression                      Disable Compression. Not recommended unless debugging.
+
+Capture Triggers:
+  Select between manual and programmatic capture triggers.
+  [At most 1 of the following options are allowed]
+  
+  Options:
+    --capture-hotkey                      Capture by Hotkey (default; F11).
+    --capture-frame :>=1                  Capture a specific frame (1-based). The frame number must be greater than 1.
+    --capture-countdown-timer             Capture after a given countdown timer (milliseconds).
+
+Capture Triggers:
+  Select the delimiter type to demarcate capture.
+  [At most 1 of the following options are allowed]
+  
+  Experimental (SUBJECT TO CHANGE):
+    --delimiter-present                   Use delimiters from Present/Swapbuffers (default)
+    --delimiter-graphics-capture-api      Use delimiters from the Graphics Capture API
+    --delimiter-vk-frame-boundary-ext     Use delimiters from the Vulkan Frame Boundary Extension
+
+Recompression Options:
+    --recompress-small-data-threshold UINT [16384]  Needs: --recompress 
+                                          Threshold for small data dictionary recompression
+
+Host Visible Video Memory (HVVM) Mode:
+  HVVM (also known as GPU_UPLOAD heaps) does not support coherent buffer update monitoring, nor
+  capture/replay memory. These options provide workarounds to accommodate these limitations.
+  [At most 1 of the following options are allowed]
+  
+  Options:
+    --hvvm-demote                         Demote HVVM to system memory (default).
+    --hvvm-disable                        Disable HVVM memory. Allocations using HVVM will fail at runtime.
+    --hvvm-manual-tracking                Enable HVVM but require manual tracking of updates via API calls.
+    --hvvm-cpu-hash                       Enable HVVM and track updates via CPU hash.
+
+Ray Tracing Options:
+    --use-rtas-serialize-api Excludes:    Serialization acceleration structures using the serialization API.
+    --max-sbt-size UINT                   Max shader binding table deep copy size in bytes. 0 indicates unbounded size.
+
+D3D12 Options:
+    --d3d12-indirect-sbt-buffer-size UINT Configure the size in bytes of the static buffer used to unroll arguments for ExecuteIndirect(DISPATCH_RAYS).
+    --d3d12-spoof-resize-buffers-success  During capture, instead of executing ResizeBuffers it will be bypassed to return S_OK.
+
+Troubleshooting Knobs:
+    --passthrough                         Launch the target application, tracking child process launches, but without injecting capture code. This allows the application to run normally without any capture overhead or modifications. This is useful for disambiguating bad launch arguments from other problems.
+    --ignore-incompatible                 If enabled, the frame will attempt to capture despite any incompatibilities. Possible outcomes of proceeding despite an incompatibility include a crash, hang, rendering errors, or incorrect data. Use this option only when you are certain that the incompatibility will not impact your analysis.
+    --no-lazy-data-collection             Disables lazy collection of resource data and instead capture all data at the start of capture.
+    --diagnostic-mode                     Enable diagnostic mode for extra logging and checks when capture is failing.
+    --block-on-first-incompatibility      If enabled, a blocking message box will report the first incompatibility encountered by the application.
+    --no-block-on-first-incompatibility   Disable blocking incompatibility warnings.
+    --no-low-disk-space-check             Disable the low disk space check for the capture output location.
+    --no-block-on-interfering-application Disable blocking on interfering application warnings.
+    --no-internal-pipeline-caches         Disables the internal usage of pipeline caches.
+    --no-uncached-memory-demotion         Disables demoting uncached write-combined memory into cached memory. Cached memory allows for increased capture performance but may impact application GPU performance if write-combined memory is heavily used.
+    --no-streamline-capture               Disable the streamline informational capture feature that shows streamline calls as comments in the event list
+    --no-process-injection                Launch the target application without any process injection. This mode acts as a simple launcher without any interference from process injection. This is useful for disambiguating bad launch arguments from other problems.
+    --disable-hang-detection              Disable hang detection for the target application. By default, Nsight Graphics prompts to create a crash report if the target application does not reach a capture delimiter within 60 seconds.
+    --no-entrypoint-hook                  Launch the target application without hooking the entry point. This mode is useful for debugging startup issues.
+    --no-write-watch-memory               Disable the use of write watch to track host visible memory updates.
+    --no-vulkan-capture-replay-memory     Disable overriding device memory allocation flags with VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT and VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY_BIT. This is necessary if the application is later binding addressable buffers but incorrectly excluded the flags on the associated memory.
+    --no-vulkan-private-data-lookups      Disable internal usage of private data objects through VK_EXT_private_data.
+    --vulkan-hide-unsupported-extensions  Hide Vulkan extensions unsupported by Nsight Graphics from application enumeration so applications can select a supported fallback.
+    --disable-dlss-fg Excludes:           Disable creation of DLSS-FG feature (enabled by default with Streamline 2.12 or higher)
+    --no-ngx-reset-parameter              Disable forcing the NVSDK_NGX_Parameter_Reset parameter to promote replay determinism
+
+Troubleshooting Knobs:
+  Embed Logging Options
+  [At most 1 of the following options are allowed]
+  
+  Options:
+    --embed-logging                       Capture log messages more severe than info (warnings, errors, fatal) (default)
+                                          Note that captured log messages are embedded with the capture file and can be dumped during replay with the --metadata-logs option
+    --embed-logging-verbose               Capture all log messages regardless of severity
+    --no-embed-logging                    Disable capture of log messages entirely
+
+Troubleshooting Knobs:
+  Resource Data Options
+  
+  Options:
+    --capture-full-gpu-allocs             Capture full memory allocations (i.e. ID3D12Heap or VkDeviceMemory) as opposed to individual resources (i.e. ID3D12Resource or VkBuffer). This will increase the memory consumption and overhead of capture, but may be necessary for addressing issues where applications read outside the bounds of their
+                                          defined buffers. This will also reduce the portability of the capture.
+
+
+To learn more about Nsight Graphics's ngfx-capture utility, see the documentation at
+http://docs.nvidia.com/nsight-graphics/UserGuide/graphics-capture-cli.html.
+For full documentation, see https://docs.nvidia.com/nsight-graphics/index.html.
+

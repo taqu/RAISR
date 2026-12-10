@@ -1,0 +1,57 @@
+{
+  "J0": {
+    "fp32_psnr_luma_mean": 27.377187885570194,
+    "fp16_psnr_luma_mean": 27.37709678777397,
+    "psnr_loss_db": 9.109779622562542e-05,
+    "worst_image_loss_db": 0.002236259457255585,
+    "fp32_ssim_luma_mean": 0.8880719257523737,
+    "fp16_ssim_luma_mean": 0.8880693630558116,
+    "ssim_loss": 2.562696562069533e-06,
+    "classification": "PREFERRED",
+    "n_images": 78
+  },
+  "J3": {
+    "fp32_psnr_luma_mean": 27.095539018472692,
+    "fp16_psnr_luma_mean": 27.095534976626148,
+    "psnr_loss_db": 4.041846544566852e-06,
+    "worst_image_loss_db": 0.0018434863050522665,
+    "fp32_ssim_luma_mean": 0.8830300871279152,
+    "fp16_ssim_luma_mean": 0.8830287141226437,
+    "ssim_loss": 1.3730052714766572e-06,
+    "classification": "PREFERRED",
+    "n_images": 78
+  },
+  "J7": {
+    "fp32_psnr_luma_mean": 26.98740449250525,
+    "fp16_psnr_luma_mean": 26.987624662238787,
+    "psnr_loss_db": -0.0002201697335380004,
+    "worst_image_loss_db": 0.000961843678879859,
+    "fp32_ssim_luma_mean": 0.8824639009639864,
+    "fp16_ssim_luma_mean": 0.8824645267574162,
+    "ssim_loss": -6.257934297426715e-07,
+    "classification": "PREFERRED",
+    "n_images": 78
+  },
+  "J9": {
+    "fp32_psnr_luma_mean": 26.803270576704296,
+    "fp16_psnr_luma_mean": 26.80330413052597,
+    "psnr_loss_db": -3.355382167313792e-05,
+    "worst_image_loss_db": 0.0007659529561543366,
+    "fp32_ssim_luma_mean": 0.8779681368336805,
+    "fp16_ssim_luma_mean": 0.8779668647907087,
+    "ssim_loss": 1.2720429717338888e-06,
+    "classification": "PREFERRED",
+    "n_images": 78
+  },
+  "J10": {
+    "fp32_psnr_luma_mean": 26.319678249220615,
+    "fp16_psnr_luma_mean": 26.31979103227266,
+    "psnr_loss_db": -0.00011278305204598382,
+    "worst_image_loss_db": 0.0027144376294927497,
+    "fp32_ssim_luma_mean": 0.8723997251184766,
+    "fp16_ssim_luma_mean": 0.8723851783429988,
+    "ssim_loss": 1.4546775477852769e-05,
+    "classification": "PREFERRED",
+    "n_images": 78
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "generated": "2026-12-10",
+  "selection_phase": "phase5.3",
+  "completion_status": "CPU_ARCHITECTURE_EVALUATION_COMPLETE",
+  "gpu_status": "GPU_EXECUTION_PACKAGE_READY",
+  "profiles": [
+    {
+      "config_id": "J0",
+      "role": "reference",
+      "model_fingerprint": "10168611121400547321",
+      "shader_fingerprint_placeholder": "f2bf4c5b0e6f6898",
+      "kernel": "s25",
+      "tap_count": 25,
+      "filter_offsets": [
+        [
+          -2,
+          -2
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          2,
+          -2
+        ],
+        [
+          -2,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          2,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          -2,
+          2
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "hash_config": {
+        "angle_bins": 8,
+        "strength_bins": 3,
+        "coherence_bins": 2
+      },
+      "hash_count": 48,
+      "required_halo": 2,
+      "enabled_features": [
+        "angle",
+        "strength",
+        "coherence"
+      ],
+      "coefficient_bytes": 19200,
+      "psnr_luma_val": 27.377188,
+      "ssim_luma_val": 0.888072,
+      "psnr_luma_test": 26.638291,
+      "ssim_luma_test": 0.871168,
+      "numerical_validation_status": "CPU_VALIDATED",
+      "gpu_validation_status": "PENDING_HARDWARE",
+      "gpu_execution_time_ms": null,
+      "known_limitations": "Largest model",
+      "frozen_for_phase6": true,
+      "notes": "Reference S25 8x3x2"
+    },
+    {
+      "config_id": "J3",
+      "role": "best_d13_full_hash",
+      "model_fingerprint": "13290490751528607002",
+      "shader_fingerprint_placeholder": "75e1834f815bf6cb",
+      "kernel": "d13",
+      "tap_count": 13,
+      "filter_offsets": [
+        [
+          0,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "hash_config": {
+        "angle_bins": 8,
+        "strength_bins": 3,
+        "coherence_bins": 2
+      },
+      "hash_count": 48,
+      "required_halo": 2,
+      "enabled_features": [
+        "angle",
+        "strength",
+        "coherence"
+      ],
+      "coefficient_bytes": 9984,
+      "psnr_luma_val": 27.095539,
+      "ssim_luma_val": 0.88303,
+      "psnr_luma_test": 26.38871,
+      "ssim_luma_test": 0.863998,
+      "numerical_validation_status": "CPU_VALIDATED",
+      "gpu_validation_status": "PENDING_HARDWARE",
+      "gpu_execution_time_ms": null,
+      "known_limitations": "Sparse kernel - requires dense expansion for inference",
+      "frozen_for_phase6": true,
+      "notes": "D13 full hash (8x3x2)"
+    },
+    {
+      "config_id": "J7",
+      "role": "reduced_feature_d13",
+      "model_fingerprint": "5773766863261666396",
+      "shader_fingerprint_placeholder": "2bd1794db78399ac",
+      "kernel": "d13",
+      "tap_count": 13,
+      "filter_offsets": [
+        [
+          0,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "hash_config": {
+        "angle_bins": 8,
+        "strength_bins": 1,
+        "coherence_bins": 1
+      },
+      "hash_count": 8,
+      "required_halo": 2,
+      "enabled_features": [
+        "angle"
+      ],
+      "coefficient_bytes": 1664,
+      "psnr_luma_val": 26.987404,
+      "ssim_luma_val": 0.882464,
+      "psnr_luma_test": 26.331874,
+      "ssim_luma_test": 0.861617,
+      "numerical_validation_status": "CPU_VALIDATED",
+      "gpu_validation_status": "PENDING_HARDWARE",
+      "gpu_execution_time_ms": null,
+      "known_limitations": "Sparse kernel, reduced hash",
+      "frozen_for_phase6": true,
+      "notes": "D13 reduced hash"
+    },
+    {
+      "config_id": "J9",
+      "role": "non_adaptive_d13",
+      "model_fingerprint": "12432258302916328872",
+      "shader_fingerprint_placeholder": "f26fc4894fd82782",
+      "kernel": "d13",
+      "tap_count": 13,
+      "filter_offsets": [
+        [
+          0,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "hash_config": {
+        "angle_bins": 1,
+        "strength_bins": 1,
+        "coherence_bins": 1
+      },
+      "hash_count": 1,
+      "required_halo": 2,
+      "enabled_features": [],
+      "coefficient_bytes": 208,
+      "psnr_luma_val": 26.803271,
+      "ssim_luma_val": 0.877968,
+      "psnr_luma_test": 26.197593,
+      "ssim_luma_test": 0.85869,
+      "numerical_validation_status": "CPU_VALIDATED",
+      "gpu_validation_status": "PENDING_HARDWARE",
+      "gpu_execution_time_ms": null,
+      "known_limitations": "No adaptation - single filter for all patches",
+      "frozen_for_phase6": true,
+      "notes": "Non-adaptive D13 (1x1x1)"
+    },
+    {
+      "config_id": "J10",
+      "role": "non_adaptive_s9",
+      "model_fingerprint": "8322623299274739337",
+      "shader_fingerprint_placeholder": "92420e44406c9a6f",
+      "kernel": "s9",
+      "tap_count": 9,
+      "filter_offsets": [
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "hash_config": {
+        "angle_bins": 1,
+        "strength_bins": 1,
+        "coherence_bins": 1
+      },
+      "hash_count": 1,
+      "required_halo": 1,
+      "enabled_features": [],
+      "coefficient_bytes": 144,
+      "psnr_luma_val": 26.319678,
+      "ssim_luma_val": 0.8724,
+      "psnr_luma_test": 25.744173,
+      "ssim_luma_test": 0.852544,
+      "numerical_validation_status": "CPU_VALIDATED",
+      "gpu_validation_status": "PENDING_HARDWARE",
+      "gpu_execution_time_ms": null,
+      "known_limitations": "No adaptation - single filter, smallest model",
+      "frozen_for_phase6": true,
+      "notes": "Non-adaptive S9 (1x1x1)"
+    }
+  ]
+}

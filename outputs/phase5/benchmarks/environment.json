@@ -1,0 +1,11 @@
+{
+  "generated": "2026-12-10",
+  "hostname": "LEMON",
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.12",
+  "git_rev": "094366a1ffca34f7aa32832cba0169fc8e235e4e",
+  "git_branch": "featrues/phase3",
+  "d3d12_adapter": "PENDING_HARDWARE",
+  "dxc_version": "PENDING_HARDWARE",
+  "execution_note": "CPU stages complete. GPU benchmarks require Direct3D 12 hardware."
+}

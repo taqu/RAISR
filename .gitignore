@@ -74,9 +74,6 @@ __pycache__/
 .pytest_cache/
 
 # Phase 0 generated artifacts (keep READMEs and golden fixtures)
-outputs/*
 !outputs/.gitkeep
-datasets/*
 !datasets/README.md
-models/*
 !models/README.md

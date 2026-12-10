@@ -1,0 +1,9 @@
+{
+  "config_id": "A8_S1_C1",
+  "angle_bins": 8,
+  "strength_bins": 1,
+  "coherence_bins": 1,
+  "hash_count": 8,
+  "strength_thresholds": [],
+  "coherence_thresholds": []
+}

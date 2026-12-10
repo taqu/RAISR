@@ -1,0 +1,57 @@
+[
+  {
+    "kernel": "s9",
+    "tap_count": 9,
+    "hash_count": 48,
+    "binary_size_bytes": 6912,
+    "expected_size_bytes": 6912,
+    "size_valid": true,
+    "fingerprint": "cee81f3986aa3001",
+    "psnr_luma": 27.4513,
+    "output_dir": "outputs\\phase5\\models\\s9"
+  },
+  {
+    "kernel": "d13",
+    "tap_count": 13,
+    "hash_count": 48,
+    "binary_size_bytes": 9984,
+    "expected_size_bytes": 9984,
+    "size_valid": true,
+    "fingerprint": "8ea15bf601a2418e",
+    "psnr_luma": 27.5965,
+    "output_dir": "outputs\\phase5\\models\\d13"
+  },
+  {
+    "kernel": "k17",
+    "tap_count": 17,
+    "hash_count": 48,
+    "binary_size_bytes": 13056,
+    "expected_size_bytes": 13056,
+    "size_valid": true,
+    "fingerprint": "2c6e1bc4975e8040",
+    "psnr_luma": 27.546,
+    "output_dir": "outputs\\phase5\\models\\k17"
+  },
+  {
+    "kernel": "n21",
+    "tap_count": 21,
+    "hash_count": 48,
+    "binary_size_bytes": 16128,
+    "expected_size_bytes": 16128,
+    "size_valid": true,
+    "fingerprint": "c4ce8f54a3c45e62",
+    "psnr_luma": 27.6502,
+    "output_dir": "outputs\\phase5\\models\\n21"
+  },
+  {
+    "kernel": "s25",
+    "tap_count": 25,
+    "hash_count": 48,
+    "binary_size_bytes": 19200,
+    "expected_size_bytes": 19200,
+    "size_valid": true,
+    "fingerprint": "5e9cb5014d7c4551",
+    "psnr_luma": 27.6797,
+    "output_dir": "outputs\\phase5\\models\\s25"
+  }
+]

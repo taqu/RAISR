@@ -1,0 +1,69 @@
+{
+  "WriteOnly": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.0,
+    "max": 0.9921875,
+    "all_zero_pixels": 0
+  },
+  "ReadAndReplicate": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.0,
+    "max": 1.0,
+    "all_zero_pixels": 0
+  },
+  "Nearest": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.0,
+    "max": 1.0,
+    "all_zero_pixels": 0,
+    "equals_replicated_input": true
+  },
+  "Bilinear": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.00043270131573081017,
+    "max": 1.0,
+    "all_zero_pixels": 0
+  },
+  "Bicubic": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.0,
+    "max": 1.0,
+    "all_zero_pixels": 0
+  },
+  "FullRAISR_H0": {
+    "ok": true,
+    "shape": [
+      96,
+      128,
+      3
+    ],
+    "min": 0.0,
+    "max": 1.0,
+    "all_zero_pixels": 0
+  }
+}

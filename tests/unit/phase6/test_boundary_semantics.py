@@ -136,30 +136,35 @@ def double_clamp_gradient(
     image_w: int,
     image_h: int,
 ) -> tuple[float, float]:
-    """Double-clamp gradient: clamp the absolute gradient coordinate first.
+    """Double-clamp gradient: clamp every sample coordinate to the image first.
 
-    The gradient sample at absolute (abs_x, abs_y) is first clamped to the
-    image boundary, then its tile-local index is computed and looked up in
-    the shared tile.
-
-    This mirrors ReferenceGradientFromPatch with double-clamp semantics.
+    The centred-difference x-neighbors (abs_x±1) and y-neighbors (abs_y±1) are
+    each clamped to the image boundary independently before being mapped to
+    tile-local coordinates.  This matches the patch reference where every sample
+    — including gradient neighbours — is clamped at its own read site, so at an
+    image edge the two clamped neighbours collapse to the same pixel and the
+    gradient is zero.
     """
-    # Step 1: clamp the gradient point to the image.
-    clamped_x = int(np.clip(abs_x, 0, image_w - 1))
-    clamped_y = int(np.clip(abs_y, 0, image_h - 1))
+    # x-direction: row at clamped abs_y, cols at individually clamped abs_x±1.
+    row_y = int(np.clip(abs_y, 0, image_h - 1))
+    row_local_y = row_y - group_origin_y + halo
 
-    # Step 2: convert to tile-local coordinates.
-    tile_local_x = clamped_x - group_origin_x + halo
-    tile_local_y = clamped_y - group_origin_y + halo
+    x0 = int(np.clip(abs_x - 1, 0, image_w - 1))
+    x1 = int(np.clip(abs_x + 1, 0, image_w - 1))
+    lx0 = x0 - group_origin_x + halo
+    lx1 = x1 - group_origin_x + halo
+    gx = float(shared_luma[row_local_y, lx1]) - float(shared_luma[row_local_y, lx0])
 
-    # Step 3: compute centred difference from shared tile.
-    tile_h, tile_w = shared_luma.shape
-    ix0 = int(np.clip(tile_local_x - 1, 0, tile_w - 1))
-    ix1 = int(np.clip(tile_local_x + 1, 0, tile_w - 1))
-    iy0 = int(np.clip(tile_local_y - 1, 0, tile_h - 1))
-    iy1 = int(np.clip(tile_local_y + 1, 0, tile_h - 1))
-    gx = float(shared_luma[tile_local_y, ix1]) - float(shared_luma[tile_local_y, ix0])
-    gy = float(shared_luma[iy1, tile_local_x]) - float(shared_luma[iy0, tile_local_x])
+    # y-direction: col at clamped abs_x, rows at individually clamped abs_y±1.
+    col_x = int(np.clip(abs_x, 0, image_w - 1))
+    col_local_x = col_x - group_origin_x + halo
+
+    y0 = int(np.clip(abs_y - 1, 0, image_h - 1))
+    y1 = int(np.clip(abs_y + 1, 0, image_h - 1))
+    ly0 = y0 - group_origin_y + halo
+    ly1 = y1 - group_origin_y + halo
+    gy = float(shared_luma[ly1, col_local_x]) - float(shared_luma[ly0, col_local_x])
+
     return gx, gy
 
 

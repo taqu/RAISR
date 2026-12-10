@@ -60,13 +60,15 @@ uint32_t ParseMode(const std::string& s)
 }
 
 std::unique_ptr<RaisrSession> MakeSession(Environment& env, uint32_t mode, WeightStorage storage = WeightStorage::Fp32Structured,
-                                          raisr::TextureFormat fmt = raisr::TextureFormat::Rgba32F)
+                                          raisr::TextureFormat outFmt = raisr::TextureFormat::Rgba32F,
+                                          raisr::TextureFormat inFmt = raisr::TextureFormat::Rgba32F)
 {
     SessionConfig c;
     c.mode = mode;
     c.weightStorage = storage;
-    c.outputFormat = fmt;
-    c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, fmt) : g_shaderFileOverride));
+    c.outputFormat = outFmt;
+    c.inputFormat = inFmt;
+    c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, outFmt) : g_shaderFileOverride));
     c.hashCount = static_cast<uint32_t>(env.model.meta.hashCount);
     c.taps = static_cast<uint32_t>(env.model.meta.Taps());
     c.angleBins = env.model.meta.angleBins; c.strengthBins = env.model.meta.strengthBins; c.coherenceBins = env.model.meta.coherenceBins;
@@ -339,7 +341,8 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
     if (iters == 0) throw std::runtime_error("--iterations must be > 0");
     const WeightStorage storage = ParseWeightStorage(opt.Get("weights", "fp32"));
     const raisr::TextureFormat outFmt = raisr::ParseTextureFormat(opt.Get("output-format", "rgba32f"));
-    auto session = MakeSession(env, kModeRaw, storage, outFmt);
+    const raisr::TextureFormat inFmt = raisr::ParseTextureFormat(opt.Get("input-format", "rgba32f"));
+    auto session = MakeSession(env, kModeRaw, storage, outFmt, inFmt);
     CheckPackedPayload(*session, opt);
     session->SetInput(im.w, im.h, im.rgb, nullptr);
     std::vector<double> ms = session->Benchmark(warm, iters);
@@ -354,7 +357,7 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
       << "  \"gpu_ms\": {\"min\": " << mn << ", \"median\": " << med << ", \"mean\": " << mean << ", \"p95\": " << Percentile(ms, 95)
       << ", \"p99\": " << Percentile(ms, 99) << ", \"max\": " << *std::max_element(ms.begin(), ms.end()) << "},\n"
       << "  \"output_megapixels_per_second_at_median\": " << (med > 0 ? mpix / (med / 1000.0) : 0) << ",\n"
-      << "  \"formats\": {\"input\": \"R32G32B32A32_FLOAT\", \"output\": \"" << raisr::ToString(outFmt) << "\", \"weights\": \"" << ToString(storage)
+      << "  \"formats\": {\"input\": \"" << raisr::ToString(inFmt) << "\", \"output\": \"" << raisr::ToString(outFmt) << "\", \"weights\": \"" << ToString(storage)
       << "\", \"weight_bytes\": " << session->WeightBytes() << ", \"weight_allocation_bytes\": " << session->WeightAllocationBytes() << "},\n"
       << "  \"shader\": {\"file\": \"" << (g_shaderFileOverride.empty() ? ModeFile(kModeRaw, storage, outFmt) : g_shaderFileOverride) << "\", \"spec_fingerprint\": \"" << env.spec.fingerprint << "\"},\n"
       << "  \"timing\": \"D3D12 GPU timestamps around each Dispatch; the UAV barrier between dispatches is outside the timed region; no readback in the loop\",\n"

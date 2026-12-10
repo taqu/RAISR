@@ -1,0 +1,23 @@
+{
+  "note": "Threshold calibration using compute_gradient_features not available as a standalone API. Used R1 historical thresholds for all joint search configs. The existing thresholds were computed on the 100-image R1 dataset.",
+  "historical_thresholds": {
+    "strength": [
+      0.0010870805010231852,
+      0.008756809715986314
+    ],
+    "coherence": [
+      0.6755026134925375
+    ]
+  },
+  "j3_historical": {
+    "psnr_luma_val": 27.09553901392128,
+    "ssim_luma_val": 0.8830300870358101,
+    "psnr_rgb_val": 24.27843734312795,
+    "psnr_luma_test": 26.388710125742566,
+    "ssim_luma_test": 0.8639977618325173,
+    "psnr_rgb_test": 23.497589953810845
+  },
+  "calibration_dataset": "520-image phase2_synthetic (338 train)",
+  "threshold_source": "R1 reference (100-image r1_synthetic dataset)",
+  "status": "HISTORICAL_THRESHOLDS_USED"
+}
