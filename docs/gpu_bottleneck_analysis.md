@@ -33,5 +33,31 @@ Many UHD cells are unstable (spread 10-55%, e.g. RAISR RGBA8 45%); treat them as
 * Measured: the timings above.
 * Inferred: the RGBA32F dispatch is limited by output stores / the memory path shared with Nearest. Not confirmed.
 
+## RTX 4070 Ti SUPER (new, 2026-12-11)
+
+RTX 4070 Ti SUPER, warmup=20, iter=100, rep=3, 1920×1080 → 3840×2160. All cells stable (spread ≤10%).
+Ranges across 5 content types (constant, ramp, smooth_noise, zoneplate, white_noise).
+
+| Shader | RGBA32F (ms) | RGBA16F (ms) | RGBA8 (ms) |
+|---|---|---|---|
+| WriteOnly | 0.236 | 0.199–0.201 | 0.033–0.035 |
+| ReadAndReplicate | 0.281–0.282 | 0.146–0.157 | 0.087–0.096 |
+| Nearest | 0.281–0.282 | 0.146–0.157 | 0.087–0.096 |
+| Bilinear | 0.281–0.282 | 0.164–0.177 | 0.119–0.121 |
+| Bicubic | 0.461–0.492 | 0.456–0.474 | 0.447–0.452 |
+| Full RAISR (H0) | 0.281–0.290 | 0.187–0.218 | 0.181–0.201 |
+
+Additional observations on this GPU:
+- RGBA8 WriteOnly is 6.8× faster than RGBA32F (consistent with 8× less data).
+- RGBA8 RAISR is only 1.5× faster — RAISR becomes **compute-limited** at RGBA8 on this GPU.
+- RGBA16F RAISR (0.187–0.218ms) is content-dependent, implying the filter arithmetic is visible at that format.
+- Confirms the output-bandwidth bottleneck at RGBA32F seen on the RTX 4060 Ti (RAISR ≈ Nearest).
+
+## Hardware counter captures (2026-12-11)
+
+PIX capture: `outputs/phase8_5/profiling/pix/raisr_pix_capture.wpix` (56MB, RTX 4070 Ti SUPER).
+Nsight GPU Trace: `outputs/phase8_5/profiling/nsight/*.ngfx-gputrace` (18MB, RTX 4070 Ti SUPER).
+Open in respective tools to read SM occupancy, L2 hit rate, DRAM bandwidth, shader pipeline analysis.
+
 ## Not available
-No hardware counters (PIX / Nsight not installed; no `ncu`/`nsys`): external memory throughput, L2, texture cache, UAV store throughput, ALU and transcendental utilisation, stalls, registers, occupancy, groupshared, divergence and active waves are all **unavailable** (`outputs/phase8_5/profiling/bottleneck_analysis.json`). FixedHashRAISR was not executed (benchmark path has no hash-map binding). RGBA16F/RGBA8 *input* diagnostics were not executed (harness input is RGBA32F). ReadAndReplicate "RGBA16F input" in the Phase 4.5 table therefore still reads an RGBA32F texture.
+FixedHashRAISR was not executed (benchmark path has no hash-map binding). RGBA16F/RGBA8 *input* diagnostics were not executed (harness input is RGBA32F — the output format does change). Per-model benchmarks (J3/J7/J9/J10) require sparse DXIL compilation.

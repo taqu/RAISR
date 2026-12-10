@@ -70,7 +70,7 @@ std::unique_ptr<RaisrSession> MakeSession(Environment& env, uint32_t mode, Weigh
     c.inputFormat = inFmt;
     c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, outFmt) : g_shaderFileOverride));
     c.hashCount = static_cast<uint32_t>(env.model.meta.hashCount);
-    c.taps = static_cast<uint32_t>(env.model.meta.Taps());
+    c.taps = static_cast<uint32_t>(env.model.meta.ActiveTaps());
     c.angleBins = env.model.meta.angleBins; c.strengthBins = env.model.meta.strengthBins; c.coherenceBins = env.model.meta.coherenceBins;
     auto s = std::make_unique<RaisrSession>(*env.ctx, std::move(c));
     s->SetWeights(env.model.weights);

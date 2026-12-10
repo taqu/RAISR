@@ -76,39 +76,49 @@ Log "input:      $Input"
 Log "adapter:    $AdapterIndex"
 Log "warmup:     $Warmup   iterations: $Iterations"
 
-# --- 3. Build the benchmark command-line string for pixtool ---
-# pixtool --command-line takes the FULL argument string passed to the launched exe.
-$benchArgs = "--model `"$ModelDir`" --shader-dir `"$ShaderDir`" --mode raw --weights fp32 --benchmark"
-$benchArgs += " --warmup $Warmup --iterations $Iterations"
-$benchArgs += " --input `"$Input`" --output-format rgba32f --adapter-index $AdapterIndex"
+# --- 3. Build the benchmark arguments as a response file ---
+# pixtool --command-line=<value> does not support values with spaces.
+# raisr_gpu_test.exe supports @response-file: arguments are read line-by-line from a file.
+# pixtool passes --command-line=@<rsp-path> (no spaces → parses correctly).
+$rspFile = Join-Path $OutputDir "benchmark.rsp"
+$benchArgLines = @(
+    "--model", $ModelDir,
+    "--shader-dir", $ShaderDir,
+    "--mode", "raw",
+    "--weights", "fp32",
+    "--benchmark",
+    "--warmup", "$Warmup",
+    "--iterations", "$Iterations",
+    "--input", $Input,
+    "--output-format", "rgba32f",
+    "--adapter-index", "$AdapterIndex"
+)
+Set-Content $rspFile ($benchArgLines -join "`n") -Encoding UTF8
+$rspAbsolute = (Resolve-Path $rspFile).Path
+Log "response file: $rspAbsolute"
 
 $captureFile = Join-Path $OutputDir "raisr_pix_capture.wpix"
 $cmdLog = Join-Path $OutputDir "pixtool_command.txt"
-
 Log "output capture: $captureFile"
 
 # --- 4. Save the exact command for reproducibility ---
-$fullCmd = "pixtool launch `"$exe`" --working-directory=. --command-line=`"$benchArgs`" take-capture save-capture `"$captureFile`""
+$fullCmd = "pixtool launch `"$exe`" --working-directory=. --command-line=@`"$rspAbsolute`" --captureFromStart take-capture save-capture `"$captureFile`""
 Set-Content $cmdLog $fullCmd -Encoding UTF8
 Log "command: $fullCmd"
 
-# --- 5. Run pixtool ---
+# --- 5. Run pixtool via & operator with @response-file command-line ---
 $stdoutFile = Join-Path $OutputDir "pixtool_stdout.txt"
 $stderrFile = Join-Path $OutputDir "pixtool_stderr.txt"
 Log "launching pixtool GPU capture..."
-$proc = Start-Process -FilePath $pixTool.Source `
-    -ArgumentList @("launch", "`"$exe`"", "--working-directory=.", "--command-line=$benchArgs", "take-capture", "save-capture", "`"$captureFile`"") `
-    -Wait -PassThru -NoNewWindow `
-    -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
-$rc = $proc.ExitCode
-$stdout = if (Test-Path $stdoutFile) { Get-Content $stdoutFile -Raw } else { "" }
-$stderr = if (Test-Path $stderrFile) { Get-Content $stderrFile -Raw } else { "" }
+$stdoutContent = & $pixTool.Source launch "$exe" --working-directory=. "--command-line=@$rspAbsolute" --captureFromStart take-capture save-capture "$captureFile" 2>&1
+$rc = $LASTEXITCODE
+# Save captured output to files
+Set-Content $stdoutFile ($stdoutContent -join "`n") -Encoding UTF8
+$stdout = $stdoutContent -join "`n"
+$stderr = ""
+Set-Content (Join-Path $OutputDir "pixtool_exit_code.txt") "$rc" -Encoding UTF8
 Log "pixtool exit code: $rc"
 if ($stdout) { Log "stdout: $stdout" }
-if ($stderr) { Log "stderr: $stderr" }
-
-# Save exit code
-Set-Content (Join-Path $OutputDir "pixtool_exit_code.txt") "$rc" -Encoding UTF8
 
 # --- 6. Validate capture artifact ---
 if (-not (Test-Path $captureFile)) {

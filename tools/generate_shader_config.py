@@ -180,6 +180,7 @@ def emit_hlsli(m: dict, d: dict, spec: dict, fp: str, compile_only: bool) -> str
     if is_sparse and d.get("tap_offsets_x") is not None and d.get("tap_offsets_y") is not None:
         ox, oy = d["tap_offsets_x"], d["tap_offsets_y"]
         pairs = ", ".join(f"int2({x}, {y})" for x, y in zip(ox, oy))
+        L.append("#define RAISR_HAS_TAP_OFFSETS 1")
         L.append(f"static const int2 RAISR_TAP_OFFSETS[{d['taps']}] = {{ {pairs} }};")
     L += ["", "#define RAISR_GROUP_SIZE_X         8", "#define RAISR_GROUP_SIZE_Y         8", "", "#endif", ""]
     return "\n".join(L)

@@ -75,13 +75,29 @@ Log "input:      $Input"
 Log "adapter:    $AdapterIndex"
 Log "warmup:     $Warmup   iterations: $Iterations"
 
-# --- 3. Build benchmark arguments string for --args ---
-$benchArgs = "--model `"$ModelDir`" --shader-dir `"$ShaderDir`" --mode raw --weights fp32 --benchmark"
-$benchArgs += " --warmup $Warmup --iterations $Iterations"
-$benchArgs += " --input `"$Input`" --output-format rgba32f --adapter-index $AdapterIndex"
+# --- 3. Build benchmark arguments as a response file ---
+# ngfx.exe --args has the same quoting issue as pixtool --command-line.
+# Use @response-file: raisr_gpu_test.exe reads arguments line-by-line from the file.
+$rspFile = Join-Path $OutputDir "benchmark.rsp"
+$benchArgLines = @(
+    "--model", $ModelDir,
+    "--shader-dir", $ShaderDir,
+    "--mode", "raw",
+    "--weights", "fp32",
+    "--benchmark",
+    "--warmup", "$Warmup",
+    "--iterations", "$Iterations",
+    "--input", $Input,
+    "--output-format", "rgba32f",
+    "--adapter-index", "$AdapterIndex"
+)
+Set-Content $rspFile ($benchArgLines -join "`n") -Encoding UTF8
+$rspAbsolute = (Resolve-Path $rspFile).Path
+Log "response file: $rspAbsolute"
 
 $cmdLog = Join-Path $OutputDir "ngfx_command.txt"
 Log "output dir: $OutputDir"
+$outDirAbsolute = (Resolve-Path $OutputDir).Path
 
 # --- 4. Save command for reproducibility ---
 # ngfx.exe GPU Trace Profiler:
@@ -93,11 +109,10 @@ $ngfxArgs = @(
     "--activity", "GPU Trace Profiler",
     "--exe", $exe,
     "--dir", (Get-Location).Path,
-    "--args", $benchArgs,
+    "--args", "@$rspAbsolute",
     "--start-after-submits", "0",
-    "--output-dir", (Resolve-Path $OutputDir -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path -ErrorAction SilentlyContinue)
+    "--output-dir", $outDirAbsolute
 )
-if (-not $ngfxArgs[-1]) { $ngfxArgs[-1] = $OutputDir }
 $fullCmd = "ngfx.exe " + ($ngfxArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }) -join " "
 Set-Content $cmdLog $fullCmd -Encoding UTF8
 Log "command: $fullCmd"
@@ -106,30 +121,26 @@ Log "command: $fullCmd"
 $stdoutFile = Join-Path $OutputDir "ngfx_stdout.txt"
 $stderrFile = Join-Path $OutputDir "ngfx_stderr.txt"
 Log "launching Nsight Graphics GPU Trace Profiler..."
-$proc = Start-Process -FilePath $ngfx.Source `
-    -ArgumentList $ngfxArgs `
-    -Wait -PassThru -NoNewWindow `
-    -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
-$rc = $proc.ExitCode
-$stdout = if (Test-Path $stdoutFile) { Get-Content $stdoutFile -Raw } else { "" }
-$stderr = if (Test-Path $stderrFile) { Get-Content $stderrFile -Raw } else { "" }
+# Use & operator: Start-Process does not properly quote multi-word arguments like "GPU Trace Profiler".
+$stdoutContent = & $ngfx.Source --activity "GPU Trace Profiler" --exe $exe --dir (Get-Location).Path --args "@$rspAbsolute" --start-after-submits 0 --output-dir $outDirAbsolute 2>&1
+$rc = $LASTEXITCODE
+$stdout = $stdoutContent -join "`n"
+Set-Content $stdoutFile $stdout -Encoding UTF8
+Set-Content (Join-Path $OutputDir "ngfx_exit_code.txt") "$rc" -Encoding UTF8
 Log "ngfx exit code: $rc"
 if ($stdout) { Log "stdout: $($stdout.Substring(0, [Math]::Min(2000, $stdout.Length)))" }
-if ($stderr) { Log "stderr: $($stderr.Substring(0, [Math]::Min(2000, $stderr.Length)))" }
-Set-Content (Join-Path $OutputDir "ngfx_exit_code.txt") "$rc" -Encoding UTF8
 
 # --- 6. Validate trace artifact ---
-$traceFiles = Get-ChildItem $OutputDir -Filter "*.ngtrace" -ErrorAction SilentlyContinue
-if (-not $traceFiles) {
-    # Also check for .ngfx or other Nsight output formats
-    $traceFiles = Get-ChildItem $OutputDir -Filter "*.ngfx" -ErrorAction SilentlyContinue
-}
+# Nsight 2026.x saves traces as *.ngfx-gputrace; older versions used *.ngtrace or *.ngfx.
+$traceFiles = Get-ChildItem $OutputDir -Filter "*.ngfx-gputrace" -ErrorAction SilentlyContinue
+if (-not $traceFiles) { $traceFiles = Get-ChildItem $OutputDir -Filter "*.ngtrace" -ErrorAction SilentlyContinue }
+if (-not $traceFiles) { $traceFiles = Get-ChildItem $OutputDir -Filter "*.ngfx" -ErrorAction SilentlyContinue }
 if (-not $traceFiles) {
     Log "WARNING: no .ngtrace artifact found in $OutputDir (ngfx exit $rc)"
     Log "Possible causes:"
     Log "  - GPU Trace Profiler requires NVIDIA GPU; on non-NVIDIA hardware use PIX instead"
     Log "  - Submission-based trigger (--start-after-submits 0) may not fire if no GPU work is detected"
-    Log "  - Try opening Nsight Graphics manually: Activity=GPU Trace Profiler, exe=$exe, args=$benchArgs"
+    Log "  - Try opening Nsight Graphics manually: Activity=GPU Trace Profiler, exe=$exe, args=@$rspAbsolute"
     if ($rc -ne 0) { Fail "ngfx.exe exited with code $rc and no trace artifact produced." }
     Log "ngfx.exe exited 0 but no trace found -- check $OutputDir for any output files."
     exit 1

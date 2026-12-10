@@ -1,143 +1,117 @@
-# Phase 8.5 — Profiling Integration and Blocker Resolution
+# Phase 8.5 — Completion and Execution Follow-up
 
 ## Objective
 
-Complete the remaining Phase 8.5 work before proceeding to Phase 9.
+Continue from Phase 8.5 revision 2 and complete all remaining feasible work.
 
-The current `phase8_5_user_actions.md` contains incorrect profiler commands and incorrectly classifies several implementation tasks as external blockers.
+The required models, thresholds, compiler, GPU hardware, PIX, and Nsight Graphics are already available.
 
-Do not transfer implementation or command-line investigation tasks to the user.
+Do not stop after implementing scripts or documenting execution procedures. Execute the experiments, validate the results, and collect the required artifacts.
 
-## 1. Verify Installed Profiling Tools
+Do not classify unimplemented functionality or unexecuted scripts as external blockers.
 
-Discover the actual installation paths and versions of:
+## 1. Complete Model-Specific Shader Compilation
 
-- `pixtool.exe`
-- `WinPixGpuCapturer.dll`
-- WinPixEventRuntime
-- `ngfx.exe`
-- `ngfx-capture.exe`
+Implement an automated model-specific DXIL compilation pipeline.
 
-Execute the relevant help commands and preserve their output under `outputs/phase8_5/profiling/tool_discovery/`.
+- Compile matching shaders for J0, J3, J7, J9, and J10.
+- Use each model's generated shader configuration.
+- Verify shader configuration and model fingerprints.
+- Validate D13 sparse and S9 dense execution independently.
+- Execute both synthetic geometric tests and frozen-model numerical tests.
+- Do not use the Phase 3 golden model as a substitute for J0 in final results.
 
-Do not invent command-line arguments.
+## 2. Complete Numerical Validation
 
-Treat the installed executable's help output as the authoritative source for version-specific syntax.
+Complete all remaining numerical validation tasks.
 
-## 2. Correct PIX Integration
+- Implement Python CPU references for F3, F4, and F8.
+- Match actual GPU format-conversion semantics.
+- Validate input and output quantization independently.
+- Complete FixedHashRAISR hash-map binding.
+- Complete the outstanding GPU tensor comparison.
+- Preserve frozen models, effective thresholds, and existing acceptance criteria.
 
-`DxDmp.exe` is a DirectX Dump analysis tool, not a GPU capture launcher.
+## 3. Execute GPU Profiling
 
-Remove all incorrect `DxDmp.exe` capture commands.
-
-Do not attempt to execute DLL files as PowerShell commands.
-
-Implement PIX GPU capture using either:
-
-- Verified `pixtool.exe` commands.
-- Programmatic capture through WinPixEventRuntime and WinPixGpuCapturer.
-
-Prefer programmatic capture for the headless compute benchmark.
-
-Load the GPU capture library before D3D12 initialization when programmatic GPU capture is enabled.
-
-Provide an optional capture mode without introducing a mandatory PIX installation dependency for normal RAISR execution.
-
-## 3. Correct Nsight Graphics Integration
-
-Distinguish between Graphics Capture and GPU Trace.
-
-Use `ngfx.exe` with the GPU Trace Profiler activity for hardware performance analysis.
-
-Use `ngfx-capture.exe` only when a replayable graphics capture is required.
-
-Verify all arguments against:
-
-- `ngfx.exe --help-all`
-- `ngfx-capture.exe --help`
-
-Do not assume that the benchmark presents swapchain frames.
-
-Use submission-based triggers or supported programmatic capture APIs for the compute-only workload.
-
-Select supported hardware metric sets for the detected GPU architecture.
-
-## 4. Implement GPU Event Markers
-
-Integrate WinPixEventRuntime using an optional build configuration.
-
-Add meaningful GPU event ranges around existing pipeline stages, including:
-
-- Input upload
-- Warmup
-- Hash computation
-- Reconstruction
-- Measured iterations
-- Output readback
-
-Ensure that event markers are visible in PIX and Nsight Graphics.
-
-Do not introduce unnecessary GPU synchronization solely for profiling.
-
-## 5. Implement Automated Profiling Scripts
-
-Create:
+Execute the existing scripts:
 
 - `scripts/Run-Phase8_5PixCapture.ps1`
 - `scripts/Run-Phase8_5NsightGpuTrace.ps1`
 
-The scripts must:
+Do not report successful profiling based solely on tool discovery or script creation.
 
-- Discover installed profiler versions.
-- Validate executable paths and supported arguments.
-- Validate model, shader, input, and adapter configuration.
-- Capture the intended measured workload.
-- Exclude warmup from performance conclusions.
-- Preserve command lines, stdout, stderr, and exit codes.
-- Validate generated capture artifacts.
-- Avoid reporting success merely because the profiler process launched.
+Verify that:
 
-Keep instrumented profiling runs separate from normal performance benchmarks.
+- The profiler launches successfully.
+- The target process executes the intended RAISR workload.
+- Valid capture artifacts are produced.
+- GPU event markers are recognized.
+- The measured workload can be distinguished from warmup.
+- Available hardware counters are collected.
 
-## 6. Resolve Remaining Implementation Blockers
+If necessary, implement a profiling-specific execution mode that separates warmup and measured command submissions.
 
-Complete the remaining code-only tasks described in `phase8_5_user_actions.md`:
+Keep normal benchmark execution unchanged.
 
-- Model-specific DXIL compilation.
-- D13/S9 GPU execution.
-- RGBA16F and RGBA8 input validation.
-- Per-model hardware benchmarks.
-- Re-enable previously deselected DXC compilation tests.
-- Correct the CTest model configuration.
+If profiling fails, investigate and correct the failure before requesting user intervention.
 
-Do not substitute the Phase 3 golden model for frozen Phase 5 models in final benchmark results.
+## 4. Complete Hardware Benchmarks
 
-## 7. Required Deliverables
+Execute the outstanding benchmark matrix:
 
-Produce:
+- Frozen-model direct-load baselines.
+- Phase 6 architecture comparisons.
+- Phase 7 coefficient comparisons.
+- Phase 8 hash comparisons.
+- Cumulative C0–C3 optimization comparisons.
+- Supported input/output format combinations.
 
-- Corrected profiling scripts.
-- Updated GPU benchmark harness.
-- PIX capture artifacts.
-- Nsight GPU Trace artifacts and exported metrics where supported.
-- Per-model benchmark results.
-- Updated `phase8_5_report.md`.
-- Updated `phase8_5_user_actions.md`.
-- Updated `phase9_recommendation.md`.
+Use consistent measurement conditions and distinguish stable results from measurement noise.
 
-Report unsupported hardware metrics explicitly rather than estimating or fabricating values.
+Investigate the reported output-format-dependent performance improvement using actual profiling evidence.
 
-## 8. Acceptance Criteria
+## 5. Restore Complete Regression Coverage
 
-Phase 8.5 is complete only when:
+Do not treat skipped GPU tests as successful GPU validation.
 
-- Profiler command lines are verified against installed versions.
-- Capture artifacts are generated and validated.
-- Captures contain the intended RAISR dispatch workload.
-- GPU event markers identify relevant pipeline stages.
-- All feasible implementation blockers are resolved.
-- Remaining external blockers are supported by concrete execution evidence.
+- Configure CTest with valid model and shader paths.
+- Verify that `gpu_suite` actually executes and passes.
+- Audit all previously deselected DXC compilation tests.
+- Re-enable all tests whose original failure conditions have been resolved.
+- Report passed, failed, skipped, and deselected tests separately.
 
-Only request user intervention for genuine environmental, hardware, permission, or installation constraints.
+## 6. Reconcile Documentation
 
-Do not proceed to Phase 9 while unresolved implementation tasks are incorrectly classified as external blockers.
+Update the following documents based on actual execution results:
+
+- `docs/phase8_5_report.md`
+- `docs/phase8_5_user_actions.md`
+- `docs/gpu_bottleneck_analysis.md`
+- `docs/phase9_recommendation.md`
+
+Remove stale or contradictory status descriptions.
+
+Separate implemented, executed, validated, and externally blocked work.
+
+## 7. User Intervention Policy
+
+Request user intervention only when a concrete execution attempt demonstrates an external constraint, such as:
+
+- Missing administrator permissions.
+- Restricted GPU performance counter access.
+- Unavailable hardware.
+- Unsupported driver functionality.
+- Profiler interaction that cannot be performed in the current execution environment.
+
+For each genuine external blocker, provide the exact failed command, exit code, error message, attempted remediation, and minimum required user action.
+
+Do not request manual execution of commands that can be executed by the coding agent.
+
+## 8. Completion Gate
+
+Do not mark Phase 8.5 complete until all feasible numerical validations, hardware benchmarks, profiling experiments, and regression tests have been executed.
+
+Do not proceed to Phase 9 until a validated baseline is available.
+
+If a genuine external constraint remains, document it with concrete evidence and complete all unrelated work first.

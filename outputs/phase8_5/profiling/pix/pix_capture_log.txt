@@ -1,0 +1,111 @@
+[04:44:00] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:44:00] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:44:00] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:44:00] model:      tests\fixtures\phase3_golden\model
+[04:44:00] shader-dir: build\shaders
+[04:44:00] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:44:00] adapter:    0
+[04:44:00] warmup:     10   iterations: 50
+[04:44:00] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:44:00] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. --command-line="--model "tests\fixtures\phase3_golden\model" --shader-dir "build\shaders" --mode raw --weights fp32 --benchmark --warmup 10 --iterations 50 --input "outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy" --output-format rgba32f --adapter-index 0" take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:44:00] launching pixtool GPU capture...
+[04:44:01] pixtool exit code: -1
+[04:44:01] stdout: Invalid command line: Unknown command 'tests\fixtures\phase3_golden\model'
+
+Run 'pixtool --help' for more help.
+
+[04:44:01] FAIL: Capture artifact not produced: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix (pixtool exit -1)
+Note: for compute-only workloads without Present, PIX may not detect a frame boundary. If capture fails, open PIX manually, launch build\tests\gpu\Release\raisr_gpu_test.exe with the benchmark arguments above, and save the capture to outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix.
+[04:45:59] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:45:59] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:45:59] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:45:59] model:      tests\fixtures\phase3_golden\model
+[04:45:59] shader-dir: build\shaders
+[04:45:59] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:45:59] adapter:    0
+[04:45:59] warmup:     10   iterations: 50
+[04:45:59] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:45:59] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. "--command-line=--model tests\fixtures\phase3_golden\model --shader-dir build\shaders --mode raw --weights fp32 --benchmark --warmup 10 --iterations 50 --input outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy --output-format rgba32f --adapter-index 0" take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:45:59] launching pixtool GPU capture...
+[04:46:00] pixtool exit code: -1
+[04:46:00] stdout: Invalid command line: Unknown command 'tests\fixtures\phase3_golden\model'
+
+Run 'pixtool --help' for more help.
+
+[04:46:00] FAIL: Capture artifact not produced: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix (pixtool exit -1)
+Note: for compute-only workloads without Present, PIX may not detect a frame boundary. If capture fails, open PIX manually, launch build\tests\gpu\Release\raisr_gpu_test.exe with the benchmark arguments above, and save the capture to outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix.
+[04:47:40] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:47:40] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:47:40] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:47:40] model:      tests\fixtures\phase3_golden\model
+[04:47:40] shader-dir: build\shaders
+[04:47:40] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:47:40] adapter:    0
+[04:47:40] warmup:     10   iterations: 50
+[04:47:40] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:47:40] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. "--command-line=--model tests\fixtures\phase3_golden\model --shader-dir build\shaders --mode raw --weights fp32 --benchmark --warmup 10 --iterations 50 --input outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy --output-format rgba32f --adapter-index 0" take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:47:40] launching pixtool GPU capture...
+[04:47:40] pixtool exit code: -1
+[04:47:40] stdout: Invalid command line: Unknown option 'command-line=--model tests\fixtures\phase3_golden\model --shader-dir build\shaders --mode raw --weights fp32 --benchmark --warmup 10 --iterations 50 --input outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy --output-format rgba32f --adapter-index 0'
+
+Run 'pixtool --help' for more help.
+[04:47:40] FAIL: Capture artifact not produced: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix (pixtool exit -1)
+Note: for compute-only workloads without Present, PIX may not detect a frame boundary. If capture fails, open PIX manually, launch build\tests\gpu\Release\raisr_gpu_test.exe with the benchmark arguments above, and save the capture to outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix.
+[04:48:17] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:48:17] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:48:17] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:48:17] model:      tests\fixtures\phase3_golden\model
+[04:48:17] shader-dir: build\shaders
+[04:48:17] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:48:17] adapter:    0
+[04:48:17] warmup:     10   iterations: 50
+[04:48:17] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:48:17] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. --command-line "--model tests\fixtures\phase3_golden\model --shader-dir build\shaders --mode raw --weights fp32 --benchmark --warmup 10 --iterations 50 --input outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy --output-format rgba32f --adapter-index 0" take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:48:17] launching pixtool GPU capture...
+[04:48:17] pixtool exit code: -1
+[04:48:17] stdout: Invalid command line: Unknown option 'command-line'
+
+Run 'pixtool --help' for more help.
+[04:48:17] FAIL: Capture artifact not produced: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix (pixtool exit -1)
+Note: for compute-only workloads without Present, PIX may not detect a frame boundary. If capture fails, open PIX manually, launch build\tests\gpu\Release\raisr_gpu_test.exe with the benchmark arguments above, and save the capture to outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix.
+[04:53:18] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:53:18] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:53:18] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:53:18] model:      tests\fixtures\phase3_golden\model
+[04:53:18] shader-dir: build\shaders
+[04:53:18] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:53:18] adapter:    0
+[04:53:18] warmup:     10   iterations: 50
+[04:53:18] response file: D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\benchmark.rsp
+[04:53:18] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:53:18] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. --command-line=@"D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\benchmark.rsp" take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:53:18] launching pixtool GPU capture...
+[04:53:20] pixtool exit code: 7
+[04:53:20] stdout:   0.0: Connecting to localhost
+  0.9: Launching build\tests\gpu\Release\raisr_gpu_test.exe for gpu capture
+  1.0: Taking capture
+  1.8: pixtool error: PIXTOOL7 - Engine request failed
+
+  1.8: take-capture failed: Request can't be completed because the target process has been terminated (E_PIX_DEVICE_TARGET_PROCESS_TERMINATED)
+[04:53:20] FAIL: Capture artifact not produced: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix (pixtool exit 7)
+Note: for compute-only workloads without Present, PIX may not detect a frame boundary. If capture fails, open PIX manually, launch build\tests\gpu\Release\raisr_gpu_test.exe with the benchmark arguments above, and save the capture to outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix.
+[04:53:49] pixtool: C:\Program Files\Microsoft PIX\2612.02\pixtool.exe
+[04:53:49] WinPixGpuCapturer.dll: C:\Program Files\Microsoft PIX\2612.02\WinPixGpuCapturer.dll
+[04:53:49] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:53:49] model:      tests\fixtures\phase3_golden\model
+[04:53:49] shader-dir: build\shaders
+[04:53:49] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:53:49] adapter:    0
+[04:53:49] warmup:     10   iterations: 50
+[04:53:49] response file: D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\benchmark.rsp
+[04:53:49] output capture: outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:53:49] command: pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. --command-line=@"D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\benchmark.rsp" --captureFromStart take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"
+[04:53:49] launching pixtool GPU capture...
+[04:53:52] pixtool exit code: 0
+[04:53:52] stdout:   0.0: Connecting to localhost
+  0.8: Launching build\tests\gpu\Release\raisr_gpu_test.exe for gpu capture
+  0.9: Taking capture
+  2.9: Opening C:\Users\taku_\AppData\Local\Temp\2026_12_11__4_53_51.wpix
+  3.0: Saving capture C:\Users\taku_\AppData\Local\Temp\2026_12_11__4_53_51.wpix to D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:53:52] PASS: capture artifact validated (56460KB): outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix
+[04:53:52] Open in PIX for Windows to inspect: GPU timeline, event markers (RAISR_Warmup / RAISR_Measured / RAISR_Dispatch), shader occupancy, memory bandwidth.

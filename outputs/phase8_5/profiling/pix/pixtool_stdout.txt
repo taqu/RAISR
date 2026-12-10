@@ -1,0 +1,5 @@
+  0.0: Connecting to localhost
+  0.8: Launching build\tests\gpu\Release\raisr_gpu_test.exe for gpu capture
+  0.9: Taking capture
+  2.9: Opening C:\Users\taku_\AppData\Local\Temp\2026_12_11__4_53_51.wpix
+  3.0: Saving capture C:\Users\taku_\AppData\Local\Temp\2026_12_11__4_53_51.wpix to D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix

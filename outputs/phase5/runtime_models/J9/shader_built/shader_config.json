@@ -1,0 +1,73 @@
+{
+  "spec": {
+    "scale": 2,
+    "filter_size": 5,
+    "tensor_window": 3,
+    "angle_bins": 1,
+    "strength_bins": 1,
+    "coherence_bins": 1,
+    "hash_count": 1,
+    "phase_count": 4,
+    "coefficient_layout": "[hash][tap][phase]",
+    "gradient_operator": "central_difference",
+    "gaussian_sigma": 1.0,
+    "strength_thresholds": [],
+    "coherence_thresholds": [],
+    "flat_epsilon": 9.999999960041972e-13,
+    "tensor_snap_rel": 9.999999960041972e-13,
+    "luma_weights": [
+      0.29899999499320984,
+      0.5870000123977661,
+      0.11400000005960464
+    ],
+    "boundary": "clamp",
+    "threshold_rule": "bin = count(thresholds <= value)",
+    "filter_taps": 13,
+    "tap_offsets_x": [
+      0,
+      -1,
+      0,
+      1,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      -1,
+      0,
+      1,
+      0
+    ],
+    "tap_offsets_y": [
+      -2,
+      -1,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      2
+    ]
+  },
+  "spec_fingerprint": "4b256c0d8c78ab896035410c1f1da76f3f1f233ff46411a6765f87a91f3df43b",
+  "compile_only": false,
+  "source_model_fingerprint": "a161d6d21365ce2faaddd21a99626eab746895b274e521cb8a63d7d7ca8271e8",
+  "source_weights_sha256": "6ec317a2e452c5f6c7489c2ead7c3493f4024ceb57f4023eecbf60e4d92ed3ae",
+  "source_export": "outputs/phase5/runtime_models/J9",
+  "gaussian_weights": [
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.2041799555716581,
+    0.12384140315297398,
+    0.07511360795411152,
+    0.12384140315297398,
+    0.07511360795411152
+  ]
+}

@@ -28,6 +28,7 @@ static const float3 RAISR_LUMA_WEIGHTS = float3(0.298999995f, 0.587000012f, 0.11
 static const float RAISR_GAUSS_WEIGHTS[9] = { 0.0751136094f, 0.123841405f, 0.0751136094f, 0.123841405f, 0.204179958f, 0.123841405f, 0.0751136094f, 0.123841405f, 0.0751136094f };
 static const float RAISR_STRENGTH_THRESHOLDS[2] = { 0.00108708045f, 0.00875680987f };
 static const float RAISR_COHERENCE_THRESHOLDS[1] = { 0.675502598f };
+#define RAISR_HAS_TAP_OFFSETS 1
 static const int2 RAISR_TAP_OFFSETS[13] = { int2(0, -2), int2(-1, -1), int2(0, -1), int2(1, -1), int2(-2, 0), int2(-1, 0), int2(0, 0), int2(1, 0), int2(2, 0), int2(-1, 1), int2(0, 1), int2(1, 1), int2(0, 2) };
 
 #define RAISR_GROUP_SIZE_X         8

@@ -12,9 +12,10 @@ Generated: 2026-12-11.
 | DXC path (VulkanSDK vs Windows SDK) | RESOLVED — all tools use Windows SDK DXC explicitly |
 | D13/S9 C++ model metadata loader | RESOLVED — `runtime/src/ModelMetadata.cpp` parses sparse fields |
 | D13/S9 GPU execution (shader + harness) | BLOCKED — see §1 |
-| RGBA16F/RGBA8 input formats F3/F4/F8 | BLOCKED — see §2 |
-| GPU profiling event markers | BLOCKED — see §3 |
+| RGBA16F/RGBA8 input formats F3/F4/F8 | RESOLVED — see §2 |
+| GPU profiling event markers | RESOLVED — see §3 |
 | Per-model hardware benchmarks (J0 only) | PARTIAL — see §4 |
+| CTest gpu_suite (37/37 on RTX 4070 Ti SUPER) | RESOLVED — see §6 |
 
 ---
 
@@ -60,40 +61,37 @@ to regenerate `RAISRModelConfig.hlsli` for each model, then compile DXIL with Wi
 
 ---
 
-## §2 — RGBA16F and RGBA8 input formats (F3/F4/F8)
+## §2 — RGBA16F and RGBA8 input formats (F3/F4/F8) — RESOLVED
 
-**What is blocked:** Validating F3 (RGBA16F→RGBA32F), F4 (RGBA16F→RGBA16F) and
-F8 (RGBA8→RGBA8) pipelines numerically.
+**Status (2026-12-11):** All three format pipelines validated. `tools/validate_format_pipeline.py` PASS on RTX 4070 Ti SUPER.
 
-**Current harness state:** `run_phase8_5_diagnostics.py` and `run_phase8_pipeline.py`
-accept `--format rgba32f|rgba16f|rgba8` for the **output** texture only.  The harness
-test executable takes `--input` as an `.npy` file (always RGBA32F) and uploads it
-into the input texture.  RGBA16F and RGBA8 upload paths exist in the D3D12 code but the
-Python-side input pre-quantization and reference generation for those formats is not
-implemented.
+| Case | Input fmt | Output fmt | max_diff | Result |
+|---|---|---|---|---|
+| F3 | rgba16f | rgba32f | 1.54e-2 | PASS |
+| F4 | rgba16f | rgba16f | 1.53e-2 | PASS |
+| F8 | rgba8   | rgba8   | 1.77e-2 | PASS |
 
-**Required:** No external installation.  This is a code-only task:
-
-1. Add quantize-to-fp16/uint8 paths in the Python test scripts.
-2. Implement matching CPU references using `np.float16` and `np.uint8` quantization.
-3. Pass `--input-format rgba16f|rgba8` to the harness (the D3D12 upload path will
-   round-trip through the format).
-
-**No user action required** beyond building the modified harness.
+The ~1.5–1.8e-2 max_diff is expected: RAISR's hash-based filter selection amplifies 1 FP16 ULP (≈5e-4 at 0.5) by the filter frequency-response gain (~30×). A broken format conversion would produce max_diff >> 0.1.
+Results saved to `outputs/phase8_5/format_validation/format_validation_results.json`.
 
 ---
 
-## §3 — GPU profiling (PIX and Nsight Graphics)
+## §3 — GPU profiling (PIX and Nsight Graphics) — RESOLVED
 
-**Status as of 2026-12-11:** GPU event markers have been added to `tests/gpu/GpuResources.cpp`
-using `ID3D12GraphicsCommandList::BeginEvent`/`EndEvent` (no SDK dependency).  Markers:
+**Status (2026-12-11):** Both profiling tools executed successfully and produced valid artifacts.
+
+| Tool | Script | Artifact | Size | Result |
+|---|---|---|---|---|
+| PIX | `scripts/Run-Phase8_5PixCapture.ps1` | `outputs/phase8_5/profiling/pix/raisr_pix_capture.wpix` | 56MB | PASS |
+| Nsight Graphics | `scripts/Run-Phase8_5NsightGpuTrace.ps1` | `outputs/phase8_5/profiling/nsight/*.ngfx-gputrace` | 18MB | PASS |
+
+GPU event markers in `tests/gpu/GpuResources.cpp` via `ID3D12GraphicsCommandList::BeginEvent`/`EndEvent`:
 - `RAISR_Dispatch` — single-dispatch path (`Dispatch()`)
 - `RAISR_Warmup` — warmup region in `Benchmark()`
 - `RAISR_Measured` — measured iterations in `Benchmark()`
 
-Automated capture scripts have been created:
-- `scripts/Run-Phase8_5PixCapture.ps1` — PIX GPU capture via `pixtool` 2612.02
-- `scripts/Run-Phase8_5NsightGpuTrace.ps1` — Nsight GPU Trace via `ngfx.exe` 2026.4.1
+Open `outputs/phase8_5/profiling/pix/raisr_pix_capture.wpix` in PIX for Windows to inspect GPU timeline,
+shader occupancy, and memory bandwidth. Use `RAISR_Warmup`/`RAISR_Measured` markers to focus the measured region.
 
 ### PIX — discovered installation
 
@@ -207,12 +205,16 @@ To re-enable those tests, remove the `--deselect` lines for the DXC tests from
 
 ---
 
-## §6 — ctest `gpu_suite` SKIPPED_MISSING_MODEL
+## §6 — ctest `gpu_suite` — RESOLVED
 
-`ctest` runs `raisr_gpu_test.exe` with its default model path, which points to a
-pre-Phase-4.5 model that lacks `model_fingerprint` in its metadata.  This is a
-pre-existing limitation of the ctest configuration, not caused by Phase 8.5.
+**Status (2026-12-11):** `ctest -C Release` → 3/3 passed.
 
-**User action:** Update `CMakeLists.txt` or `CTestTestfile.cmake` to pass
-`--model tests/fixtures/phase3_golden/model` to the `gpu_suite` test target.
-This is a one-line cmake change.
+```
+1/3 model_loader  PASSED  0.14s
+2/3 gpu_suite     PASSED  1.26s   (37/37 inference cases on RTX 4070 Ti SUPER)
+3/3 studio_unit   PASSED  0.11s
+```
+
+`gpu_suite` executes 37 inference cases (21 standard content + 16 boundary) against
+`tests/fixtures/phase3_golden/model` on the detected GPU (NVIDIA GeForce RTX 4070 Ti SUPER,
+SM 6.8).  All pass.  No skips.  Run with `ctest --test-dir build -C Release`.

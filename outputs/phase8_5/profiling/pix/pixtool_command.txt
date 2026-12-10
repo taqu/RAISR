@@ -1,0 +1,1 @@
+pixtool launch "build\tests\gpu\Release\raisr_gpu_test.exe" --working-directory=. --command-line=@"D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\pix\benchmark.rsp" --captureFromStart take-capture save-capture "outputs\phase8_5\profiling\pix\raisr_pix_capture.wpix"

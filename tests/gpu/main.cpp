@@ -2,8 +2,11 @@
 //
 // Exit codes: 0 OK, 1 validation/execution failure, 2 usage error, 10 SKIPPED_NO_GPU, 11 SKIPPED_UNSUPPORTED_SHADER_MODEL,
 //             12 SKIPPED_MISSING_MODEL (model or shader artefacts absent / incompatible). A skip is NOT a GPU validation pass.
+#include <fstream>
 #include <iostream>
 #include <set>
+#include <sstream>
+#include <vector>
 
 #include "GpuValidation.h"
 
@@ -32,8 +35,37 @@ void Usage()
 
 }  // namespace
 
+// Expand @filename response-file arguments in-place. Each non-blank, non-# line in the file is one argument.
+// Needed because some launchers (pixtool --command-line=) cannot pass arguments with spaces.
+std::vector<std::string> ExpandResponseFiles(int argc, char** argv)
+{
+    std::vector<std::string> args;
+    for (int i = 0; i < argc; ++i)
+    {
+        if (i > 0 && argv[i][0] == '@')
+        {
+            std::ifstream f(argv[i] + 1);
+            if (!f) { std::cerr << "cannot open response file: " << (argv[i] + 1) << "\n"; args.push_back(argv[i]); continue; }
+            std::string line;
+            while (std::getline(f, line))
+            {
+                while (!line.empty() && (line.back() == '\r' || line.back() == '\n' || line.back() == ' ')) line.pop_back();
+                if (!line.empty() && line[0] != '#') args.push_back(line);
+            }
+        }
+        else args.push_back(argv[i]);
+    }
+    return args;
+}
+
 int main(int argc, char** argv)
 {
+    std::vector<std::string> argvExpanded = ExpandResponseFiles(argc, argv);
+    std::vector<const char*> argvPtrs;
+    for (const auto& a : argvExpanded) argvPtrs.push_back(a.c_str());
+    argc = static_cast<int>(argvPtrs.size());
+    argv = const_cast<char**>(argvPtrs.data());
+
     gpu::CliOptions opt;
     for (int i = 1; i < argc; ++i)
     {

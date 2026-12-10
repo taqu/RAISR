@@ -1,0 +1,1 @@
+ngfx.exe --activity "GPU Trace Profiler" --exe build\tests\gpu\Release\raisr_gpu_test.exe --dir D:\Projects\Cpp\RAISR --args @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp --start-after-submits 0 --output-dir D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight

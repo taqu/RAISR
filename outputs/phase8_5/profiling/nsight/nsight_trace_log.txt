@@ -1,0 +1,122 @@
+[04:54:16] ngfx.exe: C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.4.1\host\windows-desktop-nomad-x64\ngfx.exe
+[04:54:16] version:  NVIDIA (R) Nsight Graphics CLI | Copyright(c) 2018-2026 NVIDIA Corporation
+[04:54:16] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:54:16] model:      tests\fixtures\phase3_golden\model
+[04:54:16] shader-dir: build\shaders
+[04:54:16] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:54:16] adapter:    0
+[04:54:16] warmup:     10   iterations: 50
+[04:54:16] response file: D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+[04:54:16] output dir: outputs\phase8_5\profiling\nsight
+[04:54:16] command: ngfx.exe --activity "GPU Trace Profiler" --exe build\tests\gpu\Release\raisr_gpu_test.exe --dir D:\Projects\Cpp\RAISR --args @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp --start-after-submits 0 --output-dir D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight
+[04:54:17] launching Nsight Graphics GPU Trace Profiler...
+[04:54:18] ngfx exit code: 1
+[04:54:18] stdout: Unknown activity name: GPU
+Invalid general options
+
+[04:54:18] WARNING: no .ngtrace artifact found in outputs\phase8_5\profiling\nsight (ngfx exit 1)
+[04:54:18] Possible causes:
+[04:54:18]   - GPU Trace Profiler requires NVIDIA GPU; on non-NVIDIA hardware use PIX instead
+[04:54:18]   - Submission-based trigger (--start-after-submits 0) may not fire if no GPU work is detected
+[04:54:56] ngfx.exe: C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.4.1\host\windows-desktop-nomad-x64\ngfx.exe
+[04:54:56] version:  NVIDIA (R) Nsight Graphics CLI | Copyright(c) 2018-2026 NVIDIA Corporation
+[04:54:56] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:54:56] model:      tests\fixtures\phase3_golden\model
+[04:54:56] shader-dir: build\shaders
+[04:54:56] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:54:56] adapter:    0
+[04:54:56] warmup:     10   iterations: 50
+[04:54:56] response file: D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+[04:54:56] output dir: outputs\phase8_5\profiling\nsight
+[04:54:56] command: ngfx.exe --activity "GPU Trace Profiler" --exe build\tests\gpu\Release\raisr_gpu_test.exe --dir D:\Projects\Cpp\RAISR --args @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp --start-after-submits 0 --output-dir D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight
+[04:54:56] launching Nsight Graphics GPU Trace Profiler...
+[04:55:04] ngfx exit code: 0
+[04:55:04] stdout: Launching process...
+Preparing to launch the GPU Trace Profiler activity on localhost...
+Launched process: raisr_gpu_test.exe (pid: 27100)
+build\tests\gpu\Release\raisr_gpu_test.exe @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+
+Attempting to automatically connect...
+Searching for attachable processes on localhost:49152-49215...
+Attachable process detected: raisr_gpu_test.exe (pid: 27100)
+- Status: Process created
+- Uptime: 0.268s
+Searching for attachable processes on localhost:49152-49215...
+Attachable process updated: raisr_gpu_test.exe (pid: 27100)
+- Status: Presenting
+- Uptime: 1.82s
+Connecting to raisr_gpu_test.exe (pid: 27100)...
+Session established. Starting activity...
+Waiting for target ready...
+INFO: Sample duration = 4500ns; Warp State Sampling Interval = 16; GPU PMA Buffer Size (MB) = 4000; SOC PMA Buffer Size (MB) = 0 
+Waiting for generated GPU Trace report...
+ with a max duration of 1000ms...
+TARGET INFO: Starting GPU Trace at frame 0, submit 0
+-- Data transfer progress (30)
+-- Data transfer progress (100)
+GPU Trace report saved to D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\raisr_gpu_test_2026_12_11_04_55_03.ngfx-gputrace
+Opening generated GPU Trace report...
+Skipping opening generated trace, metrics data exporting is not enabled
+Terminating process...
+Activity session destroyed, connection error encountered.
+[04:55:04] WARNING: no .ngtrace artifact found in outputs\phase8_5\profiling\nsight (ngfx exit 0)
+[04:55:04] Possible causes:
+[04:55:04]   - GPU Trace Profiler requires NVIDIA GPU; on non-NVIDIA hardware use PIX instead
+[04:55:04]   - Submission-based trigger (--start-after-submits 0) may not fire if no GPU work is detected
+[04:55:04]   - Try opening Nsight Graphics manually: Activity=GPU Trace Profiler, exe=build\tests\gpu\Release\raisr_gpu_test.exe, args=@D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+[04:55:04] ngfx.exe exited 0 but no trace found -- check outputs\phase8_5\profiling\nsight for any output files.
+[04:55:28] ngfx.exe: C:\Program Files\NVIDIA Corporation\Nsight Graphics 2026.4.1\host\windows-desktop-nomad-x64\ngfx.exe
+[04:55:28] version:  NVIDIA (R) Nsight Graphics CLI | Copyright(c) 2018-2026 NVIDIA Corporation
+[04:55:28] exe:        build\tests\gpu\Release\raisr_gpu_test.exe
+[04:55:28] model:      tests\fixtures\phase3_golden\model
+[04:55:28] shader-dir: build\shaders
+[04:55:28] input:      outputs\phase8_5\workstation\adapter0\tmp\bench_input_smooth_noise_1920x1080.npy
+[04:55:28] adapter:    0
+[04:55:28] warmup:     10   iterations: 50
+[04:55:28] response file: D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+[04:55:28] output dir: outputs\phase8_5\profiling\nsight
+[04:55:28] command: ngfx.exe --activity "GPU Trace Profiler" --exe build\tests\gpu\Release\raisr_gpu_test.exe --dir D:\Projects\Cpp\RAISR --args @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp --start-after-submits 0 --output-dir D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight
+[04:55:28] launching Nsight Graphics GPU Trace Profiler...
+[04:55:40] ngfx exit code: 0
+[04:55:40] stdout: Launching process...
+Preparing to launch the GPU Trace Profiler activity on localhost...
+Launched process: raisr_gpu_test.exe (pid: 18500)
+build\tests\gpu\Release\raisr_gpu_test.exe @D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\benchmark.rsp
+
+Attempting to automatically connect...
+Searching for attachable processes on localhost:49152-49215...
+Attachable process detected: raisr_gpu_test.exe (pid: 18500)
+- Status: Process created
+- Uptime: 0.424s
+Searching for attachable processes on localhost:49152-49215...
+Attachable process updated: raisr_gpu_test.exe (pid: 18500)
+- Status: Presenting
+- Uptime: 2s
+Connecting to raisr_gpu_test.exe (pid: 18500)...
+Session established. Starting activity...
+INFO: Sample duration = 4500ns; Warp State Sampling Interval = 16; GPU PMA Buffer Size (MB) = 4000; SOC PMA Buffer Size (MB) = 0 
+Waiting for target ready...
+Waiting for generated GPU Trace report...
+ with a max duration of 1000ms...
+TARGET INFO: Starting GPU Trace at frame 0, submit 0
+-- Data transfer progress (10)
+-- Data transfer progress (20)
+-- Data transfer progress (20)
+-- Data transfer progress (30)
+-- Data transfer progress (40)
+-- Data transfer progress (50)
+-- Data transfer progress (60)
+-- Data transfer progress (70)
+-- Data transfer progress (80)
+-- Data transfer progress (90)
+-- Data transfer progress (100)
+GPU Trace report saved to D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\raisr_gpu_test_2026_12_11_04_55_38.ngfx-gputrace
+Opening generated GPU Trace report...
+Skipping opening generated trace, metrics data exporting is not enabled
+Terminating process...
+Activity session destroyed, connection error encountered.
+[04:55:40] PASS: trace artifact validated (18646KB): D:\Projects\Cpp\RAISR\outputs\phase8_5\profiling\nsight\raisr_gpu_test_2026_12_11_04_55_38.ngfx-gputrace
+[04:55:40] Open in Nsight Graphics to view: SM occupancy, L2 hit rate, DRAM bandwidth, shader pipeline analysis.
+[04:55:40] Use event markers (RAISR_Warmup / RAISR_Measured / RAISR_Dispatch) to focus on the measured region.
+[04:55:40] UNSUPPORTED METRICS: hardware counter availability depends on GPU architecture.
+[04:55:40]   SM occupancy, Warp efficiency, L1/L2 cache statistics -- check Nsight range availability panel.

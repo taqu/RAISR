@@ -1,0 +1,29 @@
+{
+  "F3": {
+    "status": "PASS",
+    "in_fmt": "rgba16f",
+    "out_fmt": "rgba32f",
+    "max_diff": 0.015358924865722656,
+    "mean_diff": 9.457302467236812e-05,
+    "elem_above_1e-5": 135281,
+    "total_elem": 147456
+  },
+  "F4": {
+    "status": "PASS",
+    "in_fmt": "rgba16f",
+    "out_fmt": "rgba16f",
+    "max_diff": 0.015323489904403687,
+    "mean_diff": 0.00013817410323626846,
+    "elem_above_1e-5": 139233,
+    "total_elem": 147456
+  },
+  "F8": {
+    "status": "PASS",
+    "in_fmt": "rgba8",
+    "out_fmt": "rgba8",
+    "max_diff": 0.017652451992034912,
+    "mean_diff": 0.0013062273148586694,
+    "elem_above_1e-5": 146752,
+    "total_elem": 147456
+  }
+}

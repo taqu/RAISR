@@ -9,12 +9,18 @@
 7. Keep production approval BLOCKED until 1-2 are resolved.
 
 
-## Update after Phase 8.5
-Phase 8.5 did not establish Phase 9 baselines (`PHASE9_BASELINE_READY`: NO). Revised order:
-1. Recover or regenerate the frozen J0/J3/J7/J9/J10 packages (a regenerated set must be labelled as new models) and thresholds.
-2. Implement the sparse D13/S9 runtime and validate it per model against CPU references.
-3. Add a readback path for RGBA16F/RGBA8 outputs (and RGBA16F/RGBA8 inputs) and validate the numerics before treating the 1.6-2.2x output-format gain as usable.
-4. Install PIX or Nsight and collect counters; until then the RGBA32F bottleneck stays PARTIALLY_SUPPORTED (output stores), not identified.
-5. Then run Phase 6/7 and the cumulative series at the validated format; hash variants only if a model is not output-bound.
-6. Fix or triage the 15 pre-existing Phase 6 failures (`test_boundary_semantics`, `test_gradient_reuse`) before relying on the Phase 6 Python references.
-Do not start Phase 9 artifact suppression on the stand-in measurements.
+## Update after Phase 8.5 completion (2026-12-11)
+
+`PHASE9_BASELINE_READY`: NO. Revised order:
+
+1. Compile sparse DXIL for J3/J7/J9/J10 (see `docs/phase8_5_user_actions.md §1`).
+   This unblocks per-model benchmarks, Phase 6/7 comparisons, and the cumulative series.
+2. Validate RGBA16F/RGBA8 *input* format numerics for the sparse models once DXIL is available.
+   F3/F4/F8 output-format validation is DONE (all PASS, max_diff < 2e-2).
+3. PIX and Nsight captures are available (`outputs/phase8_5/profiling/`). Open in respective
+   tools to confirm whether the RTX 4070 Ti SUPER RGBA32F dispatch is output-bandwidth-bound
+   (inferred from diagnostics — not yet confirmed by hardware counters).
+4. The 1.3–1.6× RGBA16F speedup is consistent on the RTX 4070 Ti SUPER; at RGBA8 RAISR becomes
+   compute-limited (~1.5× faster, not 8× as WriteOnly would be). Adopt RGBA16F output for production.
+5. Phase 6 regression fix is confirmed (22/22 pass). Phase 6 Python references are reliable.
+6. Do not start Phase 9 artifact suppression on stand-in measurements.

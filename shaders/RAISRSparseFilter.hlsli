@@ -24,7 +24,7 @@
 // and RAISR_TAP_OFFSETS enumerates all taps in canonical row-major order.
 // If the model is sparse, RAISR_FILTER_TAPS < RAISR_FILTER_SIZE * RAISR_FILTER_SIZE
 // and RAISR_TAP_OFFSETS lists only the active taps.
-#ifndef RAISR_TAP_OFFSETS
+#ifndef RAISR_HAS_TAP_OFFSETS
 #error "RAISR_TAP_OFFSETS must be defined in the generated model config header for sparse filters"
 #endif
 
