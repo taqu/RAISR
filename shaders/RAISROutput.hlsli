@@ -60,6 +60,20 @@ float3 ReconstructPhaseColorRaw(ChromaPatch chroma, uint phase, float luma)
     return YCbCrToRGB(luma, cc.x, cc.y);
 }
 
+// Format-specific write; R10G10B10A2 packs manually (alpha=3, opaque).
+void WriteOutputPixel(uint2 pos, float3 rawRgb)
+{
+#if RAISR_OUTPUT_FMT == 3
+    float3 c = saturate(rawRgb);
+    uint r = uint(c.r * 1023.0f + 0.5f) & 0x3FFu;
+    uint g = uint(c.g * 1023.0f + 0.5f) & 0x3FFu;
+    uint b = uint(c.b * 1023.0f + 0.5f) & 0x3FFu;
+    OutputTexture[pos] = r | (g << 10u) | (b << 20u) | (3u << 30u);
+#else
+    OutputTexture[pos] = float4(saturate(rawRgb), 1.0f);
+#endif
+}
+
 void StoreOutputBlock(uint2 coordinate, float4 luma, out float3 rawRgb[4])
 {
     ChromaPatch chroma = LoadChromaPatch(int2(coordinate));
@@ -71,7 +85,7 @@ void StoreOutputBlock(uint2 coordinate, float4 luma, out float3 rawRgb[4])
     {
         float3 raw = ReconstructPhaseColorRaw(chroma, p, lumaPhase[p]);
         rawRgb[p] = raw;
-        OutputTexture[baseHR + uint2(p & 1u, p >> 1)] = float4(saturate(raw), 1.0f);
+        WriteOutputPixel(baseHR + uint2(p & 1u, p >> 1), raw);
     }
 }
 

@@ -73,7 +73,10 @@ def build_variants(a, variants: list[str], spec: HashSpec, log: dict) -> dict[st
                 continue
             vnum = int(v[1])
             extra = ["RAISR_HASH_VARIANT=%d" % vnum] + (["RAISR_ANGLE_IMPL=1"] if v.endswith("B1") else [])
-            cmd = ["dxc", "-T", "cs_6_2", "-E", "CSMain", "-O3", *sum([["-D", x] for x in defs + extra], []), *(["-enable-16bit-types"] if fp16 else []),
+            # Prefer Windows SDK DXC; VulkanSDK dxil.dll 1.10 has PSVRuntimeInfoSize mismatch.
+            _winsdk_dxc = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe"
+            _dxc_exe = _winsdk_dxc if Path(_winsdk_dxc).exists() else "dxc"
+            cmd = [_dxc_exe, "-T", "cs_6_2", "-E", "CSMain", "-O3", *sum([["-D", x] for x in defs + extra], []), *(["-enable-16bit-types"] if fp16 else []),
                    "-I", str(cfg), "-I", str(ROOT / "shaders"), "-Fo", str(d / f"{name}.dxil"), str(ROOT / "shaders/RAISR.hlsl")]
             p = subprocess.run(cmd, capture_output=True, text=True)
             if p.returncode != 0:
@@ -203,8 +206,9 @@ def stage_bench(a, run: Run, dirs, spec) -> dict:
         for rep in range(a.repetitions):
             for v in vs[rep % len(vs):] + vs[:rep % len(vs)]:
                 j = a.out / f"bench_{wl}_{a.format}_{v}_{rep}.json"
-                code, text = run(dirs[v], ["--benchmark", "--weights", "fp32", "--output-format", a.format, "--input", str(img), "--warmup", str(a.warmup),
-                                           "--iterations", str(a.iterations), "--json", str(j), "--label", f"{wl}/{v}/rep{rep}"])
+                code, text = run(dirs[v], ["--benchmark", "--weights", "fp32", "--output-format", a.format, "--input-format", a.input_format,
+                                           "--input", str(img), "--warmup", str(a.warmup), "--iterations", str(a.iterations),
+                                           "--json", str(j), "--label", f"{wl}/{v}/rep{rep}"])
                 if code != 0:
                     raise RuntimeError(f"bench {wl}/{v}: {text[-300:]}")
                 med[v].append(json.loads(j.read_text(encoding="utf-8"))["gpu_ms"]["median"])
@@ -231,6 +235,7 @@ def main(argv=None) -> int:
     ap.add_argument("--adapter-index", type=int)
     ap.add_argument("--debug-layer", action="store_true", help="validation stages only (benchmarks always run without it)")
     ap.add_argument("--format", default="rgba32f", choices=["rgba32f", "rgba16f", "rgba8"])
+    ap.add_argument("--input-format", default="rgba32f", choices=["rgba32f", "rgba16f", "rgba8"], dest="input_format")
     ap.add_argument("--workloads", default="constant,ramp,smooth_noise,zoneplate,white_noise")
     ap.add_argument("--bench-size", default="1920x1080")
     ap.add_argument("--warmup", type=int, default=100)

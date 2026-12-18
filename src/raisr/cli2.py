@@ -102,15 +102,19 @@ def cmd_solve(args) -> int:
     from .polyphase.model import save_polyphase_model
     from .training.solve import solver_spec, solve_model
     acc, meta = PolyAccumulator.read(args.accumulator)
-    cfgd = meta.get("extra", {}).get("config")
+    acc_extra = meta.get("extra", {})
+    cfgd = acc_extra.get("config")
     if cfgd is None:
         raise ValueError("accumulator has no embedded configuration (create it with `raisr accumulate`)")
     cfg = polyphase_config_from_dict(cfgd)
     spec = solver_spec(args.solver, args.regularization, prior=args.prior_strength, dc=args.dc_constraint,
                        first_moment=args.first_moment, min_samples=args.min_samples or cfg.solver.min_samples, max_cond=args.max_cond,
                        min_rank_fraction=args.min_rank_fraction)
-    m = solve_model(acc, cfg, spec, meta["manifest_fingerprint"],
-                    dict(accumulator_cache_key=meta.get("extra", {}).get("cache_key")))
+    # Carry projection info from accumulator into model metadata
+    proj_keys = ("projected_from", "projected_to", "tap_offsets_x", "tap_offsets_y", "projection_tap_indices")
+    solve_extra = {k: acc_extra[k] for k in proj_keys if k in acc_extra}
+    solve_extra["accumulator_cache_key"] = acc_extra.get("cache_key")
+    m = solve_model(acc, cfg, spec, meta["manifest_fingerprint"], solve_extra)
     save_polyphase_model(m, args.output)
     fb = m.stats["fallback"]
     print(f"solved {m.variant}: solver={spec.mode} reg={spec.regularization} dc={spec.dc or spec.mode == 'dc'} "
@@ -161,6 +165,46 @@ def cmd_analyze_conditioning(args) -> int:
              samples_per_tap_min=min(r["samples_per_tap"] for r in rows), accepted=acc.accepted)
     _json(s, out / "conditioning_summary.json")
     print(json.dumps(s, indent=1))
+    return 0
+
+
+def cmd_project_accumulator(args) -> int:
+    import numpy as np
+    from .polyphase.accumulator import PolyAccumulator
+    from .polyphase.kernel_support import D13, S25
+
+    acc, meta = PolyAccumulator.read(args.accumulator)
+
+    if args.support == "d13":
+        target_ks = D13
+        source_ks = S25
+    else:
+        raise ValueError(f"unsupported target support: {args.support}")
+
+    if acc.taps != source_ks.tap_count:
+        raise ValueError(
+            f"accumulator has {acc.taps} taps; expected {source_ks.tap_count} for {source_ks.name}→{target_ks.name} projection"
+        )
+
+    # Build index map: position of each D13 offset within S25 canonical ordering
+    source_offset_index = {off: i for i, off in enumerate(source_ks.offsets)}
+    tap_indices = np.array([source_offset_index[off] for off in target_ks.offsets], dtype=np.intp)
+
+    proj = acc.project(tap_indices)
+
+    # Patch config in extra to record the projection
+    extra = dict(meta.get("extra", {}))
+    extra["projected_from"] = source_ks.name
+    extra["projected_to"] = target_ks.name
+    extra["projection_tap_indices"] = tap_indices.tolist()
+    extra["tap_offsets_x"] = [off[0] for off in target_ks.offsets]
+    extra["tap_offsets_y"] = [off[1] for off in target_ks.offsets]
+
+    proj.save(args.output, meta.get("compat", {}), meta["manifest_fingerprint"],
+              meta.get("rng", {}).get("seed", 42), extra=extra)
+
+    print(f"projected {source_ks.name}({acc.taps} taps) -> {target_ks.name}({proj.taps} taps) "
+          f"tap_indices={tap_indices.tolist()} -> {args.output}")
     return 0
 
 
@@ -243,3 +287,9 @@ def register(sub, add):
 
     sp = add("inspect-checkpoint", cmd_inspect_checkpoint, "Inspect an accumulator / checkpoint file.")
     sp.add_argument("--accumulator", required=True)
+
+    sp = add("project-accumulator", cmd_project_accumulator,
+             "Project a dense accumulator to a sparse kernel support (e.g. S25→D13).")
+    sp.add_argument("--accumulator", required=True, help="source accumulator .npz")
+    sp.add_argument("--support", required=True, choices=["d13"], help="target kernel support")
+    sp.add_argument("--output", required=True, help="projected accumulator .npz")

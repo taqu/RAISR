@@ -54,6 +54,11 @@ ModelMetadata ParseModelMetadata(const std::string& text)
         m.coherenceThresholds = Doubles(f.At("coherence_thresholds"));
         m.flatEpsilon = f.At("flat_epsilon").AsNumber();
         m.tensorSnapRel = f.At("tensor_snap_rel").AsNumber();
+        if (const json::Value* v = j.Find("active_tap_count")) m.activeTapCount = static_cast<int>(v->AsInt());
+        if (const json::Value* v = j.Find("tap_offsets_x"))
+            for (const auto& e : v->AsArray()) m.tapOffsetsX.push_back(static_cast<int>(e.AsInt()));
+        if (const json::Value* v = j.Find("tap_offsets_y"))
+            for (const auto& e : v->AsArray()) m.tapOffsetsY.push_back(static_cast<int>(e.AsInt()));
         if (const json::Value* s = j.Find("solver"))
             if (const json::Value* p = s->Find("prior_strength")) m.priorStrength = p->AsNumber();
         return m;
@@ -81,7 +86,20 @@ void ValidateModelMetadata(ModelMetadata& m)
     if (m.filterSize <= 0 || m.filterSize % 2 == 0 || m.gradientWindow <= 0 || m.gradientWindow % 2 == 0) Bad("filter size / tensor window must be odd and positive");
     if (m.angleBins < 1 || m.strengthBins < 1 || m.coherenceBins < 1) Bad("bin counts must be positive");
     if (m.hashCount != m.angleBins * m.strengthBins * m.coherenceBins) Bad("hash_count != angle*strength*coherence bins");
-    if (m.weightsShape != std::vector<int>{m.hashCount, m.Taps(), 4}) Bad("weights_shape does not equal [hash, taps, 4]");
+    if (m.weightsShape != std::vector<int>{m.hashCount, m.ActiveTaps(), 4}) Bad("weights_shape does not equal [hash, active_taps, 4]");
+    if (m.activeTapCount >= 0)
+    {
+        if (m.tapOffsetsX.size() != static_cast<size_t>(m.activeTapCount) ||
+            m.tapOffsetsY.size() != static_cast<size_t>(m.activeTapCount))
+            Bad("tap_offsets_x/y length must equal active_tap_count");
+        int half = m.filterSize / 2;
+        for (int i = 0; i < m.activeTapCount; ++i)
+        {
+            if (m.tapOffsetsX[i] < -half || m.tapOffsetsX[i] > half ||
+                m.tapOffsetsY[i] < -half || m.tapOffsetsY[i] > half)
+                Bad("tap offset out of range [-filterSize/2, filterSize/2]");
+        }
+    }
     if (m.strengthThresholds.size() != static_cast<size_t>(m.strengthBins - 1) || m.coherenceThresholds.size() != static_cast<size_t>(m.coherenceBins - 1))
         Bad("threshold counts inconsistent with bin counts");
     for (const auto* t : {&m.strengthThresholds, &m.coherenceThresholds})
@@ -96,7 +114,8 @@ void ValidateModelMetadata(ModelMetadata& m)
         Bad("output_clamp metadata is the outdated pre-Phase-4.5 description; re-export the model with the corrected exporter (the actual policy is 'saturate(YCbCr->RGB)')");
     if (m.outputClamp.find("saturate") == std::string::npos)
         Bad("output_clamp must describe the saturate() clip policy; got: '" + m.outputClamp + "'");
-    int halo = std::max(m.filterSize / 2, m.gradientWindow / 2 + 1);
+    int filterHalfSize = m.filterSize / 2;
+    int halo = std::max(filterHalfSize, m.gradientWindow / 2 + 1);
     if (m.requiredHalo != halo) Bad("required_lr_halo " + std::to_string(m.requiredHalo) + " != derived " + std::to_string(halo));
     if (m.weightsSha256.size() != 64) Bad("weights_sha256 must be a 64 character hex digest");
 }

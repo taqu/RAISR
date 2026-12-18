@@ -60,15 +60,17 @@ uint32_t ParseMode(const std::string& s)
 }
 
 std::unique_ptr<RaisrSession> MakeSession(Environment& env, uint32_t mode, WeightStorage storage = WeightStorage::Fp32Structured,
-                                          raisr::TextureFormat fmt = raisr::TextureFormat::Rgba32F)
+                                          raisr::TextureFormat outFmt = raisr::TextureFormat::Rgba32F,
+                                          raisr::TextureFormat inFmt = raisr::TextureFormat::Rgba32F)
 {
     SessionConfig c;
     c.mode = mode;
     c.weightStorage = storage;
-    c.outputFormat = fmt;
-    c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, fmt) : g_shaderFileOverride));
+    c.outputFormat = outFmt;
+    c.inputFormat = inFmt;
+    c.dxil = ReadBinary(env.shaderDir / (g_shaderFileOverride.empty() ? ModeFile(mode, storage, outFmt) : g_shaderFileOverride));
     c.hashCount = static_cast<uint32_t>(env.model.meta.hashCount);
-    c.taps = static_cast<uint32_t>(env.model.meta.Taps());
+    c.taps = static_cast<uint32_t>(env.model.meta.ActiveTaps());
     c.angleBins = env.model.meta.angleBins; c.strengthBins = env.model.meta.strengthBins; c.coherenceBins = env.model.meta.coherenceBins;
     auto s = std::make_unique<RaisrSession>(*env.ctx, std::move(c));
     s->SetWeights(env.model.weights);
@@ -339,7 +341,8 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
     if (iters == 0) throw std::runtime_error("--iterations must be > 0");
     const WeightStorage storage = ParseWeightStorage(opt.Get("weights", "fp32"));
     const raisr::TextureFormat outFmt = raisr::ParseTextureFormat(opt.Get("output-format", "rgba32f"));
-    auto session = MakeSession(env, kModeRaw, storage, outFmt);
+    const raisr::TextureFormat inFmt = raisr::ParseTextureFormat(opt.Get("input-format", "rgba32f"));
+    auto session = MakeSession(env, kModeRaw, storage, outFmt, inFmt);
     CheckPackedPayload(*session, opt);
     session->SetInput(im.w, im.h, im.rgb, nullptr);
     std::vector<double> ms = session->Benchmark(warm, iters);
@@ -354,7 +357,7 @@ int RunBenchmark(Environment& env, const CliOptions& opt)
       << "  \"gpu_ms\": {\"min\": " << mn << ", \"median\": " << med << ", \"mean\": " << mean << ", \"p95\": " << Percentile(ms, 95)
       << ", \"p99\": " << Percentile(ms, 99) << ", \"max\": " << *std::max_element(ms.begin(), ms.end()) << "},\n"
       << "  \"output_megapixels_per_second_at_median\": " << (med > 0 ? mpix / (med / 1000.0) : 0) << ",\n"
-      << "  \"formats\": {\"input\": \"R32G32B32A32_FLOAT\", \"output\": \"" << raisr::ToString(outFmt) << "\", \"weights\": \"" << ToString(storage)
+      << "  \"formats\": {\"input\": \"" << raisr::ToString(inFmt) << "\", \"output\": \"" << raisr::ToString(outFmt) << "\", \"weights\": \"" << ToString(storage)
       << "\", \"weight_bytes\": " << session->WeightBytes() << ", \"weight_allocation_bytes\": " << session->WeightAllocationBytes() << "},\n"
       << "  \"shader\": {\"file\": \"" << (g_shaderFileOverride.empty() ? ModeFile(kModeRaw, storage, outFmt) : g_shaderFileOverride) << "\", \"spec_fingerprint\": \"" << env.spec.fingerprint << "\"},\n"
       << "  \"timing\": \"D3D12 GPU timestamps around each Dispatch; the UAV barrier between dispatches is outside the timed region; no readback in the loop\",\n"
@@ -455,6 +458,58 @@ int RunDecodeTest(Environment& env, const CliOptions& opt)
         WriteText(opt.Get("json"), std::string("{\n  \"test\": \"binary16_decode_f16tof32\",\n  \"adapter\": ") + AdapterJson(env.ctx->Adapter(), env.ctx->TimestampFrequency()) +
                   ",\n  \"status\": \"" + (failures ? "FAIL" : "PASS") + "\",\n  \"sets\": [\n" + js.str() + "\n  ]\n}\n");
     return failures ? 1 : 0;
+}
+
+int RunQueryFormatSupport(D3D12Context& ctx, const CliOptions& opt)
+{
+    struct FmtEntry { const char* name; DXGI_FORMAT fmt; };
+    const FmtEntry fmts[] = {
+        {"rgba32f",           DXGI_FORMAT_R32G32B32A32_FLOAT},
+        {"rgba16f",           DXGI_FORMAT_R16G16B16A16_FLOAT},
+        {"rgba8",             DXGI_FORMAT_R8G8B8A8_UNORM},
+        {"r10g10b10a2_unorm", DXGI_FORMAT_R10G10B10A2_UNORM},
+    };
+
+    auto* dev = ctx.Device();
+
+    // Also check optional feature TypedUAVLoadAdditionalFormats.
+    D3D12_FEATURE_DATA_D3D12_OPTIONS d3dOpts = {};
+    bool optsOk = SUCCEEDED(dev->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &d3dOpts, sizeof(d3dOpts)));
+    bool typedUavExtra = optsOk && d3dOpts.TypedUAVLoadAdditionalFormats;
+
+    auto bstr = [](bool b) -> const char* { return b ? "true" : "false"; };
+
+    std::ostringstream js;
+    js << "{\n  \"adapter\": " << AdapterJson(ctx.Adapter(), ctx.TimestampFrequency()) << ",\n";
+    js << "  \"TypedUAVLoadAdditionalFormats\": " << bstr(typedUavExtra) << ",\n";
+    js << "  \"formats\": {\n";
+
+    for (size_t i = 0; i < sizeof(fmts) / sizeof(fmts[0]); ++i)
+    {
+        D3D12_FEATURE_DATA_FORMAT_SUPPORT fs = {};
+        fs.Format = fmts[i].fmt;
+        bool ok = SUCCEEDED(dev->CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT, &fs, sizeof(fs)));
+        bool uavStore = ok && (fs.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE);
+        bool uavLoad  = ok && (fs.Support2 & D3D12_FORMAT_SUPPORT2_UAV_TYPED_LOAD);
+        bool srvLoad  = ok && (fs.Support1 & D3D12_FORMAT_SUPPORT1_SHADER_SAMPLE);
+        js << (i ? ",\n" : "");
+        js << "    \"" << fmts[i].name << "\": {"
+           << " \"query_succeeded\": " << bstr(ok)
+           << ", \"uav_typed_store\": " << bstr(uavStore)
+           << ", \"uav_typed_load\": " << bstr(uavLoad)
+           << ", \"srv_shader_sample\": " << bstr(srvLoad)
+           << " }";
+    }
+    js << "\n  }\n}\n";
+
+    std::cout << js.str();
+
+    if (opt.Has("json"))
+    {
+        WriteText(opt.Get("json"), js.str());
+        std::cout << "Written: " << opt.Get("json") << "\n";
+    }
+    return 0;
 }
 
 }  // namespace gpu

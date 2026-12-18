@@ -1,0 +1,113 @@
+{
+  "phase": "10.6.7",
+  "tool": "phase10_6_gpu_benchmark_package",
+  "target_gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "resolutions": [
+    {
+      "lr_w": 960,
+      "lr_h": 540,
+      "hr_w": 1920,
+      "hr_h": 1080,
+      "label": "FHD"
+    },
+    {
+      "lr_w": 1280,
+      "lr_h": 720,
+      "hr_w": 2560,
+      "hr_h": 1440,
+      "label": "QHD"
+    },
+    {
+      "lr_w": 1920,
+      "lr_h": 1080,
+      "hr_w": 3840,
+      "hr_h": 2160,
+      "label": "4K"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "j10_r1",
+      "file": "outputs/phase10/polyphase_npz/j10_r1.npz",
+      "buckets": 1,
+      "taps": 9,
+      "file_exists": true
+    },
+    {
+      "id": "j3_r1",
+      "file": "outputs/phase10/polyphase_npz/j3_r1.npz",
+      "buckets": 48,
+      "taps": 13,
+      "file_exists": true
+    },
+    {
+      "id": "j3_d1",
+      "file": "outputs/phase10/polyphase_npz/j3_d1.npz",
+      "buckets": 48,
+      "taps": 13,
+      "file_exists": true
+    },
+    {
+      "id": "j9_d1",
+      "file": "outputs/phase10/polyphase_npz/j9_d1.npz",
+      "buckets": 1,
+      "taps": 13,
+      "file_exists": true
+    },
+    {
+      "id": "g1_j3_d1",
+      "file": "outputs/phase10_5/models/polyphase_npz/j3_d1_g1.npz",
+      "buckets": 48,
+      "taps": 13,
+      "status": "PENDING_TRAINING",
+      "file_exists": false
+    },
+    {
+      "id": "g1_j9_d1",
+      "file": "outputs/phase10_5/models/polyphase_npz/j9_d1_g1.npz",
+      "buckets": 1,
+      "taps": 13,
+      "status": "PENDING_TRAINING",
+      "file_exists": false
+    },
+    {
+      "id": "bilinear",
+      "type": "baseline",
+      "file_exists": "N/A"
+    },
+    {
+      "id": "bicubic",
+      "type": "baseline",
+      "file_exists": "N/A"
+    },
+    {
+      "id": "lanczos2",
+      "type": "baseline",
+      "file_exists": "N/A"
+    },
+    {
+      "id": "fsr1_easu",
+      "type": "baseline",
+      "status": "PROVISIONAL",
+      "file_exists": "N/A"
+    },
+    {
+      "id": "fsr1_easu_rcas",
+      "type": "baseline",
+      "rcas_sharpness": 0.3,
+      "status": "PROVISIONAL",
+      "file_exists": "N/A"
+    }
+  ],
+  "measurement_spec": {
+    "warmup_dispatches": 30,
+    "timed_samples": 200,
+    "repetitions": 3,
+    "randomize_method_order": true,
+    "monitor_throttling": true,
+    "timing_scope": "GPU_TIMESTAMP",
+    "report_cpu_wall_clock_separately": true
+  },
+  "status": "BLOCKED_PENDING_GPU_EXECUTION",
+  "note": "GPU benchmark cannot run in the agent environment. Execute scripts/Run-Phase10_6-GpuBenchmark.ps1 on the target machine. Import results with: python tools/phase10_6_gpu_benchmark_package.py --import-results <json>"
+}

@@ -77,9 +77,10 @@ DXGI_FORMAT ToDxgi(raisr::TextureFormat fmt)
 {
     switch (fmt)
     {
-    case raisr::TextureFormat::Rgba32F: return DXGI_FORMAT_R32G32B32A32_FLOAT;
-    case raisr::TextureFormat::Rgba16F: return DXGI_FORMAT_R16G16B16A16_FLOAT;
-    case raisr::TextureFormat::Rgba8:   return DXGI_FORMAT_R8G8B8A8_UNORM;
+    case raisr::TextureFormat::Rgba32F:    return DXGI_FORMAT_R32G32B32A32_FLOAT;
+    case raisr::TextureFormat::Rgba16F:    return DXGI_FORMAT_R16G16B16A16_FLOAT;
+    case raisr::TextureFormat::Rgba8:      return DXGI_FORMAT_R8G8B8A8_UNORM;
+    case raisr::TextureFormat::R10G10B10A2: return DXGI_FORMAT_R10G10B10A2_UNORM;
     }
     return DXGI_FORMAT_UNKNOWN;
 }
@@ -132,6 +133,25 @@ std::vector<uint8_t> PackRgba(const std::vector<float>& rgba, raisr::TextureForm
         }
         return out;
     }
+    if (fmt == raisr::TextureFormat::R10G10B10A2)
+    {
+        // R10G10B10A2_UNORM: 10 bits per RGB channel, 2-bit alpha packed into uint32.
+        // Alpha = 3 (maximum) for all pixels (opaque output policy).
+        std::vector<uint8_t> out(n * 4);
+        for (size_t i = 0; i < n; ++i)
+        {
+            auto clamp10 = [](float v) -> uint32_t {
+                v = v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
+                return static_cast<uint32_t>(v * 1023.f + 0.5f) & 0x3FFu;
+            };
+            uint32_t r = clamp10(rgba[4 * i + 0]);
+            uint32_t g = clamp10(rgba[4 * i + 1]);
+            uint32_t b = clamp10(rgba[4 * i + 2]);
+            uint32_t packed = r | (g << 10u) | (b << 20u) | (3u << 30u);
+            std::memcpy(&out[4 * i], &packed, 4);
+        }
+        return out;
+    }
     // Rgba8: clamp to [0,1], convert to UNORM
     std::vector<uint8_t> out(n * 4);
     for (size_t i = 0; i < n; ++i)
@@ -170,6 +190,20 @@ std::vector<float> UnpackRgba(const std::vector<uint8_t>& raw, raisr::TextureFor
                 else                   { f32 = (sign << 31) | ((exp + 112u) << 23) | (mant << 13); }
                 std::memcpy(&out[4 * i + c], &f32, 4);
             }
+        return out;
+    }
+    if (fmt == raisr::TextureFormat::R10G10B10A2)
+    {
+        // Unpack uint32 R10G10B10A2_UNORM -> [0,1] floats.
+        for (uint32_t i = 0; i < nPixels; ++i)
+        {
+            uint32_t packed;
+            std::memcpy(&packed, &raw[4 * i], 4);
+            out[4 * i + 0] = static_cast<float>( packed        & 0x3FFu) / 1023.f;
+            out[4 * i + 1] = static_cast<float>((packed >> 10) & 0x3FFu) / 1023.f;
+            out[4 * i + 2] = static_cast<float>((packed >> 20) & 0x3FFu) / 1023.f;
+            out[4 * i + 3] = static_cast<float>((packed >> 30) & 0x3u)   / 3.f;
+        }
         return out;
     }
     // Rgba8 UNORM -> [0,1]
@@ -443,9 +477,12 @@ DispatchOutput RaisrSession::Dispatch()
     list_->Reset(allocator_.Get(), pso_.Get());
     BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
                 cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
+    static const wchar_t kEvtDispatch[] = L"RAISR_Dispatch";
+    list_->BeginEvent(1, kEvtDispatch, sizeof(kEvtDispatch));
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0);
     RecordDispatch(list_.Get());
     list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 1);
+    list_->EndEvent();
 
     // UAV writes -> copy source (explicit; no implicit promotion), copy out, restore to UAV so Dispatch() is repeatable.
     std::vector<D3D12_RESOURCE_BARRIER> toCopy, toUav;
@@ -517,8 +554,13 @@ std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations
     BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
                 cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
     const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());
+    static const wchar_t kEvtWarmup[] = L"RAISR_Warmup";
+    static const wchar_t kEvtMeasured[] = L"RAISR_Measured";
     // Each dispatch overwrites the same UAV; the UAV barrier orders consecutive dispatches. Barriers sit OUTSIDE the timestamp pair.
+    list_->BeginEvent(1, kEvtWarmup, sizeof(kEvtWarmup));
     for (uint32_t i = 0; i < warmup; ++i) { RecordDispatch(list_.Get()); list_->ResourceBarrier(1, &uav); }
+    list_->EndEvent();
+    list_->BeginEvent(1, kEvtMeasured, sizeof(kEvtMeasured));
     for (uint32_t i = 0; i < iterations; ++i)
     {
         list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i);
@@ -526,6 +568,7 @@ std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations
         list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i + 1);
         list_->ResourceBarrier(1, &uav);
     }
+    list_->EndEvent();
     list_->ResolveQueryData(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0, 2 * iterations, qrb.Get(), 0);
     Check(list_->Close(), "Close");
     ctx_.ExecuteAndWait(list_.Get());

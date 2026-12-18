@@ -35,7 +35,9 @@ VARIANTS = [  # name, source, entry, defines, extra flags
 
 
 def find_dxc(explicit: str | None) -> Path:
-    cands = [explicit, shutil.which("dxc")] + [str(p) for p in sorted(Path("C:/Program Files (x86)/Windows Kits/10/bin").glob("*/x64/dxc.exe"), reverse=True)]
+    # Windows SDK DXC must come before the VulkanSDK one (VulkanSDK dxil.dll 1.10 produces a PSVRuntimeInfoSize mismatch).
+    winsdk = sorted(Path("C:/Program Files (x86)/Windows Kits/10/bin").glob("*/x64/dxc.exe"), reverse=True)
+    cands = ([explicit] if explicit else []) + [str(p) for p in winsdk] + [shutil.which("dxc")]
     for c in cands:
         if c and Path(c).exists() and (Path(c).parent / "dxil.dll").exists():
             return Path(c)

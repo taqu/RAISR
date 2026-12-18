@@ -108,10 +108,11 @@ class PolyphaseModel:
             fs = m["filter_size"]
         except KeyError as e:
             raise ModelFormatError(f"missing metadata field {e}") from None
-        if fs % 2 == 0 or m.get("filter_tap_count") != fs * fs or m.get("filter_radius") != fs // 2:
+        tap_count = m.get("filter_tap_count", fs * fs)
+        if fs % 2 == 0 or tap_count <= 0 or tap_count > fs * fs or m.get("filter_radius") != fs // 2:
             raise ModelFormatError("filter size metadata inconsistent")
-        if self.weights.shape != (cfg_hash, fs * fs, 4):
-            raise ModelFormatError(f"weights shape {self.weights.shape} != {(cfg_hash, fs * fs, 4)}")
+        if self.weights.shape != (cfg_hash, tap_count, 4):
+            raise ModelFormatError(f"weights shape {self.weights.shape} != {(cfg_hash, tap_count, 4)}")
         if len(m["strength_thresholds"]) != m["strength_bins"] - 1 or \
                 len(m["coherence_thresholds"]) != m["coherence_bins"] - 1:
             raise ModelFormatError("threshold arrays inconsistent with bin counts")
@@ -135,14 +136,15 @@ def fingerprint_arrays(weights: np.ndarray, metadata: dict) -> str:
 
 
 def build_metadata(cfg: PolyphaseConfig, method: str, dataset_fingerprint: str, samples: int,
-                   extra: dict | None = None) -> dict:
+                   extra: dict | None = None, tap_count: int | None = None) -> dict:
     f = cfg.features
+    actual_taps = tap_count if tap_count is not None else cfg.taps
     m = dict(
         model_format_version=POLY_FORMAT_VERSION, algorithm=POLY_ALGORITHM,
         filter_domain="lr", feature_domain=f.domain, hash_granularity=cfg.hash_granularity,
         filter_generation_method=method, variant=None, hash_mode=f.hash_mode,
         upscale_factor=cfg.scale, filter_size=cfg.filter_size, filter_radius=cfg.radius,
-        filter_tap_count=cfg.taps, phase_count=4, phase_layout="row_major_2x2",
+        filter_tap_count=actual_taps, phase_count=4, phase_layout="row_major_2x2",
         phase_mapping="phase = phase_y*2 + phase_x; HR(2x+px, 2y+py)",
         coefficient_layout=COEFFICIENT_LAYOUT,
         coefficient_index="((hash*tap_count + tap)*4 + phase); tap = tap_y*filter_size + tap_x; "

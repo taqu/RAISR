@@ -74,9 +74,18 @@ __pycache__/
 .pytest_cache/
 
 # Phase 0 generated artifacts (keep READMEs and golden fixtures)
-outputs/*
 !outputs/.gitkeep
-datasets/*
 !datasets/README.md
-models/*
 !models/README.md
+
+# Dataset workspace (local only - never redistribute third-party images)
+RAISR-Dataset/
+RAISR-Dataset-*/
+*.parquet
+datasets/images/
+datasets/native_pairs/
+datasets/temporary/
+datasets/
+outputs/
+*.part
+*.npz

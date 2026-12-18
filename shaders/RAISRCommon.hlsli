@@ -13,6 +13,7 @@
 //   0 (default) = R32G32B32A32_FLOAT   RWTexture2D<float4>
 //   1           = R16G16B16A16_FLOAT   RWTexture2D<float16_t4>  (requires -enable-16bit-types; FP32->FP16 at store)
 //   2           = R8G8B8A8_UNORM       RWTexture2D<unorm float4> (saturate+quantise at store)
+//   3           = R10G10B10A2_UNORM    RWTexture2D<uint> (manual packing; alpha=3; requires typed UAV store device support)
 #ifndef RAISR_COMMON_HLSLI
 #define RAISR_COMMON_HLSLI
 
@@ -84,7 +85,9 @@ float4 RAISRLoadWeights(uint hash, uint tap)
 #ifndef RAISR_OUTPUT_FMT
 #define RAISR_OUTPUT_FMT 0
 #endif
-#if RAISR_OUTPUT_FMT == 2
+#if RAISR_OUTPUT_FMT == 3
+RWTexture2D<uint>          OutputTexture  : register(u0);
+#elif RAISR_OUTPUT_FMT == 2
 RWTexture2D<unorm float4>  OutputTexture  : register(u0);
 #elif RAISR_OUTPUT_FMT == 1
 RWTexture2D<float16_t4>    OutputTexture  : register(u0);

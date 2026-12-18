@@ -1,0 +1,8 @@
+{
+  "stage": "10.6.5",
+  "status": "BLOCKED_PENDING_HUMAN_EVALUATION",
+  "trial_manifest_built": true,
+  "trials_collected": 0,
+  "note": "No trials collected. Launch viewer per viewer_instructions.md.",
+  "required_action": "Run viewer, complete 60+ trials, then aggregate with phase10_6_aggregate_human_responses.py"
+}

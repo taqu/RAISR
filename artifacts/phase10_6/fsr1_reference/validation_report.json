@@ -1,0 +1,229 @@
+{
+  "tool": "phase10_6_fsr1_validation",
+  "cpu_port_status": "PROVISIONAL",
+  "gpu_reference_available": false,
+  "fixtures": {
+    "constant_0": {
+      "fixture": "constant_0",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 0.0,
+      "easu_max": 0.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.0,
+      "status": "OK"
+    },
+    "constant_half": {
+      "fixture": "constant_half",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 0.5,
+      "easu_max": 0.5,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.0,
+      "status": "OK"
+    },
+    "constant_1": {
+      "fixture": "constant_1",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 1.0,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.0,
+      "status": "OK"
+    },
+    "ramp_x": {
+      "fixture": "ramp_x",
+      "lr_shape": [
+        32,
+        64,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        128,
+        3
+      ],
+      "easu_min": 0.0043303691782057285,
+      "easu_max": 0.9960317611694336,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.001764311920851469,
+      "status": "OK"
+    },
+    "ramp_y": {
+      "fixture": "ramp_y",
+      "lr_shape": [
+        64,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        128,
+        64,
+        3
+      ],
+      "easu_min": 0.004330369643867016,
+      "easu_max": 0.9960317611694336,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.0017643123865127563,
+      "status": "OK"
+    },
+    "edge_45deg": {
+      "fixture": "edge_45deg",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 0.0,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.1875,
+      "status": "OK"
+    },
+    "checkerboard": {
+      "fixture": "checkerboard",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 0.0,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.14172795414924622,
+      "status": "OK"
+    },
+    "impulse": {
+      "fixture": "impulse",
+      "lr_shape": [
+        32,
+        32,
+        3
+      ],
+      "easu_out_shape": [
+        64,
+        64,
+        3
+      ],
+      "easu_min": 0.0,
+      "easu_max": 0.3944013714790344,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.2127264142036438,
+      "status": "OK"
+    }
+  },
+  "image_tests": [
+    {
+      "fixture": "gameir_gameir_d",
+      "lr_shape": [
+        720,
+        960,
+        3
+      ],
+      "easu_out_shape": [
+        1440,
+        1920,
+        3
+      ],
+      "easu_min": 0.003186274552717805,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.06277531385421753,
+      "status": "OK",
+      "lr_path": "datasets\\gameir\\lr\\dynamic_town08__00__00000000__lr.rgb.png"
+    },
+    {
+      "fixture": "gameir_gameir_d",
+      "lr_shape": [
+        720,
+        960,
+        3
+      ],
+      "easu_out_shape": [
+        1440,
+        1920,
+        3
+      ],
+      "easu_min": 0.009379688650369644,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.0769229531288147,
+      "status": "OK",
+      "lr_path": "datasets\\gameir\\lr\\dynamic_town08__00__00000005__lr.rgb.png"
+    },
+    {
+      "fixture": "gameir_gameir_d",
+      "lr_shape": [
+        720,
+        960,
+        3
+      ],
+      "easu_out_shape": [
+        1440,
+        1920,
+        3
+      ],
+      "easu_min": 0.0017936896765604615,
+      "easu_max": 1.0,
+      "easu_finite": true,
+      "rcas_finite": true,
+      "easu_rcas_max_diff": 0.10742765665054321,
+      "status": "OK",
+      "lr_path": "datasets\\gameir\\lr\\dynamic_town08__00__00000010__lr.rgb.png"
+    }
+  ],
+  "summary": {
+    "synthetic_fixtures_ok": 8,
+    "synthetic_fixtures_total": 8,
+    "gpu_comparisons_available": 0,
+    "gpu_comparisons_pass": 0,
+    "overall_status": "PROVISIONAL",
+    "note": "CPU port consistency checks pass but no GPU reference was provided. FSR1 results remain PROVISIONAL until GPU reference comparison is completed. To validate: run the GPU reference at artifacts/phase10_6/fsr1_reference/run_gpu_reference.md"
+  }
+}

@@ -2,17 +2,20 @@
 //
 // Exit codes: 0 OK, 1 validation/execution failure, 2 usage error, 10 SKIPPED_NO_GPU, 11 SKIPPED_UNSUPPORTED_SHADER_MODEL,
 //             12 SKIPPED_MISSING_MODEL (model or shader artefacts absent / incompatible). A skip is NOT a GPU validation pass.
+#include <fstream>
 #include <iostream>
 #include <set>
+#include <sstream>
+#include <vector>
 
 #include "GpuValidation.h"
 
 namespace {
 
 const std::set<std::string> kValueOptions = {"model", "shader-dir", "input", "output", "output-dir", "mode", "hash-map", "adapter-index", "adapter-name",
-                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label", "weights", "output-format", "packed-payload",
-                                             "decode-payload", "decode-expected", "probe-dxil", "shader-file"};
-const std::set<std::string> kFlagOptions = {"warp", "debug-layer", "dump-intermediates", "benchmark", "list-adapters", "decode-test", "help"};
+                                             "probe", "probe-input", "suite", "warmup", "iterations", "json", "label", "weights", "output-format", "input-format",
+                                             "packed-payload", "decode-payload", "decode-expected", "probe-dxil", "shader-file"};
+const std::set<std::string> kFlagOptions = {"warp", "debug-layer", "dump-intermediates", "benchmark", "list-adapters", "decode-test", "query-format-support", "help"};
 
 void Usage()
 {
@@ -27,13 +30,42 @@ void Usage()
         "  benchmark:   --benchmark --input in.npy [--warmup 100] [--iterations 500] [--json out.json] [--label NAME]\n"
         "  weights:     --weights fp32|packed|cbv (inference/benchmark; selects raisr_*_packed / raisr_*_cbv DXIL)  [--packed-payload F.bin]\n"
         "  decode:      --decode-test [--decode-payload F.bin --decode-expected F32.bin] [--json out.json]   (exhaustive binary16 f16tof32 check)\n"
-        "  benchmark format: --output-format rgba32f|rgba16f|rgba8\n";
+        "  benchmark format: --output-format rgba32f|rgba16f|rgba8   --input-format rgba32f|rgba16f|rgba8\n";
 }
 
 }  // namespace
 
+// Expand @filename response-file arguments in-place. Each non-blank, non-# line in the file is one argument.
+// Needed because some launchers (pixtool --command-line=) cannot pass arguments with spaces.
+std::vector<std::string> ExpandResponseFiles(int argc, char** argv)
+{
+    std::vector<std::string> args;
+    for (int i = 0; i < argc; ++i)
+    {
+        if (i > 0 && argv[i][0] == '@')
+        {
+            std::ifstream f(argv[i] + 1);
+            if (!f) { std::cerr << "cannot open response file: " << (argv[i] + 1) << "\n"; args.push_back(argv[i]); continue; }
+            std::string line;
+            while (std::getline(f, line))
+            {
+                while (!line.empty() && (line.back() == '\r' || line.back() == '\n' || line.back() == ' ')) line.pop_back();
+                if (!line.empty() && line[0] != '#') args.push_back(line);
+            }
+        }
+        else args.push_back(argv[i]);
+    }
+    return args;
+}
+
 int main(int argc, char** argv)
 {
+    std::vector<std::string> argvExpanded = ExpandResponseFiles(argc, argv);
+    std::vector<const char*> argvPtrs;
+    for (const auto& a : argvExpanded) argvPtrs.push_back(a.c_str());
+    argc = static_cast<int>(argvPtrs.size());
+    argv = const_cast<char**>(argvPtrs.data());
+
     gpu::CliOptions opt;
     for (int i = 1; i < argc; ++i)
     {
@@ -52,6 +84,20 @@ int main(int argc, char** argv)
         {
             for (const auto& a : gpu::D3D12Context::EnumerateAdapters()) std::cout << gpu::AdapterJson(a, 0) << "\n";
             return 0;
+        }
+
+        if (opt.Flag("query-format-support"))
+        {
+            gpu::ContextOptions co2;
+            co2.warp = opt.Flag("warp");
+            co2.debugLayer = opt.Flag("debug-layer");
+            if (opt.Has("adapter-index")) co2.adapterIndex = std::stoi(opt.Get("adapter-index"));
+            co2.adapterName = opt.Get("adapter-name");
+            gpu::D3D12Context ctx2;
+            std::string msg2;
+            gpu::GpuStatus st2 = ctx2.Init(co2, msg2);
+            if (st2 != gpu::GpuStatus::Ok) { std::cerr << "STATUS: " << gpu::ToString(st2) << " (" << msg2 << ")\n"; return st2 == gpu::GpuStatus::SkippedNoGpu ? 10 : 11; }
+            return gpu::RunQueryFormatSupport(ctx2, opt);
         }
 
         gpu::ContextOptions co;

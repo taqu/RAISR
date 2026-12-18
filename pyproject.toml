@@ -12,6 +12,11 @@ dependencies = [
     "threadpoolctl>=3.8.0",
     "psutil>=7.2.2",
     "matplotlib>=3.11.2",
+    "pyarrow>=14.0",
+    "huggingface-hub>=0.20",
+    "httpx>=0.25",
+    "pyyaml>=6.0",
+    "requests>=2.34.2",
 ]
 
 [dependency-groups]

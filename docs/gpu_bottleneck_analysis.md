@@ -33,5 +33,77 @@ Many UHD cells are unstable (spread 10-55%, e.g. RAISR RGBA8 45%); treat them as
 * Measured: the timings above.
 * Inferred: the RGBA32F dispatch is limited by output stores / the memory path shared with Nearest. Not confirmed.
 
+## RTX 4070 Ti SUPER (new, 2026-12-11)
+
+RTX 4070 Ti SUPER, warmup=20, iter=100, rep=3, 1920×1080 → 3840×2160. All cells stable (spread ≤10%).
+Ranges across 5 content types (constant, ramp, smooth_noise, zoneplate, white_noise).
+
+| Shader | RGBA32F (ms) | RGBA16F (ms) | RGBA8 (ms) |
+|---|---|---|---|
+| WriteOnly | 0.236 | 0.199–0.201 | 0.033–0.035 |
+| ReadAndReplicate | 0.281–0.282 | 0.146–0.157 | 0.087–0.096 |
+| Nearest | 0.281–0.282 | 0.146–0.157 | 0.087–0.096 |
+| Bilinear | 0.281–0.282 | 0.164–0.177 | 0.119–0.121 |
+| Bicubic | 0.461–0.492 | 0.456–0.474 | 0.447–0.452 |
+| Full RAISR (H0) | 0.281–0.290 | 0.187–0.218 | 0.181–0.201 |
+
+Additional observations on this GPU:
+- RGBA8 WriteOnly is 6.8× faster than RGBA32F WriteOnly (0.034 vs 0.236ms). RGBA8 output is 4B/pixel; RGBA32F is 16B/pixel — 4× less data. The 6.8× speedup exceeds the 4× data reduction, consistent with nonlinear VRAM write behavior or write combining effects. It is not explained by an 8× data reduction (RGBA8 is 4B/pixel, not 2B/pixel).
+- RGBA16F WriteOnly (0.200ms) is 1.18× faster than RGBA32F (0.236ms), not 2× despite halving data — consistent with partial VRAM write saturation at both sizes.
+- RGBA8 RAISR is only 1.5× faster than RGBA32F RAISR (0.181–0.201ms vs 0.281–0.290ms). The small speedup relative to WriteOnly (6.8×) indicates RAISR at RGBA8 is NOT output-bandwidth-limited. Whether it is compute-limited requires hardware counter evidence; see §Hardware counter analysis below.
+- RGBA16F RAISR (0.187–0.218ms) is 1.3–1.5× faster than RAISR RGBA32F — the filter arithmetic cost is visible at this format.
+- Confirms the output-bandwidth bottleneck at RGBA32F (RAISR ≈ Nearest, both ≈ ReadAndReplicate).
+
+## Hardware counter analysis (PIX, RTX 4070 Ti SUPER, 2026-12-11)
+
+PIX capture exported: `outputs/phase8_5/profiling/pix/hw_counters.csv` (2700 rows, all counters).
+Analysis JSON: `outputs/phase8_5/profiling/pix/hw_counter_analysis.json`.
+Nsight GPU Trace: `outputs/phase8_5/profiling/nsight/*.ngfx-gputrace` (requires GUI for full pipeline view).
+
+| Metric | Median | Max |
+|---|---|---|
+| GPU Activity | 100% | 100% |
+| VRAM Throughput | 89% | 93% |
+| VRAM Write Throughput | 71% | 83% |
+| VRAM Read Throughput | 17% | 58% |
+| L2 Cache Throughput | 77% | 93% |
+| L2 Cache Hit Rate | 90% | 100% |
+| L1TEX Cache Hit Rate | 95% | 96% |
+| SM Throughput | 23% | 28% |
+| SM FMA Heavy Pipe | 10% | 11% |
+| SM FMA Lite Pipe | 17% | 20% |
+| Compute Shader Warps Activity | 47% | 100% |
+| Register Allocation | 88% | 91% |
+| Stall: Warp Slot Allocation | 49% | 50% |
+| Stall: Register Allocation | 48% | 49% |
+
+**Bottleneck interpretation:**
+- **Primary: VRAM write throughput** — VRAM total at 89%, dominated by writes (71%). Output store is the limiting resource at RGBA32F.
+- **Secondary: register pressure** — register allocation 88–91% causes warp slot stalls (49%) and register stalls (48%). The RAISR shader accumulates 25 taps × 4 weights, requiring many live registers that limit warp occupancy.
+- **Not bottlenecked**: shader arithmetic (SM FMA 10–17%, not 100%); L1TEX coefficient access (hit rate 95%); L2 reads.
+- **Conclusion**: At RGBA32F, RAISR is VRAM-write-limited, explaining why RAISR ≈ Nearest. At RGBA8, VRAM write pressure is reduced (4× less data) but register-pressure stalls persist, explaining why the speedup is only 1.5× rather than 4×.
+
+## Per-model benchmarks (RTX 4070 Ti SUPER, 2026-12-11)
+
+All 5 frozen models benchmarked with their own compiled DXIL shaders.
+Full results: `outputs/phase8_5/benchmarks/per_model_benchmarks.csv`.
+Cumulative C0–C3: `outputs/phase8_5/benchmarks/cumulative_c0_c3.json`.
+
+| Model | Variant | Median ms |
+|---|---|---|
+| J0 (S25, 48-bin) | fp32 RGBA32F | 0.286 |
+| J0 | fp32 RGBA16F | 0.211 |
+| J0 | CBV RGBA32F | 0.717–1.013 (slow — CBV 19.2KB causes register spill) |
+| J3 (D13, 48-bin) | fp32 RGBA32F | 0.280 |
+| J3 | fp32 RGBA16F | 0.172–0.187 |
+| J7 (D13, 8-bin) | fp32 RGBA32F | 0.280 |
+| J9 (D13, 1-bin) | fp32 RGBA8 | 0.101–0.111 (fastest RAISR) |
+| J10 (S9, 1-bin) | fp32 RGBA8 | 0.098–0.109 |
+| Baseline nearest | RGBA32F | 0.281 |
+| Baseline nearest | RGBA16F | 0.146–0.157 |
+
+Cumulative C0–C3 (RGBA32F): all within 1–2% of each other; no measurable speedup from Phase 6/7/8 optimizations at RGBA32F output — all are VRAM-write-limited.
+Cumulative C0–C3 (RGBA16F): C1 (sparse J3) is 1.17× faster than C0 (dense J0); C2 (packed) is 1.23×. Phase 8 hash reduction (C3) adds no additional benefit beyond C2.
+
 ## Not available
-No hardware counters (PIX / Nsight not installed; no `ncu`/`nsys`): external memory throughput, L2, texture cache, UAV store throughput, ALU and transcendental utilisation, stalls, registers, occupancy, groupshared, divergence and active waves are all **unavailable** (`outputs/phase8_5/profiling/bottleneck_analysis.json`). FixedHashRAISR was not executed (benchmark path has no hash-map binding). RGBA16F/RGBA8 *input* diagnostics were not executed (harness input is RGBA32F). ReadAndReplicate "RGBA16F input" in the Phase 4.5 table therefore still reads an RGBA32F texture.
+FixedHashRAISR benchmark path not instrumented (hash-map binding not implemented).

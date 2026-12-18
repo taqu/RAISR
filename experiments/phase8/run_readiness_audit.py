@@ -60,8 +60,10 @@ def main(argv=None) -> int:
          flat_policy="flat -> features 0, hash from quantised zeros (not forced to 0)", coherence_formula="(sqrt l1 - sqrt l2)/(sqrt l1 + sqrt l2), den > 0 guard, no epsilon",
          atan2_present="atan2(" in hs)
     item("phase8_variants", "implemented", shaders=sorted(p.name for p in (ROOT / "shaders").glob("RAISR*Classification.hlsli")) + ["RAISRFastHash.hlsli", "RAISRHashDegeneracy.hlsli", "Phase8TensorClassify.hlsl"])
-    rc, out = run(["dxc", "--version"])
-    item("shader_compiler", "available" if rc == 0 else "unavailable", version=out.strip().splitlines()[0] if out.strip() else None)
+    _winsdk_dxc = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe"
+    _dxc_exe = _winsdk_dxc if Path(_winsdk_dxc).exists() else "dxc"
+    rc, out = run([_dxc_exe, "--version"])
+    item("shader_compiler", "available" if rc == 0 else "unavailable", version=out.strip().splitlines()[0] if out.strip() else None, path=_dxc_exe)
     if a.exe.is_file():
         rc, out = run([str(a.exe), "--list-adapters"])
         ad = [json.loads(l) for l in out.splitlines() if l.startswith("{")]
@@ -76,8 +78,12 @@ def main(argv=None) -> int:
     m = re.search(r"(?im)^\W*(?:contract )?version[:\s]+([\w.\-]+)", bc.read_text(encoding="utf-8")) if bc.is_file() else None
     item("benchmark_contract", "available" if bc.is_file() else "unavailable", file="docs/phase5_benchmark_contract.md", version=m.group(1) if m else "not stated in document")
     sp = ROOT / "tests/gpu"
-    item("sparse_model_loader", "unavailable", detail="harness loads dense exports only (metadata weights_shape [hash, taps, 4] with taps == filter_size^2); d13/s9 execution is compile-only",
-         blocker="D13 sparse GPU execution NOT implemented in Phase 8 (see docs/phase8_report.md)")
+    sparse_runtime = ROOT / "outputs/phase5/runtime_models/J3/metadata.json"
+    sparse_meta_ok = sparse_runtime.is_file() and (ROOT / "runtime/src/ModelMetadata.cpp").is_file()
+    item("sparse_model_loader",
+         "implemented" if sparse_meta_ok else "unavailable",
+         detail="C++ ModelMetadata parses active_tap_count/tap_offsets; J3/J7/J9/J10 runtime packages exported; GPU dispatch requires per-configuration DXIL (pre-compile with Windows SDK DXC from shader_generated/RAISRModelConfig.hlsli)",
+         blocker=None if sparse_meta_ok else "BLOCKED_MISSING_RUNTIME_MODEL: run tools/export_phase5_runtime_models.py")
     item("non_adaptive_bypass_direct_load", "implemented", detail="RAISR.hlsl: one-hash models skip gradient/tensor/atan2 (Phase 8 fix; before: atan=1 sqrt=1 in the J9/J10-shaped DXIL)")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(items, indent=2, default=str), encoding="utf-8")

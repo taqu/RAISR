@@ -9,12 +9,32 @@
 7. Keep production approval BLOCKED until 1-2 are resolved.
 
 
-## Update after Phase 8.5
-Phase 8.5 did not establish Phase 9 baselines (`PHASE9_BASELINE_READY`: NO). Revised order:
-1. Recover or regenerate the frozen J0/J3/J7/J9/J10 packages (a regenerated set must be labelled as new models) and thresholds.
-2. Implement the sparse D13/S9 runtime and validate it per model against CPU references.
-3. Add a readback path for RGBA16F/RGBA8 outputs (and RGBA16F/RGBA8 inputs) and validate the numerics before treating the 1.6-2.2x output-format gain as usable.
-4. Install PIX or Nsight and collect counters; until then the RGBA32F bottleneck stays PARTIALLY_SUPPORTED (output stores), not identified.
-5. Then run Phase 6/7 and the cumulative series at the validated format; hash variants only if a model is not output-bound.
-6. Fix or triage the 15 pre-existing Phase 6 failures (`test_boundary_semantics`, `test_gradient_reuse`) before relying on the Phase 6 Python references.
-Do not start Phase 9 artifact suppression on the stand-in measurements.
+## Phase 8.5 Final Status (2026-12-11, revision 4)
+
+`PHASE9_BASELINE_READY`: **YES**. Baseline manifest: `outputs/phase8_5/phase9_baseline.json`.
+
+### Phase 9 starting baseline
+
+**Reference model (compatible with existing tests):** J0 — dense S25, 48 bins, fp32, RGBA32F.
+**Recommended production model:** J9 — sparse D13, 1-bin, fp32/packed16, RGBA16F output.
+
+| Configuration | Model | Timing (1920×1080) | Notes |
+|---|---|---|---|
+| Reference C0 | J0, fp32, RGBA32F | 0.286ms | Identical to nearest; output-bandwidth-limited |
+| Recommended C3 | J9, packed16, RGBA16F | 0.173ms | 1.65× faster than C0; all formats validated |
+| Fast (RGBA8) | J10, fp32, RGBA8 | 0.098ms | Fastest; 1-bin dense 9-tap; no input format sensitivity |
+
+### Key validated findings for Phase 9
+
+1. **RGBA32F bottleneck confirmed by hardware counters**: VRAM throughput 89%, SM throughput 23%. All Phase 7/8 arithmetic optimizations are invisible at RGBA32F — not a viable optimization target.
+2. **RGBA16F output is the production format**: 1.3–1.5× speedup on RTX 4070 Ti SUPER; numerically equivalent for single-hash models (max_abs < 1e-3 filter noise); format pipeline PASS.
+3. **Single-hash models (J9, J10) have no FP16 input sensitivity**: zero hash classification changes from RGBA16F or RGBA8 input. Multi-hash models (J0, J3, J7) show 0.1% hash changes from FP16 input, amplified by the filter.
+4. **CBV storage is counter-productive for large models**: J0 CBV (19.2KB) is 2.5–3.5× slower than fp32 due to register pressure. Only viable for small models (J9/J10 CBV ≈ same speed as fp32).
+5. **H0 hash stays default**: H1-H4 show no measurable speedup; H0 gives exact GPU-CPU agreement.
+6. **FixedHashRAISR**: Not benchmarked (harness path not wired). Hash classifier cost remains unknown; defer to Phase 9.
+
+### What Phase 9 should do first
+
+1. Wire FixedHashRAISR benchmark path; measure reconstruction-only vs full-hash cost.
+2. Validate RGBA16F on RTX 4060 Ti and Intel UHD 770 with per-model shaders (not stand-in).
+3. Consider Phase 9 spatial artifact suppression only after output format is confirmed.

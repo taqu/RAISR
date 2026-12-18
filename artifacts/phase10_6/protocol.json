@@ -1,0 +1,257 @@
+{
+  "protocol_version": "10.6.0",
+  "created_at": "2026-12-18T00:00:00Z",
+  "frozen": true,
+  "note": "FROZEN BEFORE accessing new held-out Track B results. Prior Phase 10.5 Track A results are development/historical, not a fresh holdout.",
+
+  "candidates": {
+    "primary": [
+      {
+        "id": "J10-R1",
+        "file": "outputs/phase10/polyphase_npz/j10_r1.npz",
+        "sha256": "fa66cd1d4ebd73ca2be77bf3da67a3797bc3fd612186967ef30a076835fcbc34",
+        "fingerprint": "efdcd97781e973c9",
+        "taps": 9,
+        "buckets": 1,
+        "phases": 4,
+        "kernel_support": "S9",
+        "hash_config": "A1_S1_C1",
+        "training_track": "R1",
+        "dc_gain_mean": 0.9998394602444023,
+        "hf_gain_approx": 1.228,
+        "independence_note": "Trained on Phase 10 R1 dataset (OpenImages+PD12M+GameIR bicubic). No known overlap with GameIR explicit-pair test. Provenance UNVERIFIED for exact OpenImages/PD12M test-set overlap."
+      },
+      {
+        "id": "J3-R1",
+        "file": "outputs/phase10/polyphase_npz/j3_r1.npz",
+        "sha256": "3acc8274d7547ff387397ed62c03f2ebeb156a3481693164f389ead06723d433",
+        "fingerprint": "6d13ed3b67f3af9a",
+        "taps": 13,
+        "buckets": 48,
+        "phases": 4,
+        "kernel_support": "D13",
+        "hash_config": "A8_S3_C2",
+        "training_track": "R1"
+      },
+      {
+        "id": "J3-D1",
+        "file": "outputs/phase10/polyphase_npz/j3_d1.npz",
+        "sha256": "52cf85d8879961c7fb0b28f1607390784284492f9dfa869c9baf383b7061a110",
+        "fingerprint": "0d7805b0feb5a3c6",
+        "taps": 13,
+        "buckets": 48,
+        "phases": 4,
+        "kernel_support": "D13",
+        "hash_config": "A8_S3_C2",
+        "training_track": "D1",
+        "dc_gain_mean": 0.9974475324908999,
+        "hf_gain_approx": 0.446,
+        "independence_note": "Trained on Phase 10 D1 dataset (GameIR explicit-pair, frame-disjoint from test). Phase 10 split has 3 known contaminated scene pairs; Track B (G1) corrects this."
+      },
+      {
+        "id": "J9-D1",
+        "file": "outputs/phase10/polyphase_npz/j9_d1.npz",
+        "sha256": "ef243c55ab138e5e442675f8163a44d7b952fe05269cd2c66432e92bd28b3509",
+        "fingerprint": "aa9df01d9446610a",
+        "taps": 13,
+        "buckets": 1,
+        "phases": 4,
+        "kernel_support": "D13",
+        "hash_config": "A1_S1_C1",
+        "training_track": "D1"
+      },
+      {
+        "id": "G1-J3-D1",
+        "file": "outputs/phase10_5/models/polyphase_npz/j3_d1_g1.npz",
+        "sha256": null,
+        "status": "PENDING_TRAINING",
+        "taps": 13,
+        "buckets": 48,
+        "kernel_support": "D13",
+        "hash_config": "A8_S3_C2",
+        "training_track": "D1-G1",
+        "note": "Town-disjoint training (towns 01-06). Must be trained before Track B evaluation."
+      },
+      {
+        "id": "G1-J9-D1",
+        "file": "outputs/phase10_5/models/polyphase_npz/j9_d1_g1.npz",
+        "sha256": null,
+        "status": "PENDING_TRAINING",
+        "taps": 13,
+        "buckets": 1,
+        "kernel_support": "D13",
+        "hash_config": "A1_S1_C1",
+        "training_track": "D1-G1",
+        "note": "Town-disjoint training (towns 01-06)."
+      },
+      {
+        "id": "bilinear",
+        "type": "baseline",
+        "implementation": "tools/evaluation/baselines/fsr1.py::bilinear",
+        "description": "2x bilinear resampling"
+      },
+      {
+        "id": "bicubic",
+        "type": "baseline",
+        "implementation": "tools/evaluation/baselines/fsr1.py::bicubic",
+        "description": "2x bicubic resampling (Mitchell-Netravali B=C=1/3)"
+      },
+      {
+        "id": "lanczos2",
+        "type": "baseline",
+        "implementation": "tools/evaluation/baselines/fsr1.py::lanczos2",
+        "description": "2x Lanczos-2 resampling"
+      },
+      {
+        "id": "FSR1-EASU",
+        "type": "baseline",
+        "implementation": "tools/evaluation/baselines/fsr1.py::fsr1_easu",
+        "status": "PROVISIONAL",
+        "note": "CPU Python port; not validated against official AMD FSR 1.0 GPU reference. Marked PROVISIONAL until Stage 10.6.3 validation."
+      },
+      {
+        "id": "FSR1-EASU+RCAS",
+        "type": "baseline",
+        "implementation": "tools/evaluation/baselines/fsr1.py::fsr1_easu_rcas",
+        "rcas_sharpness": 0.3,
+        "rcas_sharpness_note": "Frozen at 0.3 (selected as 'moderate' on validation data before protocol freeze). Do not tune on test data.",
+        "status": "PROVISIONAL"
+      }
+    ],
+    "secondary": [
+      {
+        "id": "J0-R1",
+        "file": "outputs/phase10/polyphase_npz/j0_r1.npz",
+        "sha256": "5807943017d471ce2a4129220467ba5bbc38c42d285efd67b72f5fedd2202656",
+        "fingerprint": "bdd2944fe769ad1e",
+        "taps": 25, "buckets": 48, "kernel_support": "S25", "hash_config": "A8_S3_C2"
+      },
+      {
+        "id": "J7-R1",
+        "file": "outputs/phase10/polyphase_npz/j7_r1.npz",
+        "sha256": "62f69579fe7d4c48f57c6f717d9be353abbc830e5b51294b3f1b25221a953d32",
+        "fingerprint": "69f5fa311ed47b67",
+        "taps": 13, "buckets": 8, "kernel_support": "D13", "hash_config": "A8_S1_C1"
+      },
+      {
+        "id": "J9-R1",
+        "file": "outputs/phase10/polyphase_npz/j9_r1.npz",
+        "sha256": "95491cae862bddb63ce320cf02ed6bba0c10ef202dcfbc48604592205f462c63",
+        "fingerprint": "4bdb746a387ec9c3",
+        "taps": 13, "buckets": 1, "kernel_support": "D13", "hash_config": "A1_S1_C1"
+      }
+    ]
+  },
+
+  "evaluation_tracks": {
+    "D1_Track_A": {
+      "description": "GameIR explicit LR/HR pairs, Phase 10 frame-disjoint split",
+      "manifest": "outputs/phase10/dataset/test_manifest_d1.jsonl",
+      "split_field": "split",
+      "split_value": "test",
+      "total_frames": 299,
+      "executed_n": 50,
+      "towns": "01-08 (mixed; 3 contaminated scene pairs known)",
+      "status": "HISTORICAL_DEVELOPMENT",
+      "note": "Not a fresh holdout. Used for historical comparison only."
+    },
+    "D1_Track_B": {
+      "description": "GameIR explicit LR/HR pairs, town-disjoint split (held-out town08)",
+      "manifest": "outputs/phase10_5/dataset/d1_g1_test_manifest.jsonl",
+      "manifest_sha256_prefix": "0cd22a31a4c4830e9bdb",
+      "split_field": "track_b_split",
+      "split_value": "test",
+      "total_frames": 364,
+      "towns_test": ["town08"],
+      "towns_train": ["town01", "town02", "town03", "town04", "town05", "town06"],
+      "towns_val": ["town07"],
+      "status": "PRIMARY_HOLDOUT",
+      "note": "Fresh holdout. Access only after protocol freeze."
+    },
+    "D0_photographic": {
+      "description": "Photographic content, bicubic degradation, OpenImages/PD12M sourced",
+      "manifest": "outputs/phase10/dataset/test_manifest_d0.jsonl",
+      "executed_n": 50,
+      "status": "SECONDARY",
+      "note": "Train/test disjointness for R1 models not fully provable. Disclose limitation."
+    }
+  },
+
+  "metrics": {
+    "primary": [
+      {"name": "PSNR-Y", "direction": "higher", "unit": "dB", "border_px": 8, "color_space": "ycbcr_bt601_full", "implementation": "tools/evaluation/perceptual/metrics.py::psnr_luma"},
+      {"name": "FLIP", "direction": "lower", "ppd": 67, "display_params": "24inch_1080p_70cm", "implementation": "tools/evaluation/perceptual/flip.py", "package": "flip_evaluator", "version_required": "1.7.x"},
+      {"name": "SSIM", "direction": "higher", "border_px": 8, "implementation": "tools/evaluation/perceptual/metrics.py::ssim"}
+    ],
+    "secondary": [
+      {"name": "PSNR-RGB", "direction": "higher"},
+      {"name": "LPIPS", "direction": "lower", "backbone": "AlexNet", "version": "0.1", "implementation": "tools/evaluation/perceptual/lpips.py", "status": "NOT_YET_RUN"},
+      {"name": "DISTS", "direction": "lower", "implementation": "tools/evaluation/perceptual/dists.py", "status": "NOT_YET_RUN"},
+      {"name": "EdgeRMSE", "direction": "lower"},
+      {"name": "flat_region_rmse", "direction": "lower"},
+      {"name": "ringing", "direction": "lower"},
+      {"name": "gradient_error", "direction": "lower"}
+    ]
+  },
+
+  "statistics": {
+    "primary_comparisons": [
+      "J10-R1 vs bicubic",
+      "J10-R1 vs lanczos2",
+      "J10-R1 vs J3-R1",
+      "J10-R1 vs G1-J3-D1",
+      "J10-R1 vs FSR1-EASU+RCAS",
+      "G1-J3-D1 vs bicubic",
+      "G1-J9-D1 vs bicubic"
+    ],
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 42,
+    "confidence_level": 0.95,
+    "resample_unit_D1_TrackB": "sequence",
+    "resample_unit_D0": "image",
+    "numerical_tolerance_psnr_tie": 0.05,
+    "numerical_tolerance_flip_tie": 0.001,
+    "aggregation_primary": "sequence_weighted_mean",
+    "aggregation_secondary": "frame_weighted_mean"
+  },
+
+  "image_processing": {
+    "scale_factor": 2,
+    "coordinate_convention": "half_pixel",
+    "border_exclude_px": 8,
+    "output_clipping": "[0, 1] float32",
+    "rgb_to_luma": "BT.601 full: 0.299R + 0.587G + 0.114B",
+    "transfer_function": "sRGB gamma (inputs are sRGB PNGs)",
+    "alpha_treatment": "discard",
+    "lr_hr_alignment": "native_explicit_pair (GameIR) or bicubic_aa_downscale (D0)"
+  },
+
+  "fsr1_validation": {
+    "reference_authority": "AMD FidelityFX SDK FSR1 (official)",
+    "status": "PROVISIONAL — CPU port not yet validated against GPU reference",
+    "rcas_sharpness_primary": 0.3,
+    "validation_required_before_final_comparison": true
+  },
+
+  "human_preference": {
+    "protocol": "blind_pairwise_AB",
+    "primary_pairings": [
+      "J10-R1 vs FSR1-EASU+RCAS",
+      "J10-R1 vs bicubic",
+      "J10-R1 vs lanczos2",
+      "J10-R1 vs J3-R1",
+      "J10-R1 vs G1-J3-D1"
+    ],
+    "trials_per_participant": 60,
+    "randomization_seed": 42,
+    "status": "PENDING — no trials collected yet"
+  },
+
+  "decision_rules": {
+    "reject_artifacts": "ringing >0.01, halo visible in crops, temporal shimmer > reference, DC error >0.5%",
+    "primary_outcome": "quality-cost Pareto on measured GPU time + FLIP/LPIPS on D1 Track B",
+    "tie_breaker": "lower GPU cost",
+    "psnr_alone_insufficient": true,
+    "composite_score": "NOT USED as primary decision — see Phase 10.5 historical appendix only"
+  }
+}

@@ -74,7 +74,8 @@ def model_from_accumulator(acc: PolyAccumulator, cfg: PolyphaseConfig, fingerpri
                           extra=dict(training_images=acc.images, rejected_samples=acc.rejected,
                                      subsampled_out_samples=acc.subsampled_out,
                                      sample_unit="LR pixel (4 HR targets)",
-                                     dataset_pair_generation=dataset_degradations or []))
+                                     dataset_pair_generation=dataset_degradations or []),
+                          tap_count=acc.taps)
     return PolyphaseModel(weights, meta, stats)
 
 

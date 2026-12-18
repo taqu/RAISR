@@ -2,6 +2,7 @@
 // Entry point CSMain, Shader Model 6.2, FP32 arithmetic and accumulation, single dispatch, no HR intermediate.
 //
 //   dxc -T cs_6_2 -E CSMain -O3 -I shaders -I shaders/generated [-D RAISR_MODE=1|2|3] shaders/RAISR.hlsl
+//   Phase 9 artifact suppression: add -D RAISR_ARTIFACT_SUPPRESSION_MODE=N (0=off, 1=P1, 2=P2, 3=P3, 4=P4, 5=P5)
 #include "RAISRConfig.hlsli"
 #include "RAISRCommon.hlsli"
 #include "RAISRColor.hlsli"
@@ -18,6 +19,7 @@
 #else
 #include "RAISRFilter.hlsli"
 #endif
+#include "RAISRArtifactSuppression.hlsli"
 #include "RAISROutput.hlsli"
 #include "RAISRDebug.hlsli"
 
@@ -51,8 +53,11 @@ void CSMain(uint3 dispatchThreadID : SV_DispatchThreadID)
 
     float4 reconstructedLuma = ApplyPolyphaseFilter(patch, hash);
 
+    // Phase 9 artifact suppression (compile-time selected; mode 0 is a no-op).
+    float4 suppressedLuma = ApplySuppression(reconstructedLuma, patch);
+
     float3 rawRgb[4];
-    StoreOutputBlock(coordinate, reconstructedLuma, rawRgb);
+    StoreOutputBlock(coordinate, suppressedLuma, rawRgb);
 
 #if RAISR_DEBUG_OUT
     float2 gradient = PatchGradient(patch, 0, 0);

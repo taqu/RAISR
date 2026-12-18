@@ -1,0 +1,61 @@
+dataset:
+  name: raisr-dataset-standard
+  version: v1
+  seed: 42
+  target_samples: 10000
+
+storage:
+  max_bytes: 100000000000  # 100 GB
+  working_reserve_bytes: 2000000000
+
+sources:
+  gameir:
+    enabled: true
+    repository: LLLebin/GameIR
+    ratio: 0.40
+    subset: GameIR-SR
+    prefer_mini: false
+    preserve_official_splits: true
+  openimages:
+    enabled: true
+    version: v7
+    ratio: 0.30
+    preserve_official_splits: true
+  pd12m:
+    enabled: true
+    repository: Spawning/PD12M
+    ratio: 0.30
+
+sampling:
+  method: deterministic_random
+  group_aware: true
+
+splits:
+  training: 0.80
+  validation: 0.10
+  test: 0.10
+
+images:
+  minimum_short_edge: 720
+  preserve_original_resolution: true
+  allow_animated: false
+
+downloads:
+  workers: 4
+  per_host_concurrency: 2
+  retries: 3
+  connection_timeout_s: 30.0
+  read_timeout_s: 120.0
+  retry_backoff_s: 2.0
+  max_file_bytes: 104857600  # 100 MB
+
+degradation:
+  scale: 2
+  primary_track: matched_training
+  retain_native_gameir_pairs: true
+  generate_training_pairs_on_demand: true
+
+training:
+  preserve_existing_thresholds: true
+  preserve_existing_solver: true
+  persist_training_patches: false

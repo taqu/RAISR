@@ -58,12 +58,17 @@ def make_config(base: str, kernel: str, fs: int, a: int, s: int, c: int, sparse:
         t = t.rstrip()
         assert t.endswith("#endif")
         # RAISRSparseFilter.hlsli tests `#ifndef RAISR_TAP_OFFSETS`, so the table must be reachable through a MACRO of that name.
-        t = t[: -len("#endif")] + (f"\n#define RAISR_SPARSE 1\nstatic const int2 RAISR_TAP_OFFSET_TABLE[{len(offs)}] = {{ {table} }};\n"
-                                   "#define RAISR_TAP_OFFSETS RAISR_TAP_OFFSET_TABLE\n\n#endif\n")
+        t = t[: -len("#endif")] + (f"\n#define RAISR_SPARSE 1\n#define RAISR_HAS_TAP_OFFSETS 1\n"
+                                   f"static const int2 RAISR_TAP_OFFSETS[{len(offs)}] = {{ {table} }};\n\n#endif\n")
     return t
 
 
 def dxc_path() -> str:
+    # Prefer the Windows SDK DXC over the VulkanSDK one; the VulkanSDK dxil.dll 1.10
+    # produces a PSVRuntimeInfoSize mismatch that fails DXIL validation.
+    winsdk = r"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\dxc.exe"
+    if Path(winsdk).exists():
+        return winsdk
     return "dxc"
 
 

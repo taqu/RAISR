@@ -1,777 +1,457 @@
-# Phase 8.5 — GPU Bottleneck Investigation and End-to-End Optimization Validation
+# Phase 8.5 — Finalization and Completion Gate
 
 ## 1. Objective
 
-Consolidate and validate the GPU optimizations implemented during Phases 4.5 through 8.
+Complete Phase 8.5 from the current revision 3 state and establish a validated baseline for Phase 9.
 
-Phase 8 demonstrated that algebraic hash classification can eliminate transcendental operations, square roots, and division from the adaptive hash stage.
+This is a finalization task, not a new research phase.
 
-However, no measurable GPU speedup was observed on the available RTX 4060 Ti benchmark.
+The necessary frozen models, effective thresholds, compiler, GPU hardware, PIX installation, Nsight Graphics installation, and benchmark infrastructure are already available.
 
-This phase must determine the actual GPU bottleneck and establish validated performance baselines for the real trained models before proceeding to Phase 9 artifact suppression.
+Continue through implementation, execution, numerical validation, performance measurement, analysis, and documentation.
 
-This is primarily an execution, integration, profiling, and measurement task.
+Do not stop after implementing a script, generating an artifact, or documenting a procedure.
 
-Do not expand the algorithmic optimization scope unnecessarily.
+Do not defer internally solvable tasks to the user or Phase 9.
 
-## 2. Existing Evidence
+## 2. Preserve Completed Work
 
-Review:
+Preserve the validated results and fixes from previous revisions:
 
-- `docs/phase4_5_report.md`
-- `docs/phase5_report.md`
-- `docs/phase5_benchmark_contract.md`
-- `docs/phase6_report.md`
-- `docs/phase7_report.md`
-- `docs/phase8_report.md`
-- `docs/phase9_recommendation.md`
+- Frozen Phase 5 model recovery.
+- Effective threshold recovery.
+- Phase 6 boundary semantics correction.
+- Windows SDK DXC selection.
+- PIX and Nsight Graphics integration.
+- GPU event markers.
+- Input texture format support.
+- CTest GPU suite with 37 successful inference cases.
+- Existing workload timing matrices.
+- Extended threshold-aware CPU tensor validation.
 
-Phase 8 reported:
+Reuse existing artifacts where they are valid and reproducible.
 
-- 48 of 48 shader variants compiled.
-- 123 Phase 7 and Phase 8 unit tests passed.
-- H4 eliminates atan, sqrt, and fdiv operations from the inspected DXIL.
-- H2 and H3 are hash-identical to H0 on the evaluated images.
-- H1 and H4 differ from H0 at eight of 29,485 LR pixels.
-- All observed classification deviations were explained.
-- GPU execution time remains approximately 0.655–0.657 ms.
-- Measured speedup remains approximately 0.997–1.002.
-- Hardware evaluation used a J0-shaped stand-in rather than the frozen trained models.
-- RGBA16F and RGBA8 performance experiments were not executed.
-- Sparse model runtime execution remains incomplete.
+Do not repeat expensive experiments unnecessarily.
 
-Do not reinterpret the stand-in measurements as trained-model measurements.
+## 3. Automate Model-Specific DXIL Compilation
 
-## 3. Recover the Frozen Models
+This is the primary remaining dependency.
 
-Recover the original trained model packages:
+Implement or complete an automated compilation pipeline for all frozen candidate models:
 
-| Model | Kernel | Taps | Hash Configuration |
-|---|---|---:|---|
-| J0 | S25 | 25 | 8×3×2 |
-| J3 | D13 | 13 | 8×3×2 |
-| J7 | D13 | 13 | 8×1×1 |
-| J9 | D13 | 13 | 1×1×1 |
-| J10 | S9 | 9 | 1×1×1 |
+| Model | Support | Hash configuration | Active taps |
+|---|---|---|---|
+| J0 | S25 dense | 8×3×2 | 25 |
+| J3 | D13 sparse | 8×3×2 | 13 |
+| J7 | D13 sparse | 8×1×1 | 13 |
+| J9 | D13 sparse | 1×1×1 | 13 |
+| J10 | S9 dense | 1×1×1 | 9 |
 
-Recover:
+Requirements:
 
-- Original FP32 coefficients.
-- Model metadata.
-- Explicit tap offsets.
-- Exact feature thresholds.
-- Training provenance.
-- Existing packed FP16 representations.
-- Existing CPU evaluation results.
+- Discover the existing frozen runtime model packages.
+- Use the existing model-specific generated HLSL configuration.
+- Compile all shader variants required by the remaining experiments.
+- Use the validated Windows SDK DXC toolchain.
+- Prevent accidental inclusion of the golden model configuration.
+- Verify active tap counts, tap ordering, hash dimensions, coefficient strides, and specification fingerprints.
+- Record compiler arguments, compiler version, shader hashes, and model hashes.
+- Store compiled shaders in isolated model-specific directories.
+- Make compilation reproducible without manual file copying.
 
-Use actual effective model thresholds rather than guessed values.
+Do not weaken or bypass fingerprint validation to make mismatched shaders execute.
 
-Generate stable SHA-256 identities.
+Treat J10 as a dense S9 model, not a sparse D13 model.
 
-Do not retrain models merely to replace missing files without explicitly identifying the resulting models as new models.
+Execute the compilation pipeline and resolve all compilation failures.
 
-If original artifacts cannot be recovered, report the blocker.
+## 4. Complete GPU Runtime Numerical Validation
 
-## 4. Complete Sparse Model Runtime Integration
+Execute numerical validation for every frozen model.
 
-Implement the missing GPU runtime support for D13 and S9 models.
+### 4.1 Synthetic tests
 
-The runtime must consume:
+Use the existing synthetic D13 and S9 diagnostic models to validate:
 
-- Explicit signed tap offsets.
-- Actual active tap counts.
-- Model-specific hash dimensions.
-- Model-specific feature thresholds.
-- Correct coefficient element stride.
-- Correct phase-interleaved coefficient layout.
+- Tap geometry.
+- Tap ordering.
+- Coefficient indexing.
+- Polyphase indexing.
+- Boundary behavior.
+- Impulse responses.
+- Identity reconstruction.
 
-Preserve:
+Include negative tests for incompatible model and shader configurations.
 
-```text
-weights[hash][active_tap][phase]
-```
+### 4.2 Frozen model tests
 
-Execute only the active filtering taps.
+Validate J0, J3, J7, J9, and J10 against matching CPU references.
 
-Do not expand sparse runtime coefficient buffers into dense 5×5 representations.
+Use actual frozen coefficients and thresholds.
 
-Validate:
+Cover standard content, boundary cases, randomized content, and threshold-adjacent cases.
 
-- J0 dense filtering.
-- J3 sparse adaptive filtering.
-- J7 sparse angle-only filtering.
-- J9 sparse non-adaptive filtering.
-- J10 non-adaptive 3×3 filtering.
+Validate all applicable execution modes.
 
-Execute actual fixed-hash and complete reconstruction tests.
+Do not consider a successful process exit or correct output dimensions sufficient numerical evidence.
 
-Successful shader compilation alone is insufficient.
+Record numerical error distributions and all acceptance criteria.
 
-## 5. Establish a Frozen Benchmark Contract
+## 5. Complete FixedHashRAISR
 
-Use a common benchmark environment for the primary comparison.
+Implement the missing hash-map binding in the benchmark and validation paths.
 
-Record:
+Requirements:
 
-- GPU adapter.
-- Driver.
-- Source revision.
-- Shader compiler version.
-- Compiler options.
-- Model SHA-256.
-- Shader SHA-256.
-- Coefficient representation.
-- Resource formats.
-- Thread group dimensions.
-- Queue type.
-- Dispatch dimensions.
-- Timing boundaries.
-- Resource states.
-- Barrier policy.
-- Resource reuse policy.
+- Use the existing hash-map representation or define a compatible representation.
+- Validate hash-map dimensions and indexing.
+- Ensure that the fixed hash map matches the intended classifier output.
+- Measure hash-map preparation separately.
+- Measure reconstruction-only execution separately.
+- Include hash-map read traffic in the interpretation of results.
+- Ensure that fixed-hash reconstruction is numerically equivalent to the corresponding full reconstruction when the same hash indices are supplied.
 
-Primary resolution:
+Execute the diagnostic benchmark.
 
-```text
-LR input: 1920 × 1080
-HR output: 3840 × 2160
-Scale: 2×
-```
+Use the results to distinguish classifier cost, coefficient access cost, reconstruction arithmetic, and output-store cost.
 
-Preserve the established one-LR-pixel-per-thread execution mapping.
+Do not interpret the timing difference as pure classifier cost without accounting for the additional hash-map memory accesses.
 
-For an 8×8 thread group:
+## 6. Complete Input and Output Format Validation
 
-```text
-Dispatch: 240 × 135 × 1
-```
+Revisit the current F3, F4, and F8 validation results.
 
-Keep dispatch-only timing separate from complete GPU workload timing.
+The current maximum differences of approximately 0.015–0.018 require a more rigorous explanation.
 
-## 6. Complete Resource Format Experiments
+Do not accept the assumed 30× filter gain as sufficient evidence.
 
-Execute the Phase 4.5 resource-format matrix.
+Separate the following sources of error:
 
-At minimum:
+1. Input quantization.
+2. Texture upload and conversion.
+3. Shader-visible input values.
+4. Hash classification differences.
+5. Reconstruction arithmetic.
+6. Output texture conversion.
 
-| ID | Input Format | Output Format |
-|---|---|---|
-| F0 | RGBA32F | RGBA32F |
-| F1 | RGBA32F | RGBA16F |
-| F2 | RGBA32F | RGBA8 |
-| F3 | RGBA16F | RGBA32F |
-| F4 | RGBA16F | RGBA16F |
-| F8 | RGBA8 | RGBA8 |
+Implement matching CPU references that reproduce the intended GPU format semantics.
 
-Evaluate remaining mixed-format combinations where supported and useful.
+Verify rounding, normalization, saturation, and handling of out-of-range values.
 
-Initially preserve FP32 filtering arithmetic and FP32 coefficients.
-
-Changing resource storage format must not unintentionally change feature arithmetic precision.
-
-For input-format changes, use equivalently quantized CPU reference inputs.
-
-For output-format changes, validate the expected storage conversion.
-
-Output-only format changes must preserve per-pixel hash assignments.
-
-Do not use incompatible format combinations merely to obtain lower timings.
-
-## 7. Output Bandwidth Diagnostics
-
-Execute independently validated diagnostic workloads:
-
-```text
-WriteOnly
-
-ReadAndReplicate
-
-Nearest
-
-Bilinear
-
-Bicubic
-
-FixedHashRAISR
-
-FullRAISR
-```
-
-Use identical output dimensions and compatible resource formats.
-
-The diagnostic implementations must write the intended complete output image.
-
-Evaluate different content patterns, including:
-
-- Constant fields.
-- Gradients.
-- Smooth noise.
-- White noise.
-- Repeating textures.
-- Mixed image content.
-
-Constant data may behave differently from random data because of memory-system behavior.
-
-Do not infer the exact cost of one shader stage by subtracting two unrelated diagnostic dispatch times.
-
-## 8. Investigate the Output Bandwidth Hypothesis
-
-The current observations suggest a possible output-store or memory-throughput limitation.
-
-This remains an unverified hypothesis.
-
-Evaluate whether changing output storage from RGBA32F to RGBA16F or RGBA8 materially changes:
-
-- WriteOnly timing.
-- ReadAndReplicate timing.
-- Baseline interpolation timing.
-- Full RAISR timing.
-- Relative optimization speedup.
-
-Report theoretical logical data volumes separately from measured hardware traffic.
-
-Do not report logical bytes divided by dispatch time as measured VRAM bandwidth.
-
-Classify the output bandwidth hypothesis as:
-
-```text
-SUPPORTED
-
-PARTIALLY_SUPPORTED
-
-NOT_SUPPORTED
-
-INCONCLUSIVE
-```
-
-Use actual measurements and hardware profiling evidence.
-
-## 9. Hardware Profiling
-
-Use PIX, NVIDIA Nsight Graphics, or other suitable hardware profiling tools where available.
-
-Investigate:
-
-- External memory throughput.
-- L2 cache behavior.
-- Texture-cache behavior.
-- UAV store throughput.
-- Shader arithmetic utilization.
-- Transcendental utilization.
-- Memory dependency stalls.
-- Register pressure.
-- Occupancy.
-- Groupshared memory usage.
-- Synchronization stalls.
-- Branch divergence.
-- Active wave utilization.
-
-Do not require every counter to be available.
-
-Record unavailable counters explicitly.
-
-Keep profiling runs separate from ordinary benchmark timing.
-
-Do not describe DXIL instruction counts as physical hardware utilization.
-
-## 10. Reproduce Direct-Load References
-
-Execute every retained model using the validated direct-load shader.
-
-Initial baseline:
-
-```text
-Architecture: Direct load
-
-Thread group: 8×8
-
-Coefficient storage: FP32 structured buffer
-
-Hash implementation: H0
-```
-
-Measure each model using:
-
-- Historical RGBA32F configuration.
-- Validated practical resource format.
-
-Validate actual reconstruction before benchmarking.
-
-Generate independent per-model baseline timings.
-
-Do not use J0-shaped stand-in timings as J0 baseline results.
-
-## 11. Complete Phase 6 Architecture Evaluation
-
-Evaluate the existing Groupshared variants against the corresponding direct-load model.
-
-Prioritize:
-
-- Shared luminance.
-- Shared color.
-- Shared gradient products.
-- Selected thread group configurations.
-
-Use:
-
-```text
-J0
-J3
-J7
-J9
-J10
-```
-
-Do not assume that every model benefits from Groupshared memory.
-
-Compare:
-
-```text
-8×8
-
-16×8
-
-8×16
-
-16×16
-```
-
-where supported and useful.
-
-Use matching model coefficients and resource formats.
-
-Select the best validated architecture independently for each model.
-
-Retaining direct load is an acceptable result.
-
-## 12. Complete Phase 7 Coefficient Representation Evaluation
-
-Use the selected or provisional Phase 6 architecture for controlled coefficient-layout comparisons.
-
-Required comparisons:
-
-| Model | Representations |
-|---|---|
-| J0 | FP32 structured, packed FP16 |
-| J3 | FP32 structured, packed FP16 |
-| J7 | FP32 structured, packed FP16, FP32 CBV |
-| J9 | FP32 structured, packed FP16, FP32 CBV, embedded FP32 |
-| J10 | FP32 structured, packed FP16, FP32 CBV, embedded FP32 |
-
-Preserve FP32 filtering accumulation.
-
-Validate coefficient decoding and reconstruction before benchmarking.
-
-Do not force FP16 storage when it provides no practical benefit.
-
-Preserve the existing non-adaptive shader bypass.
-
-## 13. Reevaluate Phase 8 Hash Variants
-
-Evaluate:
-
-```text
-J0:
-    H0, H1, H2, H3, H4
-
-J3:
-    H0, H4
-    Additional individual variants where useful
-
-J7:
-    H0, H5
-```
-
-Use the real trained models and effective thresholds.
-
-Execute comparisons using RGBA32F and the selected practical resource format.
-
-Preserve matching:
-
-- Model coefficients.
-- Coefficient representation.
-- Thread group.
-- Shared-memory architecture.
-- Input content.
-- Timing policy.
-
-Retain H0 as the default reference.
-
-Do not implement additional H6 or H7 variants unless new evidence establishes a need.
-
-## 14. Complete Threshold-Aware Tensor Validation
-
-Extend the randomized CPU tensor generator beyond angle boundaries.
-
-Generate cases around:
-
-- Strength thresholds.
-- Coherence thresholds.
-- Flat epsilon.
-- Tensor-snap boundaries.
-- Rank-one tensors.
-- Nearly isotropic tensors.
-- Nearly invalid numerical tensors.
-
-Execute the extended validation scale:
-
-```text
-10,000,000 tensors
-```
-
-Use deterministic seeds and chunked execution.
+When comparing GPU-converted inputs against Python-prequantized inputs, verify that both paths expose equivalent input values to the shader.
 
 Report:
 
-- Exact agreement count.
-- Explained boundary mismatch count.
-- Unexplained mismatch count.
-- Invalid hash count.
-- Numerical range violations.
+- Maximum absolute error.
+- Mean absolute error.
+- RMSE.
+- Error percentiles.
+- Hash mismatch counts.
+- Threshold-aware explanations.
+- Unexplained differences.
 
-Preserve the existing derived numerical error bounds.
+Execute the required format validation for all frozen candidate models.
 
-Do not modify thresholds to eliminate discrepancies.
+Preserve the established numerical acceptance policy. Do not loosen tolerances merely to obtain passing results.
 
-## 15. Cumulative Optimization Evaluation
+Keep RGBA16F as a production candidate until the validation is complete.
 
-Establish a staged comparison for each adaptive model.
+R10G10B10A2_UNORM may be investigated as an optional extension, but it is not a new mandatory completion requirement for Phase 8.5.
 
-Example:
+## 7. Complete GPU Tensor Validation
 
-```text
-C0:
-    Direct load
-    FP32 coefficients
-    H0
+Execute the outstanding 10-million-tensor GPU comparison using the existing threshold-aware CPU reference infrastructure.
 
-C1:
-    Selected Phase 6 architecture
-    FP32 coefficients
-    H0
+Cover the configurations defined by the existing Phase 8 validation plan.
 
-C2:
-    Selected Phase 6 architecture
-    Selected Phase 7 coefficient representation
-    H0
+Record:
 
-C3:
-    Selected Phase 6 architecture
-    Selected Phase 7 coefficient representation
-    Selected Phase 8 hash
-```
+- Total processed tensors.
+- Tensor generation parameters.
+- GPU and CPU classification results.
+- Angle, strength, and coherence mismatch counts.
+- Explained and unexplained deviations.
+- Threshold margins.
+- Reproducible random seeds.
 
-Evaluate the complete pipeline.
+Use bounded batches if necessary to avoid unnecessary GPU memory consumption.
 
-Use the same resource formats throughout a comparison series.
+Do not substitute the completed CPU-only extended validation for GPU validation.
 
-Report individual stage speedups and cumulative speedup.
+Resolve unexplained deviations or report an explicit failure.
 
-Do not combine unmatched historical measurements to calculate cumulative performance improvements.
+## 8. Complete Hardware Counter Analysis
 
-If optimization interactions justify it, evaluate a small number of additional combinations.
+The existing PIX and Nsight Graphics capture artifacts have been successfully generated.
 
-Do not perform an uncontrolled full Cartesian search.
+Capture generation alone does not complete the bottleneck investigation.
 
-## 16. Cross-GPU Evaluation
+Inspect and analyze the captured RAISR measured region.
 
-Evaluate the RTX 4060 Ti and the available Intel UHD 770 where supported.
+Where supported, collect:
 
-Use each GPU's actual capability profile.
+- GPU execution time.
+- SM activity and occupancy.
+- Shader instruction throughput.
+- Relevant execution and stall metrics.
+- Register usage.
+- L1 and L2 cache behavior.
+- L2 traffic.
+- DRAM read and write throughput.
+- Memory pipeline utilization.
+- Available output-store-related metrics.
+- GPU clock behavior.
 
-Do not force unsupported native FP16 storage or shader features.
+Use installed profiler capabilities and verified export or reporting mechanisms.
 
-Measure:
+Do not invent metric names or fabricate unavailable values.
+
+Exclude warmup from measured-region conclusions.
+
+If the existing captures do not isolate the necessary workload, generate additional targeted captures.
+
+Compare representative workloads:
+
+- WriteOnly.
+- ReadAndReplicate.
+- Nearest.
+- Full RAISR.
+- FixedHashRAISR.
+
+Cover RGBA32F, RGBA16F, and RGBA8 where supported.
+
+Distinguish the following hypotheses:
+
+- DRAM bandwidth saturation.
+- Output-store throughput limitation.
+- Cache or memory pipeline limitation.
+- Coefficient access limitation.
+- Shader execution limitation.
+- Occupancy or latency limitation.
+
+Do not declare a specific bottleneck confirmed solely because RAISR and Nearest have similar timings.
+
+If a hardware metric is unavailable, record the limitation and use alternative evidence where possible.
+
+If a profiler artifact requires GUI inspection that cannot be automated in the current environment, document the exact minimal manual inspection required. Complete all unrelated work first.
+
+## 9. Correct Existing Analysis Errors
+
+Correct all numerical and interpretive inconsistencies in the existing reports.
+
+In particular:
+
+- RGBA32F uses 16 bytes per pixel.
+- RGBA16F uses 8 bytes per pixel.
+- RGBA8 uses 4 bytes per pixel.
+- RGBA32F to RGBA8 reduces logical output volume by 4×, not 8×.
+- Logical output bytes are not measured DRAM traffic.
+- The observed approximately 6.8× WriteOnly speedup must not be explained as an 8× reduction in data volume.
+- Correct the inconsistent RGBA16F RAISR-versus-WriteOnly speedup statement.
+- Do not classify RGBA8 as definitively ALU-limited without supporting evidence.
+- Do not describe captured but unanalyzed hardware counters as completed bottleneck analysis.
+
+Verify GPU architecture and shader-model terminology.
+
+Do not confuse Direct3D Shader Model versions with NVIDIA compute capability.
+
+Recalculate all reported speedups directly from the corresponding measurements.
+
+Clearly distinguish measured facts, compiler-derived facts, theoretical quantities, and inferred conclusions.
+
+## 10. Execute Per-Model Hardware Benchmarks
+
+Benchmark all five frozen candidate models.
+
+Do not use the Phase 3 golden stand-in as the final J0 baseline.
+
+Include:
 
 - Direct-load baseline.
-- Practical resource-format performance.
-- Selected shared-memory architecture.
-- Selected coefficient representation.
-- H0 versus H4.
-- J7 H0 versus H5.
-- Non-adaptive reference models.
+- Applicable Phase 6 architecture variants.
+- Applicable Phase 7 coefficient variants.
+- Applicable Phase 8 hash variants.
+- Non-adaptive bypass for one-hash models.
+- Validated input and output format combinations.
 
-Maintain independent benchmark series per GPU.
+Use consistent measurement conditions within each comparison.
 
-Do not assume the same implementation is optimal on discrete and integrated GPUs.
+Record GPU identity, driver version, resolution, input content, shader configuration, texture formats, warmup count, measured iteration count, repetition count, and stability metrics.
 
-If an adapter cannot execute a configuration, record the actual capability or execution blocker.
+Preserve separate results for:
 
-## 17. Benchmark Repetitions
+- RTX 4070 Ti SUPER.
+- RTX 4060 Ti.
+- Intel UHD 770.
 
-Use:
+Execute additional experiments on available hardware.
 
-```text
-Warm-up dispatches:       100
-Measured dispatches:      500
-Independent repetitions:    5
-```
+Do not require access to hardware that is currently unavailable.
 
-unless the frozen benchmark contract requires stricter settings.
+Do not pool measurements collected on different hardware or under incompatible benchmark settings.
 
-Interleave variants and workload order.
+Investigate unstable measurements before drawing conclusions.
 
-Record:
+## 11. Complete Cumulative Optimization Validation
 
-- Minimum.
-- Median.
-- Mean.
-- Maximum.
-- Standard deviation.
-- p95.
-- p99.
-- Independent-run spread.
-- Relative speedup.
+Execute the existing C0–C3 cumulative optimization plan.
 
-Do not classify differences smaller than measurement uncertainty as established speedups.
+Preserve the previously defined meaning of each cumulative configuration.
 
-## 18. Numerical Regression Validation
+Do not redefine the configurations to simplify implementation.
 
-Before ranking performance, verify:
+For each configuration:
 
-- Correct model loading.
-- Coefficient decoding.
-- Sparse tap indexing.
-- Hash index ranges.
-- Fixed-hash reconstruction.
-- Complete adaptive reconstruction.
-- Per-pixel hash agreement.
-- Raw luminance.
-- Final RGB.
-- Constant-input response.
-- Image boundaries.
-- Partial thread groups.
-- Odd input dimensions.
+- Validate numerical correctness.
+- Measure performance using the frozen models.
+- Compare against the matching baseline.
+- Record interactions between optimization stages.
+- Determine whether the speedup is greater than measurement uncertainty.
+- Identify regressions on secondary GPUs where available.
 
-Use actual model-specific CPU references.
+An optimization that does not produce a reproducible benefit must not become the production default solely because its theoretical operation count is lower.
 
-Record all explained and unexplained discrepancies.
+Retain H0 as the default unless new measurements establish a meaningful advantage for another hash variant.
 
-Do not rank configurations that fail the frozen numerical acceptance criteria.
+## 12. Restore Regression Coverage
 
-## 19. Execute the Complete Regression Suite
+Audit the complete regression suite.
 
-Execute the complete available Python regression suite.
+Requirements:
 
-Execute available C++ tests and shader compilation tests.
+- Preserve the successful 37-case CTest GPU suite.
+- Extend coverage to the frozen model configurations.
+- Audit every previously deselected DXC compilation test.
+- Re-enable tests whose original failure conditions have been resolved.
+- Resolve remaining failures where feasible.
+- Report passed, failed, skipped, and deselected tests separately.
+- Document the concrete reason for any remaining skip or deselection.
 
-Example:
+Do not hide failing tests by broadening skip conditions.
 
-```powershell
-uv run pytest -ra
+Run the final regression suite after completing all implementation changes.
 
-cmake --build build --config Release
+## 13. Establish the Phase 9 Baseline
 
-ctest --test-dir build -C Release --output-on-failure
-```
+Select and freeze the Phase 9 baseline using actual validated results.
 
-Adapt commands to the actual repository.
+The baseline must identify:
 
-Record passed, failed, skipped, and blocked tests independently.
-
-Resolve actual regressions.
-
-Do not permanently exclude failing tests solely to produce a successful report.
-
-## 20. Workstation Execution Package
-
-Provide a consolidated execution entry point:
-
-```powershell
-.\scripts\Run-Phase8_5GpuValidation.ps1
-```
-
-Reuse the existing Phase 5 through Phase 8 scripts and runtime infrastructure.
-
-Support:
-
-- Explicit model directory.
-- Explicit threshold path where required.
-- Adapter selection.
-- Benchmark configuration.
-- Output directory.
-- Validation-only execution.
-- Benchmark execution.
-
-Required execution order:
-
-1. Verify model files and identities.
-2. Verify effective thresholds.
-3. Verify runtime support.
-4. Build the runtime and shaders.
-5. Execute numerical validation.
-6. Execute format diagnostics.
-7. Execute direct-load benchmarks.
-8. Execute selected optimization comparisons.
-9. Aggregate actual results.
-
-Do not require model retraining.
-
-Do not generate placeholder hardware measurements.
-
-## 21. Required Artifacts
-
-Generate actual execution results under:
-
-```text
-outputs/phase8_5/
-├── audit/
-│   └── readiness.json
-├── models/
-│   └── verified_manifest.json
-├── numerical_validation/
-│   ├── sparse_model_results.csv
-│   ├── hash_agreement.csv
-│   └── reconstruction_errors.csv
-├── formats/
-│   ├── format_validation.csv
-│   └── format_timings.csv
-├── diagnostics/
-│   └── workload_timings.csv
-├── profiling/
-│   └── bottleneck_analysis.json
-├── phase6_comparison/
-│   └── architecture_timings.csv
-├── phase7_comparison/
-│   └── coefficient_layout_timings.csv
-├── phase8_comparison/
-│   └── hash_variant_timings.csv
-├── tensor_validation/
-│   └── extended_results.json
-├── cumulative/
-│   └── optimization_timings.csv
-├── cross_gpu/
-│   └── adapter_comparison.csv
-└── final/
-    ├── selected_configurations.json
-    ├── bottleneck_summary.json
-    └── phase9_baselines.json
-```
-
-Generate result files only from actual execution.
-
-Missing results must be identified explicitly.
-
-## 22. Final Configuration Selection
-
-Select an independently validated configuration for each model and hardware environment.
-
-Record:
-
-- Model SHA-256.
-- Shader SHA-256.
-- Filter support.
-- Feature configuration.
-- Resource formats.
-- Thread group dimensions.
-- Shared-memory architecture.
+- Frozen model package.
+- Model fingerprint.
+- Effective thresholds.
+- Kernel support.
+- Hash configuration.
+- Shader configuration.
 - Coefficient representation.
-- Hash implementation.
-- Numerical validation status.
-- Median GPU execution time.
-- p95 execution time.
-- Timing uncertainty.
-- Measured speedup.
-- Remaining limitations.
+- Input texture format.
+- Output texture format.
+- Selected architecture optimization.
+- Selected coefficient optimization.
+- Selected hash implementation.
+- Non-adaptive bypass policy.
+- Validated numerical acceptance criteria.
+- Measured GPU performance.
+- Known limitations.
 
-Do not force every optimization to be enabled.
+Maintain separate reference and optimized configurations where necessary.
 
-A valid configuration may use:
+Do not select a production configuration based solely on stand-in model measurements.
 
-- Direct load.
-- FP32 coefficients.
-- H0 reference hashing.
+Do not start Phase 9 artifact suppression until its baseline is validated.
 
-Select according to measured evidence.
+## 14. Required Deliverables
 
-## 23. Documentation
+Produce and preserve:
 
-Create:
+- Automated model-specific shader compilation tooling.
+- Compiled shader artifacts for all frozen candidate models.
+- Model-specific GPU validation results.
+- FixedHashRAISR implementation and diagnostic results.
+- Input/output format validation results.
+- GPU tensor validation results.
+- Hardware counter analysis and supporting artifacts.
+- Per-model benchmark results.
+- Phase 6, 7, and 8 comparison results.
+- Cumulative C0–C3 validation results.
+- Final regression test logs.
+- Machine-readable Phase 9 baseline manifest.
 
-```text
-docs/phase8_5_report.md
-docs/gpu_bottleneck_analysis.md
-```
+Update the following documents:
 
-Update:
+- `docs/phase8_5_report.md`
+- `docs/phase8_5_user_actions.md`
+- `docs/gpu_bottleneck_analysis.md`
+- `docs/phase9_recommendation.md`
 
-```text
-docs/phase9_recommendation.md
-```
+Remove stale instructions, obsolete status statements, contradictory conclusions, and resolved user-action requirements.
 
-The report must include:
+## 15. Execution and External Blocker Policy
 
-- Frozen model recovery status.
-- Sparse loader validation.
-- Complete regression test results.
-- Resource-format experiments.
-- Output bandwidth diagnostics.
-- Hardware profiling results.
-- Phase 6 architecture comparisons.
-- Phase 7 coefficient comparisons.
-- Phase 8 hash comparisons.
-- Cumulative performance results.
-- Cross-GPU results.
-- Selected configurations.
-- Unresolved blockers.
+Continue through all remaining feasible tasks.
 
-Distinguish theoretical data volumes, compiler statistics, actual hardware measurements, and inferred bottlenecks.
+Do not stop simply because a task requires:
 
-## 24. Acceptance Criteria
+- Additional shader compilation.
+- C++ or HLSL changes.
+- Python or PowerShell implementation.
+- Benchmark harness modifications.
+- Long-running validation.
+- Repeated GPU measurements.
+- Analysis of existing profiling artifacts.
 
-- [ ] Actual frozen model packages are available and verified.
-- [ ] Effective feature thresholds are available.
-- [ ] D13 and S9 models execute on the GPU.
-- [ ] Model-specific numerical validation is complete.
-- [ ] RGBA32F, RGBA16F, and RGBA8 experiments are executed where supported.
-- [ ] Output bandwidth diagnostics are executed.
-- [ ] Actual GPU bottlenecks are investigated.
-- [ ] Phase 6 architecture comparisons are executed.
-- [ ] Phase 7 coefficient-layout comparisons are executed.
-- [ ] Phase 8 hash comparisons are executed.
-- [ ] Extended threshold-aware tensor validation is executed.
-- [ ] Cumulative optimization results are measured.
-- [ ] Available secondary GPU hardware is evaluated.
-- [ ] Complete available regression tests are executed.
-- [ ] Validated baseline configurations are selected for Phase 9.
-- [ ] Remaining limitations are explicitly documented.
+These are internal engineering tasks.
 
-## 25. Completion Policy
+A genuine external blocker must be supported by concrete evidence.
 
-Distinguish:
+For any such blocker, report:
+
+- Exact failed command or operation.
+- Exit code and error message.
+- Relevant environment information.
+- Attempted remediation.
+- Remaining technical limitation.
+- Minimum required user action.
+- Tasks affected by the blocker.
+
+Complete every independent task before requesting user intervention.
+
+Do not silently reduce the original validation scope.
+
+## 16. Final Completion Gate
+
+The final report must explicitly provide the following statuses:
 
 ```text
 MODEL_RECOVERY_COMPLETE
-
+MODEL_SPECIFIC_DXIL_COMPLETE
 SPARSE_RUNTIME_VALIDATED
-
+DENSE_S9_RUNTIME_VALIDATED
+FROZEN_MODEL_NUMERICS_VALIDATED
 FORMAT_EVALUATION_COMPLETE
-
+FIXED_HASH_RAISR_VALIDATED
+GPU_TENSOR_VALIDATION_COMPLETE
+GPU_EVENT_MARKERS_VALIDATED
+PIX_CAPTURE_VALIDATED
+NSIGHT_GPU_TRACE_VALIDATED
+HARDWARE_COUNTER_ANALYSIS_COMPLETE
 GPU_BOTTLENECK_INVESTIGATION_COMPLETE
-
+PER_MODEL_BENCHMARKS_COMPLETE
+PHASE6_COMPARISON_COMPLETE
+PHASE7_COMPARISON_COMPLETE
+PHASE8_COMPARISON_COMPLETE
 CUMULATIVE_OPTIMIZATION_VALIDATED
-
+REGRESSION_SUITE_COMPLETE
 PHASE9_BASELINE_READY
-
-PRODUCTION_APPROVAL_BLOCKED
+PHASE8_5_COMPLETE
 ```
 
-Do not declare the GPU bottleneck identified if profiling and diagnostic evidence remain inconclusive.
+For each status, provide supporting artifact paths and execution evidence.
 
-Do not declare production approval based solely on synthetic workloads.
+Do not mark an item YES merely because implementation exists.
 
-Natural-image and rendered-image quality requirements remain applicable.
+Use PARTIAL or BLOCKED only when justified by concrete remaining work or execution evidence.
 
-## 26. Final Directive
+Set `PHASE8_5_COMPLETE = YES` only after satisfying the existing Phase 8.5 acceptance criteria and validating the Phase 9 baseline.
 
-Prioritize execution over further algorithmic development.
-
-The project already contains substantial optimization infrastructure from Phases 5 through 8.
-
-The immediate requirement is to determine which optimizations actually reduce complete GPU execution time under practical resource formats.
-
-Preserve the mathematically validated fast hash implementations, but do not enable them by default without supporting performance and numerical evidence.
-
-Do not implement Phase 9 artifact suppression until the corresponding spatial reconstruction baseline has been established, or remaining blockers have been explicitly reviewed.
-
-Phase 8.5 is successful when the project has a reproducible, numerically validated, hardware-measured understanding of its actual reconstruction performance and remaining GPU bottlenecks.
+The expected outcome of this task is a completed Phase 8.5, not another intermediate implementation report.
