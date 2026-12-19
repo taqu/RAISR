@@ -23,20 +23,49 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Updated Phase 10.6 pairing plan (prospective amendment over original 5-pairing plan).
+# Pairs 1-4 use verified outputs. Pairs 5-6 use provisional CPU-port FSR1 and are
+# explicitly marked fsr1_provisional=True; they remain valid comparisons but FSR1
+# quality claims are not final until GPU reference validation is complete.
 PRIMARY_PAIRINGS = [
-    ("j10_r1", "bicubic"),
-    ("j10_r1", "lanczos2"),
-    ("j10_r1", "j3_r1"),
-    ("j10_r1", "j3_d1"),
-    ("j10_r1", "fsr1_easu_rcas"),
+    ("j10_r1",   "g1_j9_d1",      False),   # 1: lightweight fixed candidates
+    ("j10_r1",   "bicubic",        False),   # 2: sharpening vs classical
+    ("g1_j9_d1", "bicubic",        False),   # 3: low-pass reconstruction vs classical
+    ("g1_j9_d1", "g1_j3_d1",      False),   # 4: 1-bucket vs 48-bucket adaptive
+    ("j10_r1",   "fsr1_easu_rcas", True),    # 5: vs game upscaling (PROVISIONAL)
+    ("g1_j9_d1", "fsr1_easu_rcas", True),    # 6: vs game upscaling (PROVISIONAL)
 ]
-SECONDARY_PAIRINGS = [
-    ("j10_r1", "g1_j3_d1"),
-    ("j10_r1", "g1_j9_d1"),
-]
+SECONDARY_PAIRINGS: list = []
 
-TOTAL_PRIMARY_TRIALS = 60
+TRIALS_PER_PAIRING = 10          # 6 × 10 = 60 primary
+TOTAL_PRIMARY_TRIALS = TRIALS_PER_PAIRING * len(PRIMARY_PAIRINGS)
 SEED = 42
+
+
+def _select_diverse_images(test_entries: list[dict], n: int, rng: random.Random) -> list[dict]:
+    """Select n images stratified across source_groups (sequences) for content diversity."""
+    from collections import defaultdict
+    by_group: dict[str, list[dict]] = defaultdict(list)
+    for e in test_entries:
+        by_group[e.get("source_group", "unknown")].append(e)
+    groups = sorted(by_group.keys())
+    # Round-robin across groups to ensure coverage, then shuffle within
+    pool: list[dict] = []
+    for g in groups:
+        entries = list(by_group[g])
+        rng.shuffle(entries)
+        pool.append(entries[0])  # one representative per sequence
+    rng.shuffle(pool)
+    # If pool is smaller than n, re-sample within groups
+    if len(pool) < n:
+        extra = []
+        for g in groups:
+            entries = list(by_group[g])
+            if len(entries) > 1:
+                extra.extend(entries[1:])
+        rng.shuffle(extra)
+        pool.extend(extra)
+    return pool[:n]
 
 
 def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
@@ -60,22 +89,25 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
         print("WARNING: No test entries found — using placeholder trial manifest")
         test_entries = [{"image_id": f"placeholder_{i:03d}", "hr_path": f"placeholder/{i:03d}_hr.png",
                          "lr_path": f"placeholder/{i:03d}_lr.png", "source_group": f"seq_{i:02d}"}
-                        for i in range(60)]
+                        for i in range(TOTAL_PRIMARY_TRIALS)]
 
-    # Stratified selection: ~12 trials per primary pairing, balanced
-    trials_per_pairing = TOTAL_PRIMARY_TRIALS // len(PRIMARY_PAIRINGS)
-    remainder = TOTAL_PRIMARY_TRIALS % len(PRIMARY_PAIRINGS)
+    # Stratified selection: TRIALS_PER_PAIRING images per pairing, maximally diverse
+    # Use a shared pool of 10 representative images where possible (common set across pairings)
+    shared_pool = _select_diverse_images(test_entries, TRIALS_PER_PAIRING, rng)
 
-    # Sample deterministically before any scores are seen
-    rng.shuffle(test_entries)
     trials = []
     task_id = 0
-    for i, (method_a, method_b) in enumerate(PRIMARY_PAIRINGS):
-        n = trials_per_pairing + (1 if i < remainder else 0)
-        for j in range(n):
-            entry = test_entries[(i * trials_per_pairing + j) % len(test_entries)]
-            # Randomize left/right assignment
+    # Track which images are used in which pairings (for overlap analysis later)
+    used_ids: set[str] = set()
+
+    for i, (method_a, method_b, fsr1_provisional) in enumerate(PRIMARY_PAIRINGS):
+        # Try to use the shared pool first; for pairings 5-6 (FSR1) use the same set
+        # so the reviewer sees the same content across all comparisons
+        pairing_pool = shared_pool  # all pairings share the common content set
+        for j in range(TRIALS_PER_PAIRING):
+            entry = pairing_pool[j % len(pairing_pool)]
             left, right = (method_a, method_b) if rng.random() < 0.5 else (method_b, method_a)
+            used_ids.add(entry["image_id"])
             trials.append({
                 "task_id": f"T{task_id:04d}",
                 "image_id": entry["image_id"],
@@ -86,25 +118,25 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
                 "left_method": left,
                 "right_method": right,
                 "type": "primary",
+                "fsr1_provisional": fsr1_provisional,
                 "revealed": False,
             })
             task_id += 1
 
-    # Add repeat controls (~10% of trials — identical image shown twice with order swapped)
-    control_pool = [t for t in trials[:10]]
+    # Add swap consistency controls: same image, methods swapped (expect same response)
+    control_pool = [t for t in trials if not t.get("fsr1_provisional")][:6]
     for ctrl in control_pool[:6]:
-        control_trial = {**ctrl,
-                         "task_id": f"T{task_id:04d}",
-                         "type": "consistency_control",
-                         "left_method": ctrl["right_method"],
-                         "right_method": ctrl["left_method"],
-                         "original_task_id": ctrl["task_id"]}
-        trials.append(control_trial)
+        trials.append({**ctrl,
+                       "task_id": f"T{task_id:04d}",
+                       "type": "consistency_control",
+                       "left_method": ctrl["right_method"],
+                       "right_method": ctrl["left_method"],
+                       "original_task_id": ctrl["task_id"]})
         task_id += 1
 
-    # Add identical-image controls (should select "no meaningful difference")
+    # Add identical-image controls (should produce "no meaningful difference")
     for k in range(3):
-        entry = test_entries[k % len(test_entries)]
+        entry = shared_pool[k % len(shared_pool)]
         ctrl_method = PRIMARY_PAIRINGS[k % len(PRIMARY_PAIRINGS)][0]
         trials.append({
             "task_id": f"T{task_id:04d}",
@@ -116,6 +148,7 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
             "left_method": ctrl_method,
             "right_method": ctrl_method,
             "type": "identical_control",
+            "fsr1_provisional": False,
             "revealed": False,
         })
         task_id += 1
@@ -124,13 +157,20 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
     for i, t in enumerate(trials):
         t["order"] = i
 
+    # Collect unique methods for image generation
+    all_methods = sorted({m for a, b, _ in PRIMARY_PAIRINGS for m in (a, b)})
+    all_source_ids = sorted(used_ids)
+
     manifest = {
         "phase": "10.6.5",
+        "version": 2,
         "tool": "phase10_6_human_review_package",
         "seed": SEED,
         "total_trials": len(trials),
         "primary_trials": TOTAL_PRIMARY_TRIALS,
-        "pairings": [{"a": a, "b": b} for a, b in PRIMARY_PAIRINGS],
+        "pairings": [{"a": a, "b": b, "fsr1_provisional": p} for a, b, p in PRIMARY_PAIRINGS],
+        "methods_required": all_methods,
+        "source_image_ids": all_source_ids,
         "model_map": model_map,
         "trials": trials,
         "instructions": {
@@ -138,6 +178,7 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
             "reference_mode": "Reference-assisted inspection shows the HR ground truth — keep these results separate.",
             "options": ["A preferred", "B preferred", "No meaningful difference", "Unable to judge"],
             "reason_tags": ["detail", "edge_clarity", "blur", "ringing_halo", "aliasing", "texture", "unnatural_sharpening", "other"],
+            "fsr1_note": "Pairings 5-6 include FSR1 EASU+RCAS which uses a CPU port (PROVISIONAL — GPU validation pending).",
         },
     }
 
@@ -157,57 +198,111 @@ def build_trial_manifest(output_dir: Path, model_map: dict[str, str]) -> dict:
 
 def _write_viewer_instructions(output_dir: Path) -> None:
     md = """\
-# Phase 10.6 Human Preference Evaluation
+# Phase 10.6 Human Preference Evaluation — Viewer Instructions
 
 ## Status
 PENDING: No trials collected yet. Requires human evaluation.
 
-## Setup
+## Prerequisites — Step 1: Generate trial images
 
-1. Install required packages:
-   ```powershell
-   .venv\\Scripts\\pip install pillow
-   ```
+Before launching the viewer, generate upscaled images for all trial source frames:
 
-2. Launch the viewer:
-   ```powershell
-   .venv\\Scripts\\python tools/evaluation/human_preference/viewer.py \\
-       --manifest artifacts/phase10_6/human_review/trial_manifest_participant.json \\
-       --output   artifacts/phase10_6/human_review/responses/
-   ```
-
-3. The viewer will show randomized A/B pairs without model names.
-   - Use keyboard shortcuts: A = prefer left, B = prefer right, N = no difference, U = unable
-   - Reason tags (optional): D = detail, E = edge, L = blur, R = ringing, etc.
-   - Press Space to advance, Ctrl+S to save and pause.
-
-## What NOT to do
-- Do not look at model names during evaluation (they are hidden)
-- Do not answer trials based on metric scores you've seen
-- Do not share the internal manifest (trial_manifest_internal.json) with participants
-
-## After collecting responses
-
-Import and aggregate:
 ```powershell
-python tools/phase10_6_aggregate_human_responses.py \\
-    --responses artifacts/phase10_6/human_review/responses/ \\
-    --manifest  artifacts/phase10_6/human_review/trial_manifest_internal.json \\
+uv run --locked --group evaluation python tools/phase10_6_generate_trial_images.py `
+    --manifest  artifacts/phase10_6/human_review/trial_manifest_internal.json `
+    --output-dir artifacts/phase10_6/human_review/images
+```
+
+This creates `images/{method}/{image_id}.png` for all 5 methods × 10 source images.
+Expected time: ~5–15 minutes (CPU inference, no GPU required).
+
+## Step 2: Launch the viewer
+
+```powershell
+uv run --locked --group evaluation python tools/evaluation/human_preference/viewer.py `
+    --manifest   artifacts/phase10_6/human_review/trial_manifest_internal.json `
+    --images-dir artifacts/phase10_6/human_review/images `
+    --output     artifacts/phase10_6/human_review/responses/session_001.jsonl `
+    --observer-id owner
+```
+
+The viewer shows 69 randomized A/B pairs. Method names are hidden (only "Left" / "Right" shown).
+
+### Controls
+- **A** = prefer Left image
+- **B** = prefer Right image
+- **N** = No meaningful difference (Tie)
+- **U** = Unable to judge (bad presentation, not a hidden Tie)
+- **Space** = advance
+- **Ctrl+S** = save and pause (safe to close and resume later)
+
+### Resume a paused session
+Run the same command. Prior responses are appended to the JSONL file; already-answered trials are skipped.
+
+---
+
+## 日本語ガイド（プロジェクトオーナー向け）
+
+### 目的
+このツールは、AIアップスケーラーの主観画質を評価するためのブラインド A/B テストです。
+モデル名は非表示になっています。**あなたがどのモデルを見ているかは、セッション終了まで分かりません。**
+
+### 表示の準備
+- 通常の作業環境と同じモニター・輝度設定で行ってください。
+- ゲームレンダリング時の表示サイズ（1:1 ピクセル）で評価します。
+- セッション中は輝度・表示設定を変えないでください。
+
+### 評価の手順
+1. 上記「Step 1」でトライアル画像を生成します（初回のみ）。
+2. 上記「Step 2」でビューアを起動します。
+3. 左右に表示された 2 枚の画像を見て、以下を答えます。
+
+**質問：「ゲームの通常表示サイズで見たとき、どちらの出力を好みますか？」**
+
+| キー | 意味 |
+|---|---|
+| A | 左の画像を好む |
+| B | 右の画像を好む |
+| N | 意味のある差がない（引き分け） |
+| U | 判断できない（表示の問題など） |
+
+- **自然なシャープさ、細い線の保持、不快なアーティファクトのなさ**を重視してください。
+- 単純に鮮明に見えるほうを選ぶのではなく、ゲームとして実際に見たいと感じるほうを選んでください。
+- 明確な差がない場合は迷わず **N（引き分け）** を選んでください。
+- **U（判断不能）**は、画像の読み込みに失敗した場合など「本当に判断できない」ときだけ使用してください。引き分けを隠す目的では使わないでください。
+
+### セッションの進め方
+- 69 トライアルあります。**15〜30 分**を目安にしてください（時間制限はありません）。
+- 疲れたら **Ctrl+S** で保存・中断し、後で再開できます。
+- 1 つのトライアルに時間をかけすぎないようにしてください。最初の印象を大切にしてください。
+- 回答は自動保存されます（`responses/session_001.jsonl`）。
+
+### 注意事項
+- **モデル名は見ないでください**（内部マニフェストファイルは開かないでください）。
+- 以前見たスコアや数値に基づいて回答しないでください。
+- すべてのトライアルを終えたら次のステップに進みます。
+
+---
+
+## Step 3: Aggregate results after completing all trials
+
+```powershell
+uv run --locked --group evaluation python tools/phase10_6_aggregate_human_responses.py `
+    --responses artifacts/phase10_6/human_review/responses/ `
+    --manifest  artifacts/phase10_6/human_review/trial_manifest_internal.json `
     --output    artifacts/phase10_6/human_review/
 ```
 
+This writes `preference_summary.json` and updates `status.json`.
+
 ## Important limitations
 
-If only the project owner participates:
-- Label findings as "individual engineering preference" not "population evidence"
-- Report win/tie/loss counts and consistency scores
-- Do NOT claim population-level preference significance
-
-## Consistency scoring
-
-Trials of type `consistency_control` show the same image with methods swapped.
-Expected: same response (or "no difference"). Inconsistent responses reduce confidence.
-Identical-control trials should produce "no meaningful difference" or "unable to judge".
+This is a **single-reviewer engineering pilot**:
+- Results are labeled "individual preference" — not population-level evidence.
+- Report win/tie/loss counts and consistency scores.
+- Do NOT claim universal visual superiority from these results.
+- FSR1 pairings (trials 5–6) remain PROVISIONAL until GPU reference validation is complete.
+- The 6 swap-consistency controls and 3 identical-output controls are diagnostic only.
 """
     (output_dir / "viewer_instructions.md").write_text(md, encoding="utf-8", newline="\n")
 

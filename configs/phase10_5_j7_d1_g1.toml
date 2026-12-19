@@ -24,7 +24,7 @@ angle_bins = 8
 strength_bins = 1
 coherence_bins = 1
 # Phase 5 calibrated thresholds (LR domain, A8_S3_C2)
-strength_thresholds = [0.0010228814365381067, 0.009069262092225033]
+strength_thresholds = []
 coherence_thresholds = []
 threshold_mode = "fixed"
 flat_epsilon = 1.0e-12

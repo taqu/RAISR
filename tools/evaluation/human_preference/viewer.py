@@ -311,12 +311,61 @@ def _build_tkinter_viewer(
 # CLI
 # ---------------------------------------------------------------------------
 
+def _load_manifest_schedule(manifest_path: str, images_dir: str, seed: int) -> list[ComparisonPair]:
+    """Build a ComparisonPair list from a Phase 10.6 internal trial manifest."""
+    with open(manifest_path, encoding="utf-8") as f:
+        manifest = json.load(f)
+
+    root = Path(manifest_path).resolve().parent
+    img_base = Path(images_dir) if images_dir else root / "images"
+
+    pairs = []
+    rng = random.Random(seed)
+    for t in manifest.get("trials", []):
+        left  = t.get("left_method", "")
+        right = t.get("right_method", "")
+        image_id = t.get("image_id", t.get("task_id", "unknown"))
+        # Anonymize: randomly assign left/right to A/B
+        if rng.random() < 0.5:
+            method_a, method_b = left, right
+        else:
+            method_a, method_b = right, left
+
+        # Build image paths: images_dir/{method}/{image_id}.png
+        path_a = str(img_base / method_a / f"{image_id}.png")
+        path_b = str(img_base / method_b / f"{image_id}.png")
+        ref_path = t.get("hr_path")
+
+        pair_id = hashlib.md5(
+            f"{image_id}_{left}_{right}_{seed}".encode()
+        ).hexdigest()[:12]
+        pairs.append(ComparisonPair(
+            pair_id=pair_id,
+            image_id=image_id,
+            method_a=method_a,
+            method_b=method_b,
+            path_a=path_a,
+            path_b=path_b,
+            protocol="H1",
+            reference_path=ref_path,
+            metadata={
+                "pairing": t.get("pairing", ""),
+                "type": t.get("type", "primary"),
+                "source_group": t.get("source_group", ""),
+                "order": t.get("order", 0),
+            },
+        ))
+    return pairs
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Phase 10.5 human preference viewer")
+    parser = argparse.ArgumentParser(description="Phase 10.5/10.6 human preference viewer")
+    parser.add_argument("--manifest", default=None,
+                        help="Phase 10.6 internal trial manifest JSON (use instead of --comparison-pairs)")
     parser.add_argument("--comparison-pairs", nargs="*", default=None,
                         help="Pairs to compare as 'method1:method2'")
     parser.add_argument("--images-dir", default=None,
-                        help="Directory with method image folders or individual images")
+                        help="Directory with method image folders: images_dir/{method}/{image_id}.png")
     parser.add_argument("--output", required=True,
                         help="Output JSONL file for results")
     parser.add_argument("--protocol", default="H1", choices=["H0", "H1"],
@@ -360,31 +409,43 @@ def main() -> int:
         return 0
 
     # Build schedule
-    pairs = []
-    if args.comparison_pairs:
-        for p in args.comparison_pairs:
-            m1, m2 = p.split(":")
-            pairs.append((m1, m2))
+    if args.manifest:
+        # Phase 10.6 mode: load from trial manifest
+        manifest_pairs = _load_manifest_schedule(args.manifest, args.images_dir, args.seed)
+        if args.max_comparisons:
+            manifest_pairs = manifest_pairs[:args.max_comparisons]
+        logger.info("Manifest mode: %d trials loaded from %s", len(manifest_pairs), args.manifest)
+        # Wrap in a fake RandomizedSchedule so the viewer code path works
+        class _ManifestSchedule:
+            def __init__(self, schedule):
+                self.schedule = schedule
+                self.seed = args.seed
+                self.protocol = "H1"
+            def total(self):
+                return len(self.schedule)
+        rng = _ManifestSchedule(manifest_pairs)
     else:
-        # Default comparison set from spec §11.4
-        pairs = [
-            ("bilinear", "fsr1_easu_rcas"),
-            ("bicubic", "fsr1_easu_rcas"),
-            ("fsr1_easu_rcas", "raisr_j3_r1"),
-            ("fsr1_easu_rcas", "raisr_j9_r1"),
-            ("fsr1_easu_rcas", "raisr_j3_d1"),
-            ("fsr1_easu_rcas", "raisr_j9_d1"),
-            ("raisr_j3_d1", "raisr_j9_d1"),
-        ]
+        pairs = []
+        if args.comparison_pairs:
+            for p in args.comparison_pairs:
+                m1, m2 = p.split(":")
+                pairs.append((m1, m2))
+        else:
+            pairs = [
+                ("bilinear", "fsr1_easu_rcas"),
+                ("bicubic", "fsr1_easu_rcas"),
+                ("fsr1_easu_rcas", "raisr_j3_r1"),
+                ("fsr1_easu_rcas", "raisr_j9_r1"),
+                ("fsr1_easu_rcas", "raisr_j3_d1"),
+                ("fsr1_easu_rcas", "raisr_j9_d1"),
+                ("raisr_j3_d1", "raisr_j9_d1"),
+            ]
+        image_ids = ["sample_001"]
+        rng = RandomizedSchedule(pairs=pairs, image_ids=image_ids, protocol=args.protocol, seed=args.seed)
+        if args.max_comparisons:
+            rng.schedule = rng.schedule[:args.max_comparisons]
 
-    image_ids = ["sample_001"]  # placeholder; real use loads from evaluation results
-
-    rng = RandomizedSchedule(pairs=pairs, image_ids=image_ids, protocol=args.protocol, seed=args.seed)
-    total = rng.total()
-    if args.max_comparisons:
-        rng.schedule = rng.schedule[:args.max_comparisons]
-
-    logger.info("Schedule: %d comparisons, protocol=%s, seed=%d", len(rng.schedule), args.protocol, args.seed)
+    logger.info("Schedule: %d comparisons, seed=%d", len(rng.schedule), args.seed)
 
     # Launch viewer
     _build_tkinter_viewer(rng, result_store, args.observer_id)

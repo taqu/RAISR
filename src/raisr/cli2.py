@@ -113,6 +113,8 @@ def cmd_solve(args) -> int:
     # Carry projection info from accumulator into model metadata
     proj_keys = ("projected_from", "projected_to", "tap_offsets_x", "tap_offsets_y", "projection_tap_indices")
     solve_extra = {k: acc_extra[k] for k in proj_keys if k in acc_extra}
+    if "tap_offsets_x" in solve_extra and "tap_offsets_y" in solve_extra:
+        solve_extra["sparse_offsets"] = [[x, y] for x, y in zip(solve_extra["tap_offsets_x"], solve_extra["tap_offsets_y"])]
     solve_extra["accumulator_cache_key"] = acc_extra.get("cache_key")
     m = solve_model(acc, cfg, spec, meta["manifest_fingerprint"], solve_extra)
     save_polyphase_model(m, args.output)

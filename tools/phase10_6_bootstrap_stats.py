@@ -42,16 +42,26 @@ METRICS = [
     ("ssim",      True,  0.001),
     ("flip",      False, 0.001),
     ("edge_rmse", False, 0.0005),
+    ("lpips",     False, 0.001),
+    ("dists",     False, 0.001),
 ]
 
 # Primary comparison pairs: (candidate, reference)
 # Extend / override via --comparisons flag if needed.
 DEFAULT_COMPARISONS: list[tuple[str, str]] = [
-    ("j10_r1", "bicubic"),
-    ("j10_r1", "lanczos2"),
-    ("j10_r1", "j3_r1"),
-    ("j10_r1", "j3_d1"),
-    ("j10_r1", "fsr1_easu_rcas"),
+    ("j10_r1",    "bicubic"),
+    ("j10_r1",    "lanczos2"),
+    ("j10_r1",    "j3_r1"),
+    ("j10_r1",    "j3_d1"),
+    ("j10_r1",    "fsr1_easu_rcas"),
+    ("g1_j9_d1",  "bicubic"),
+    ("g1_j9_d1",  "j10_r1"),
+    ("g1_j9_d1",  "j3_d1"),
+    ("g1_j9_d1",  "fsr1_easu_rcas"),
+    ("g1_j3_d1",  "bicubic"),
+    ("g1_j3_d1",  "g1_j9_d1"),
+    ("g1_j3_d1",  "j3_d1"),
+    ("g1_j3_d1",  "fsr1_easu_rcas"),
 ]
 
 

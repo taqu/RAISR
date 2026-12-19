@@ -113,15 +113,38 @@ def apply_method(method_name: str, lr: np.ndarray, models: dict[str, str]) -> np
 # Metrics
 # ---------------------------------------------------------------------------
 
+_PERCEPTUAL_MAX_DIM = 512  # downsample to this before LPIPS/DISTS (standard practice; ~25x faster on CPU)
+
+
+def _downsample_for_perceptual(img: np.ndarray) -> np.ndarray:
+    """Crop border and downsample to _PERCEPTUAL_MAX_DIM for LPIPS/DISTS."""
+    cropped = img[BORDER:-BORDER, BORDER:-BORDER]
+    h, w = cropped.shape[:2]
+    if max(h, w) <= _PERCEPTUAL_MAX_DIM:
+        return cropped
+    scale = _PERCEPTUAL_MAX_DIM / max(h, w)
+    new_w, new_h = max(1, int(w * scale)), max(1, int(h * scale))
+    from PIL import Image as _PIL_Image
+    return np.asarray(
+        _PIL_Image.fromarray((cropped * 255).astype(np.uint8)).resize((new_w, new_h), _PIL_Image.BILINEAR),
+        dtype=np.float32,
+    ) / 255.0
+
+
 def compute_metrics(ref: np.ndarray, pred: np.ndarray) -> dict:
     from evaluation.perceptual.metrics import (
-        psnr_luma, ssim, flip_ldr, edge_rmse,
+        psnr_luma, ssim, flip_ldr, edge_rmse, lpips_distance, dists_distance,
     )
     r: dict = {}
     r["psnr_y"] = psnr_luma(ref, pred, BORDER)
     r["ssim"] = ssim(ref, pred, BORDER)
     r["flip"] = flip_ldr(ref, pred, BORDER)
     r["edge_rmse"] = edge_rmse(ref, pred, BORDER)
+    # Downsample to _PERCEPTUAL_MAX_DIM for perceptual metrics (border already applied)
+    ref_p = _downsample_for_perceptual(ref)
+    pred_p = _downsample_for_perceptual(pred)
+    r["lpips"] = lpips_distance(ref_p, pred_p, border=0)
+    r["dists"] = dists_distance(ref_p, pred_p, border=0)
     return r
 
 
@@ -232,7 +255,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # --- CSV columns ---
-    metric_names = ["psnr_y", "ssim", "flip", "edge_rmse"]
+    metric_names = ["psnr_y", "ssim", "flip", "edge_rmse", "lpips", "dists"]
     csv_columns = [
         "image_id", "source_group", "scene_id", "sequence_id",
         "town", "track_b_split", "hr_path",
@@ -330,16 +353,18 @@ def main() -> int:
 
     # --- Console table ---
     print(f"\n=== Phase 10.6 Track B Evaluation (split={args.split}, n={len(all_rows)}) ===")
-    print(f"{'Method':<25} {'PSNR-Y':>8} {'SSIM':>7} {'FLIP':>7} {'EdgeRMSE':>10} {'N':>5}")
-    print("-" * 68)
+    print(f"{'Method':<25} {'PSNR-Y':>8} {'SSIM':>7} {'FLIP':>7} {'EdgeRMSE':>10} {'LPIPS':>7} {'DISTS':>7} {'N':>5}")
+    print("-" * 85)
     for method in methods:
         s = summary["methods"].get(method, {})
         psnr = f"{s['psnr_y_mean']:.3f}" if "psnr_y_mean" in s else "   N/A"
         ssim_v = f"{s['ssim_mean']:.4f}" if "ssim_mean" in s else "  N/A"
         flip_v = f"{s['flip_mean']:.4f}" if "flip_mean" in s else "  N/A"
         edge_v = f"{s['edge_rmse_mean']:.5f}" if "edge_rmse_mean" in s else "    N/A"
+        lp_v = f"{s['lpips_mean']:.4f}" if "lpips_mean" in s else "  N/A"
+        di_v = f"{s['dists_mean']:.4f}" if "dists_mean" in s else "  N/A"
         n = s.get("n", 0)
-        print(f"{method:<25} {psnr:>8} {ssim_v:>7} {flip_v:>7} {edge_v:>10} {n:>5}")
+        print(f"{method:<25} {psnr:>8} {ssim_v:>7} {flip_v:>7} {edge_v:>10} {lp_v:>7} {di_v:>7} {n:>5}")
 
     logger.info("Done. Outputs in %s", out_dir)
     return 0

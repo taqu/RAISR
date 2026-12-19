@@ -67,7 +67,8 @@ class DegradationConfig:
     prefilter_sigma: float = 0.0
 
     def validate(self) -> None:
-        if self.method not in ("bicubic", "bilinear", "area"):
+        # explicit_pair / rendered_pair: LR images are user-supplied; no synthetic generation occurs
+        if self.method not in ("bicubic", "bilinear", "area", "explicit_pair", "rendered_pair"):
             raise ConfigError(f"unknown degradation method {self.method!r}")
         if self.prefilter_sigma < 0:
             raise ConfigError("prefilter_sigma must be >= 0")

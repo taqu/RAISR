@@ -21,6 +21,11 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8.0"]
+evaluation = [
+    "dists-pytorch>=0.1",
+    "flip-evaluator>=1.7",
+    "lpips>=0.1.4",
+]
 
 [project.scripts]
 raisr = "raisr.cli:main"

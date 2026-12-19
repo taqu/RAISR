@@ -129,26 +129,46 @@ def run_checks() -> dict:
     # 10.6.4 — Full metrics and bootstrap CIs
     bs_csv = chk_nonzero_csv("outputs/phase10_6/metrics/bootstrap/paired_statistics.csv", 1)
     bs_sum = chk_file("outputs/phase10_6/metrics/bootstrap/bootstrap_summary.json")
+    # Check track_b CSV has 364+ rows with LPIPS/DISTS columns
+    track_b_full_csv = chk_nonzero_csv("outputs/phase10_6/metrics/track_b/per_frame.csv", 364)
+    lpips_in_csv = False
+    dists_in_csv = False
+    tb_path = ROOT / "outputs/phase10_6/metrics/track_b/per_frame.csv"
+    if tb_path.exists():
+        header = tb_path.read_text().split("\n")[0]
+        lpips_in_csv = "_lpips" in header
+        dists_in_csv = "_dists" in header
+    # Check evaluation group packages
     flip_avail = False
+    lpips_avail = False
+    dists_avail = False
     try:
-        import sys
         sys.path.insert(0, str(ROOT))
-        from tools.evaluation.perceptual.flip import _FLIP_AVAILABLE
-        flip_avail = _FLIP_AVAILABLE
+        sys.path.insert(0, str(ROOT / "tools"))
+        from evaluation.perceptual.metrics import metric_availability
+        avail = metric_availability()
+        flip_avail = avail.get("flip", False)
+        lpips_avail = avail.get("lpips", False)
+        dists_avail = avail.get("dists", False)
     except Exception:
         pass
-    s4_checks = [bs_csv, bs_sum]
+    s4_checks = [
+        bs_csv, bs_sum,
+        (lpips_in_csv, "track_b/per_frame.csv has LPIPS columns" if lpips_in_csv else "MISSING: LPIPS columns in track_b/per_frame.csv"),
+        (dists_in_csv, "track_b/per_frame.csv has DISTS columns" if dists_in_csv else "MISSING: DISTS columns in track_b/per_frame.csv"),
+    ]
     s4_status = stage_status(s4_checks)
-    if s4_status == "PASS" and not flip_avail:
+    if s4_status == "PASS" and not (flip_avail and lpips_avail and dists_avail):
         s4_status = "PARTIAL"
     stages["10.6.4_metrics_bootstrap"] = {
         "status": s4_status,
         "description": "Full-reference metrics and paired bootstrap statistics",
         "flip_available": flip_avail,
+        "lpips_available": lpips_avail,
+        "dists_available": dists_avail,
         "checks": [{"ok": ok, "detail": d} for ok, d in s4_checks],
         "blocker": None if s4_status == "PASS" else
-                   ("Run EvalTrackB then Evaluate; install flip-evaluator for FLIP metric"
-                    if not flip_avail else "Run -Stage Evaluate first"),
+                   "Run EvalTrackB then Evaluate to get full FLIP/LPIPS/DISTS results",
     }
 
     # 10.6.5 — Human preference evaluation
@@ -169,13 +189,16 @@ def run_checks() -> dict:
     # 10.6.6 — Temporal analysis
     temp_sum = chk_file("artifacts/phase10_6/temporal/temporal_summary.json")
     temp_seq = chk_file("artifacts/phase10_6/temporal/temporal_per_sequence.csv")
+    synth_temp = chk_file("artifacts/phase10_6/temporal_synthetic/synthetic_temporal_results.json")
     s6_checks = [temp_sum, temp_seq]
     s6_status = stage_status(s6_checks)
     stages["10.6.6_temporal"] = {
         "status": s6_status,
         "description": "Motion-aware temporal and artifact analysis",
         "checks": [{"ok": ok, "detail": d} for ok, d in s6_checks],
+        "synthetic_temporal": {"ok": synth_temp[0], "detail": synth_temp[1]},
         "blocker": None if s6_status == "PASS" else "Run: .\\scripts\\Run-Phase10_6.ps1 -Stage Temporal",
+        "motion_compensated": "INCOMPLETE — no optical flow available in test dataset",
     }
 
     # 10.6.7 — GPU benchmark

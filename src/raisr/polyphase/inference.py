@@ -135,6 +135,8 @@ def upscale_luma(lr_y: np.ndarray, model: PolyphaseModel, opts: PolyphaseOptions
     else:
         hash_map, init, feats = compute_hashes(lr_y, cfg, counter, timer)
         sparse_offsets = model.metadata.get("sparse_offsets")
+        if sparse_offsets is None and "tap_offsets_x" in model.metadata and "tap_offsets_y" in model.metadata:
+            sparse_offsets = list(zip(model.metadata["tap_offsets_x"], model.metadata["tap_offsets_y"]))
         if sparse_offsets is not None:
             sparse_offsets = [tuple(o) for o in sparse_offsets]
             phases = filter_polyphase_sparse(lr_y, hash_map, model.weights, sparse_offsets,
