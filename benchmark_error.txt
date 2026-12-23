@@ -1,0 +1,1 @@
+WARNING: failed to load model: model is incompatible with the compiled shader (filter size); recompile with tools/generate_shader_config.py

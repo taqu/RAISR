@@ -1,44 +1,96 @@
-# Phase 10.6 GPU Benchmark Script
-# Save this as scripts/Run-Phase10_6-GpuBenchmark.ps1 or run inline.
-# Requires D3D12 benchmark tool to be built.
-
-$ErrorActionPreference = "Stop"
-$ROOT = "D:\Projects\Cpp\RAISR"
-$BENCH = "$ROOT\build\Release\RaisrBenchmark.exe"
-$OUT   = "$ROOT\artifacts\phase10_6\gpu"
-
-New-Item -Force -ItemType Directory $OUT | Out-Null
-
-$Methods = @(
-    @{id="j10_r1";   model="$ROOT\outputs\phase10\polyphase_npz\j10_r1.npz"},
-    @{id="j3_r1";    model="$ROOT\outputs\phase10\polyphase_npz\j3_r1.npz"},
-    @{id="j3_d1";    model="$ROOT\outputs\phase10\polyphase_npz\j3_d1.npz"},
-    @{id="j9_d1";    model="$ROOT\outputs\phase10\polyphase_npz\j9_d1.npz"},
-    @{id="bilinear"; model=""},
-    @{id="bicubic";  model=""},
-    @{id="lanczos2"; model=""},
-    @{id="fsr1_easu";      model=""},
-    @{id="fsr1_easu_rcas"; model="--rcas 0.3"}
+# Phase 10.6 full matrix. Run from the repository root or pass -Root.
+[CmdletBinding()]
+param(
+    [string]$Root = (Get-Location).Path,
+    [string]$ShaderDir,
+    [string]$ModelRoot,
+    [ValidateRange(0,2147483647)][int]$AdapterIndex,
+    [switch]$DryRun
 )
+$ErrorActionPreference = 'Stop'
+$exe = Join-Path $Root 'build\tools\benchmark\Release\RaisrBenchmark.exe'
+if (!$ShaderDir) { $ShaderDir = Join-Path $Root 'build\shaders' }
+if (!$ModelRoot) { $ModelRoot = Join-Path $Root 'outputs\phase10\model_dirs' }
+$outDir = Join-Path $Root 'artifacts\phase10_6\gpu'
+$runDir = Join-Path $outDir ([guid]::NewGuid().ToString('N'))
+$final = Join-Path $outDir 'raw_timings.json'
+$models = @('j10_r1','j3_r1','j3_d1','j9_d1')
+$baselines = @('bilinear','bicubic','lanczos2','fsr1_easu','fsr1_easu_rcas')
+$sizes = [ordered]@{ FHD='960x540'; QHD='1280x720'; '4K'='1920x1080' }
+$warmup = 30
+$iterations = 200
+$repetitions = 3
+$common = @('--shader-dir', $ShaderDir, '--resolutions', ($sizes.Values -join ','),
+    '--warmup', "$warmup", '--iterations', "$iterations", '--repetitions', "$repetitions",
+    '--fsr1-sharpness', '0.3')
+if ($PSBoundParameters.ContainsKey('AdapterIndex')) { $common += @('--adapter-index', "$AdapterIndex") }
 
-$Resolutions = @(
-    @{label="FHD"; lr_w=960;  lr_h=540;  hr_w=1920; hr_h=1080},
-    @{label="QHD"; lr_w=1280; lr_h=720;  hr_w=2560; hr_h=1440},
-    @{label="4K";  lr_w=1920; lr_h=1080; hr_w=3840; hr_h=2160}
-)
-
-$results = @()
-foreach ($res in $Resolutions) {
-    foreach ($m in $Methods) {
-        Write-Host "Benchmarking $($m.id) @ $($res.label)..."
-        # TODO: replace with actual benchmark invocation:
-        # & $BENCH --method $m.id --model $m.model `
-        #     --lr-w $res.lr_w --lr-h $res.lr_h `
-        #     --warmup 30 --samples 200 --repetitions 3 `
-        #     --output "$OUT/$($m.id)_$($res.label)_timing.json"
-        Write-Warning "STUB: replace with actual D3D12 benchmark invocation"
+if (!$DryRun) {
+    $files = @($exe)
+    foreach ($name in 'raisr_raw','baseline_bilinear','baseline_bicubic','baseline_lanczos2','fsr1_easu','fsr1_rcas') {
+        $files += Join-Path $ShaderDir "$name.dxil"
     }
+    $missing = @($files | Where-Object { !(Test-Path -LiteralPath $_ -PathType Leaf) })
+    foreach ($id in $models) {
+        $dir = Join-Path $ModelRoot $id
+        if (!(Test-Path -LiteralPath $dir -PathType Container)) { $missing += $dir }
+    }
+    if ($missing.Count) { throw ("Missing benchmark inputs:`n" + ($missing -join "`n")) }
+    New-Item -ItemType Directory -Path $runDir -Force | Out-Null
+    Write-Host "Original benchmark files: $runDir"
 }
 
-Write-Host "Benchmark complete. Import results with:"
-Write-Host "  python tools/phase10_6_gpu_benchmark_package.py --import-results $OUT\raw_timings.json"
+# Never reuse a native output path. The executable attempts to append existing data.
+$results = @()
+foreach ($id in (@('baselines') + $models)) {
+    $part = Join-Path $runDir "$id.json"
+    $cli = $common + @('--output', $part)
+    $label = ''
+    $methods = $baselines
+    if ($id -ne 'baselines') {
+        $methods = @('raisr')
+        $label = $id
+        $cli += @('--model-dir', (Join-Path $ModelRoot $id), '--label', $id)
+    }
+    $cli += @('--methods', ($methods -join ','))
+    if ($DryRun) {
+        [pscustomobject]@{Executable=$exe; Arguments=$cli} | ConvertTo-Json -Depth 4
+        continue
+    }
+    Write-Host "Running $id"
+    & $exe @cli
+    if ($LASTEXITCODE -ne 0) { throw "$id failed (exit $LASTEXITCODE)" }
+    $rows = Get-Content -LiteralPath $part -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($rows.Count -ne ($methods.Count * $sizes.Count)) { throw "Incomplete result set in $part" }
+    foreach ($method in $methods) {
+        foreach ($res in $sizes.Keys) {
+            $found = @($rows | Where-Object {
+                $_.method -ceq $method -and $_.label -ceq $label -and $_.resolution_label -ceq $res
+            })
+            $key = "$id / $method / $res"
+            if ($found.Count -ne 1) { throw "Missing or duplicate result: $key" }
+            $row = $found[0]
+            if ($row.validated -ne $true -or $row.validation_note -cne 'OK') { throw "Validation failed: $key" }
+            if ("$($row.lr_w)x$($row.lr_h)" -ne $sizes[$res] -or
+                $row.hr_w -ne (2 * $row.lr_w) -or $row.hr_h -ne (2 * $row.lr_h)) { throw "Wrong size: $key" }
+            if ($row.protocol.iterations -ne $iterations -or $row.repetitions.Count -ne $repetitions) {
+                throw "Unexpected timing protocol: $key"
+            }
+            foreach ($rep in $row.repetitions) {
+                $ms = [double]$rep.gpu_ms.median
+                if (!($ms -gt 0) -or [double]::IsInfinity($ms)) { throw "Invalid GPU median: $key" }
+            }
+            # ResultJson hardcodes warmup to 0. Record the requested value only in the merged copy.
+            $row.protocol.warmup = $warmup
+            $results += $row
+        }
+    }
+}
+if ($DryRun) { return }
+if ($results.Count -ne 27) { throw 'Expected 27 timing entries' }
+$tmp = Join-Path $runDir 'merged.tmp'
+$json = ConvertTo-Json -InputObject $results -Depth 32
+[IO.File]::WriteAllText($tmp, $json, [Text.UTF8Encoding]::new($false))
+if ([IO.File]::Exists($final)) { [IO.File]::Replace($tmp, $final, (Join-Path $runDir 'previous.json')) }
+else { [IO.File]::Move($tmp, $final) }
+Write-Host "27 validated entries: $final"
