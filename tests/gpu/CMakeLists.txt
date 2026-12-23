@@ -1,14 +1,14 @@
 # Direct3D 12 infrastructure shared by the Phase 3 validation harness and the Phase 4 upscaler runtime / RAISR Studio.
-add_library(raisr_d3d12 STATIC D3D12Context.cpp GpuResources.cpp GpuReadback.cpp NpyIO.cpp)
+add_library(raisr_d3d12 STATIC D3D12Context.cpp GpuResources.cpp GpuReadback.cpp NpyIO.cpp Fsr1Session.cpp GpuValidation.cpp TimingHarness.cpp)
 target_include_directories(raisr_d3d12 PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(raisr_d3d12 PUBLIC raisr_runtime d3d12 dxgi)
 target_compile_definitions(raisr_d3d12 PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
 
-add_executable(raisr_gpu_test main.cpp GpuValidation.cpp)
+add_executable(raisr_gpu_test main.cpp)
 target_link_libraries(raisr_gpu_test PRIVATE raisr_d3d12)
 if(MSVC)
-  target_compile_options(raisr_d3d12 PRIVATE /W4 /permissive-)
-  target_compile_options(raisr_gpu_test PRIVATE /W4 /permissive-)
+  target_compile_options(raisr_d3d12 PRIVATE /W4 /permissive- /utf-8)
+  target_compile_options(raisr_gpu_test PRIVATE /W4 /permissive- /utf-8)
 endif()
 if(TARGET raisr_shaders)
   add_dependencies(raisr_gpu_test raisr_shaders)

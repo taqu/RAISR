@@ -43,3 +43,10 @@ option(RAISR_BUILD_STUDIO "Build RAISR Studio (Windows only)" ${WIN32})
 if(RAISR_BUILD_STUDIO AND WIN32 AND TARGET raisr_d3d12)
   add_subdirectory(samples/D3D12)
 endif()
+
+# ---- Phase 10.6 GPU benchmark ----------------------------------------------------------------------------------------
+option(RAISR_BUILD_BENCHMARK "Build RaisrBenchmark (Windows only)" ${WIN32})
+if(RAISR_BUILD_BENCHMARK AND WIN32 AND TARGET raisr_d3d12)
+  add_subdirectory(tools/benchmark)
+  add_subdirectory(tools/fsr1_reference)
+endif()

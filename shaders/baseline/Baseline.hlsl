@@ -1,16 +1,17 @@
-// Baseline.hlsl - nearest / bilinear / bicubic 2x upscalers, one LR pixel per thread (2x2 HR outputs) (manual interpolation, no sampler).
+// Baseline.hlsl - nearest / bilinear / bicubic / lanczos2 2x upscalers, one LR pixel per thread (2x2 HR outputs) (manual interpolation, no sampler).
 //
 // Conventions (identical to src/raisr/interpolation.py, the CPU reference):
 //   src = (dst + 0.5) / 2 - 0.5     (pixel centres, half-pixel convention)
 //   taps outside the image are clamped to the edge
 //   bilinear: 2 taps/axis; bicubic: Keys kernel a = -0.5 (Catmull-Rom), 4 taps/axis, weights sum to 1 (no renormalisation needed)
 //   nearest : src = floor(dst / 2) (each LR pixel replicated into its 2x2 block; the sample at dst centre falls inside that LR pixel)
+//   lanczos2: sinc(x)*sinc(x/2) kernel, 4 taps/axis, weights renormalised (matches tools/evaluation/baselines/fsr1.py::lanczos2)
 // Interpolation is done on gamma-encoded RGB (like the CPU reference); the result is clipped to [0,1], alpha = 1.
 //
 // Same bindings as the RAISR shader so the existing root signature is reused: b0 RAISRParameters, t0 input, u0 output.
-// BASELINE_METHOD: 0 nearest, 1 bilinear, 2 bicubic.
+// BASELINE_METHOD: 0 nearest, 1 bilinear, 2 bicubic, 3 lanczos2.
 #ifndef BASELINE_METHOD
-#error "BASELINE_METHOD must be defined (0 nearest, 1 bilinear, 2 bicubic)"
+#error "BASELINE_METHOD must be defined (0 nearest, 1 bilinear, 2 bicubic, 3 lanczos2)"
 #endif
 
 cbuffer RAISRParameters : register(b0)
@@ -50,6 +51,20 @@ float Cubic(float t)
 }
 #endif
 
+#if BASELINE_METHOD == 3
+// Lanczos-2: L(x) = sinc(x)*sinc(x/2), |x|<2; weights renormalised (matches CPU reference in fsr1.py)
+static const float PI = 3.14159265358979323846f;
+float Lanczos2(float t)
+{
+    t = abs(t);
+    if (t < 1e-6f) return 1.0f;
+    if (t >= 2.0f)  return 0.0f;
+    float pt  = PI * t;
+    float pt2 = pt * 0.5f;
+    return (sin(pt) / pt) * (sin(pt2) / pt2);
+}
+#endif
+
 // One thread per LR pixel (same thread mapping and dispatch grid as the RAISR shader): it writes the 2x2 HR block of that pixel.
 float3 Interpolate(uint2 hr)
 {
@@ -64,7 +79,7 @@ float3 Interpolate(uint2 hr)
     float3 a = lerp(LoadClamped(i0),               LoadClamped(i0 + int2(1, 0)), f.x);
     float3 b = lerp(LoadClamped(i0 + int2(0, 1)),  LoadClamped(i0 + int2(1, 1)), f.x);
     return lerp(a, b, f.y);
-  #else
+  #elif BASELINE_METHOD == 2
     float wx[4] = { Cubic(f.x + 1.0f), Cubic(f.x), Cubic(1.0f - f.x), Cubic(2.0f - f.x) };
     float wy[4] = { Cubic(f.y + 1.0f), Cubic(f.y), Cubic(1.0f - f.y), Cubic(2.0f - f.y) };
     float3 rgb = 0;
@@ -75,6 +90,21 @@ float3 Interpolate(uint2 hr)
         rgb += wy[j] * row;
     }
     return rgb;
+  #else  // BASELINE_METHOD == 3: Lanczos-2
+    float wx[4] = { Lanczos2(f.x + 1.0f), Lanczos2(f.x), Lanczos2(1.0f - f.x), Lanczos2(2.0f - f.x) };
+    float wy[4] = { Lanczos2(f.y + 1.0f), Lanczos2(f.y), Lanczos2(1.0f - f.y), Lanczos2(2.0f - f.y) };
+    float sumX = wx[0] + wx[1] + wx[2] + wx[3];
+    float sumY = wy[0] + wy[1] + wy[2] + wy[3];
+    float invSX = (sumX > 1e-8f) ? (1.0f / sumX) : 1.0f;
+    float invSY = (sumY > 1e-8f) ? (1.0f / sumY) : 1.0f;
+    float3 rgb = 0;
+    [unroll] for (int j = 0; j < 4; ++j)
+    {
+        float3 row = 0;
+        [unroll] for (int i = 0; i < 4; ++i) row += wx[i] * LoadClamped(i0 + int2(i - 1, j - 1));
+        rgb += wy[j] * invSY * row * invSX;
+    }
+    return saturate(rgb);
   #endif
 #endif
 }

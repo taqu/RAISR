@@ -1,0 +1,11 @@
+{
+  "written": "2026-12-24, before any Phase 10.6.1 comparison was run",
+  "rule": "a value fails when abs(actual - reference) > atol + rtol * abs(reference); NaN/Inf always fails",
+  "paths": {
+    "raisr": {"atol": 1e-5, "rtol": 1e-4, "why": "FP32 GPU vs FP64 CPU on normalized values; Phase 10.6.1 investigation threshold"},
+    "baseline": {"atol": 1e-5, "rtol": 1e-4, "why": "same threshold; includes GPU sin() in Lanczos-2"},
+    "fsr1_wrapper_vs_reference": {"atol": 1e-5, "rtol": 1e-4, "why": "same GPU and same pinned header; differences would come from constants, resources or dispatch"},
+    "fsr1_cpu_vs_reference": {"atol": 1e-5, "rtol": 1e-4, "why": "a faithful FP32 port must agree with the shader; FSR1 approximate reciprocals are deterministic bit operations and can be ported exactly"},
+    "alpha": {"atol": 0.0, "rtol": 0.0, "why": "every shader writes the constant 1.0"}
+  }
+}

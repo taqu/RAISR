@@ -44,6 +44,8 @@ struct ShaderSpec
     double gaussianSigma = 0;
     std::string fingerprint, sourceModelFingerprint, sourceWeightsSha256;
     bool compileOnly = false;
+    std::vector<int> tapOffsetsX, tapOffsetsY;   // sparse specializations only (compiled tap order)
+    int filterTaps = -1;                         // sparse specializations only
 };
 
 ShaderSpec ParseShaderSpec(const std::string& jsonText);           // throws ModelError

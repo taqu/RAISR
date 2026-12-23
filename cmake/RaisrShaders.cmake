@@ -62,8 +62,11 @@ add_custom_command(
   COMMENT "Generating shader model configuration from ${RAISR_MODEL_DIR}"
   VERBATIM)
 
-file(GLOB RAISR_HLSL_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/shaders/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/*.hlsli"
-     "${CMAKE_SOURCE_DIR}/shaders/baseline/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/generated/*.hlsli")
+file(GLOB RAISR_HLSL_FILES CONFIGURE_DEPENDS
+     "${CMAKE_SOURCE_DIR}/shaders/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/*.hlsli"
+     "${CMAKE_SOURCE_DIR}/shaders/baseline/*.hlsl" "${CMAKE_SOURCE_DIR}/shaders/fsr1/*.hlsl"
+     "${CMAKE_SOURCE_DIR}/shaders/fsr1_reference/*.hlsl"
+     "${CMAKE_SOURCE_DIR}/shaders/generated/*.hlsli")
 
 # compiler settings are part of the dependency graph: touch-on-change flags file
 set(_flags_file "${RAISR_SHADER_OUT}/dxc_flags.txt")
@@ -117,6 +120,7 @@ raisr_add_shader(phase7_decode                   CSDecode Phase7Decode.hlsl -O3)
 raisr_add_shader(baseline_nearest        CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0)
 raisr_add_shader(baseline_bilinear       CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=1)
 raisr_add_shader(baseline_bicubic        CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=2)
+raisr_add_shader(baseline_lanczos2       CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=3)
 
 # ---- baseline RGBA16F and RGBA8 variants ---------------------------------------------------------------------------------
 raisr_add_shader(baseline_nearest_rgba16f  CSMain baseline/Baseline.hlsl -O3 -D BASELINE_METHOD=0 -D RAISR_OUTPUT_FMT=1 -enable-16bit-types)
@@ -155,6 +159,35 @@ raisr_add_shader(diag_read_replicate_rgba8  CSMain Diagnostic.hlsl -O3 -D DIAGNO
 # ---- probe kernels (Phase 3 debug, unchanged) ---------------------------------------------------------------------------
 raisr_add_shader(raisr_probe_tensor      CSProbeTensor  RAISRProbe.hlsl -O3)
 raisr_add_shader(raisr_probe_feature     CSProbeFeature RAISRProbe.hlsl -O3)
+
+# ---- FSR1 shaders (Phase 10.6 benchmark) --------------------------------------------------------------------------------
+# AMD FidelityFX FSR1 official HLSL — headers downloaded by cmake/FetchFsr1.cmake at configure time.
+set(FSR1_HEADERS_DIR "")
+include("${CMAKE_SOURCE_DIR}/cmake/FetchFsr1.cmake")
+if(NOT FSR1_HEADERS_DIR)
+  message(FATAL_ERROR "FSR1_HEADERS_DIR not set after FetchFsr1.cmake")
+endif()
+
+# Custom shader function that adds the FSR1 include path and header file dependencies.
+function(raisr_add_fsr1_shader name entry source)
+  set(_out "${RAISR_SHADER_OUT}/${name}.dxil")
+  add_custom_command(
+    OUTPUT "${_out}" "${RAISR_SHADER_OUT}/${name}.asm"
+    COMMAND "${RAISR_DXC_EXE}" -T cs_6_2 -HV 2018 -E ${entry} ${ARGN}
+            -I "${RAISR_SHADER_OUT}" -I "${CMAKE_SOURCE_DIR}/shaders" -I "${FSR1_HEADERS_DIR}"
+            -Fo "${_out}" -Fc "${RAISR_SHADER_OUT}/${name}.asm" "${CMAKE_SOURCE_DIR}/shaders/${source}"
+    DEPENDS ${RAISR_HLSL_FILES} "${RAISR_SHADER_OUT}/RAISRModelConfig.hlsli" "${_flags_file}"
+            "${FSR1_HEADERS_DIR}/ffx_a.h" "${FSR1_HEADERS_DIR}/ffx_fsr1.h"
+    COMMENT "DXC ${name} (${entry}) FSR1"
+    VERBATIM)
+  set_property(GLOBAL APPEND PROPERTY RAISR_SHADER_OUTPUTS "${_out}")
+endfunction()
+
+raisr_add_fsr1_shader(fsr1_easu CsEasu fsr1/Fsr1Easu.hlsl -O3)
+raisr_add_fsr1_shader(fsr1_rcas CsRcas fsr1/Fsr1Rcas.hlsl -O3)
+# Independent AMD reference entry points (Phase 10.6.1).
+raisr_add_fsr1_shader(fsr1_ref_easu Main fsr1_reference/RefEasu.hlsl -O3)
+raisr_add_fsr1_shader(fsr1_ref_rcas Main fsr1_reference/RefRcas.hlsl -O3)
 
 get_property(_all GLOBAL PROPERTY RAISR_SHADER_OUTPUTS)
 add_custom_target(raisr_shaders ALL DEPENDS ${_all})

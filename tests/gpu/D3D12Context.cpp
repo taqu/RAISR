@@ -144,6 +144,7 @@ GpuStatus D3D12Context::Init(const ContextOptions& opt, std::string& message)
     D3D12_COMMAND_QUEUE_DESC qd = {};
     qd.Type = D3D12_COMMAND_LIST_TYPE_COMPUTE;
     Check(device_->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue_)), "CreateCommandQueue");
+    queue_->SetName(L"RAISR Compute Queue");   // PIX event export selects a queue by name
     Check(device_->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence_)), "CreateFence");
     fenceEvent_ = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     Check(queue_->GetTimestampFrequency(&timestampFrequency_), "GetTimestampFrequency");

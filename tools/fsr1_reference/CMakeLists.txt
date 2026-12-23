@@ -1,0 +1,10 @@
+# Independent AMD FSR1 GPU reference (Phase 10.6.1).
+add_executable(Fsr1Reference main.cpp)
+target_link_libraries(Fsr1Reference PRIVATE raisr_d3d12)
+target_include_directories(Fsr1Reference PRIVATE ${FSR1_HEADERS_DIR})
+if(MSVC)
+  target_compile_options(Fsr1Reference PRIVATE /W3 /permissive- /utf-8)
+endif()
+if(TARGET raisr_shaders)
+  add_dependencies(Fsr1Reference raisr_shaders)
+endif()

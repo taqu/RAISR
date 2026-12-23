@@ -143,6 +143,11 @@ ShaderSpec ParseShaderSpec(const std::string& text)
         if (lw.size() != 3) Bad("shader_config luma_weights must have 3 entries");
         for (int i = 0; i < 3; ++i) o.lumaWeights[i] = static_cast<float>(lw[i].AsNumber());
         o.fingerprint = j.At("spec_fingerprint").AsString();
+        if (const json::Value* v = s.Find("filter_taps")) o.filterTaps = static_cast<int>(v->AsInt());
+        if (const json::Value* v = s.Find("tap_offsets_x"))
+            for (const auto& e : v->AsArray()) o.tapOffsetsX.push_back(static_cast<int>(e.AsInt()));
+        if (const json::Value* v = s.Find("tap_offsets_y"))
+            for (const auto& e : v->AsArray()) o.tapOffsetsY.push_back(static_cast<int>(e.AsInt()));
         o.compileOnly = j.At("compile_only").type == json::Value::Type::Bool && j.At("compile_only").boolean;
         if (const json::Value* v = j.Find("source_model_fingerprint")) if (v->type == json::Value::Type::String) o.sourceModelFingerprint = v->string;
         if (const json::Value* v = j.Find("source_weights_sha256")) if (v->type == json::Value::Type::String) o.sourceWeightsSha256 = v->string;
@@ -160,6 +165,8 @@ void CheckShaderCompatibility(const ModelMetadata& m, const ShaderSpec& s)
     need(!s.compileOnly, "shader was generated with --compile-only-bins and cannot run a model");
     need(m.scale == s.scale, "scale");
     need(m.filterSize == s.filterSize, "filter size");
+    need(m.ActiveTaps() == (s.filterTaps >= 0 ? s.filterTaps : s.filterSize * s.filterSize), "active tap count / weight stride");
+    if (m.IsSparse()) need(m.tapOffsetsX == s.tapOffsetsX && m.tapOffsetsY == s.tapOffsetsY, "tap offsets / tap order");
     need(m.gradientWindow == s.tensorWindow, "tensor window");
     need(m.angleBins == s.angleBins && m.strengthBins == s.strengthBins && m.coherenceBins == s.coherenceBins, "hash dimensions");
     need(m.hashCount == s.hashCount, "hash count");

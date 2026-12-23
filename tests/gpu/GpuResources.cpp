@@ -540,46 +540,25 @@ DispatchOutput RaisrSession::Dispatch()
     return out;
 }
 
+GpuOperation RaisrSession::Operation()
+{
+    if (!input_ || !weights_) throw std::runtime_error("SetWeights and SetInput must be called before Operation");
+    GpuOperation op;
+    op.bind = [this](ID3D12GraphicsCommandList* list) {
+        BindCompute(list, ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
+                    cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
+    };
+    op.record = [this](ID3D12GraphicsCommandList* list) { RecordDispatch(list); };
+    op.after = [this](ID3D12GraphicsCommandList* list) {
+        const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());   // consecutive operations overwrite the same UAV
+        list->ResourceBarrier(1, &uav);
+    };
+    return op;
+}
+
 std::vector<double> RaisrSession::Benchmark(uint32_t warmup, uint32_t iterations)
 {
-    if (!input_ || !weights_) throw std::runtime_error("SetWeights and SetInput must be called before Benchmark");
-    ID3D12Device* dev = ctx_.Device();
-    D3D12_QUERY_HEAP_DESC qd = {D3D12_QUERY_HEAP_TYPE_TIMESTAMP, 2 * iterations, 0};
-    ComPtr<ID3D12QueryHeap> qh;
-    Check(dev->CreateQueryHeap(&qd, IID_PPV_ARGS(&qh)), "CreateQueryHeap");
-    ComPtr<ID3D12Resource> qrb = ctx_.CreateBuffer(static_cast<uint64_t>(16) * iterations, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
-
-    allocator_->Reset();
-    list_->Reset(allocator_.Get(), pso_.Get());
-    BindCompute(list_.Get(), ctx_, heap_.Get(), pso_.Get(), constants_.Get(), descriptorSize_,
-                cfg_.weightStorage == WeightStorage::Fp32Cbv ? weights_.Get() : nullptr);
-    const D3D12_RESOURCE_BARRIER uav = UavBarrier(output_.Get());
-    static const wchar_t kEvtWarmup[] = L"RAISR_Warmup";
-    static const wchar_t kEvtMeasured[] = L"RAISR_Measured";
-    // Each dispatch overwrites the same UAV; the UAV barrier orders consecutive dispatches. Barriers sit OUTSIDE the timestamp pair.
-    list_->BeginEvent(1, kEvtWarmup, sizeof(kEvtWarmup));
-    for (uint32_t i = 0; i < warmup; ++i) { RecordDispatch(list_.Get()); list_->ResourceBarrier(1, &uav); }
-    list_->EndEvent();
-    list_->BeginEvent(1, kEvtMeasured, sizeof(kEvtMeasured));
-    for (uint32_t i = 0; i < iterations; ++i)
-    {
-        list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i);
-        RecordDispatch(list_.Get());
-        list_->EndQuery(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 2 * i + 1);
-        list_->ResourceBarrier(1, &uav);
-    }
-    list_->EndEvent();
-    list_->ResolveQueryData(qh.Get(), D3D12_QUERY_TYPE_TIMESTAMP, 0, 2 * iterations, qrb.Get(), 0);
-    Check(list_->Close(), "Close");
-    ctx_.ExecuteAndWait(list_.Get());
-
-    std::vector<uint8_t> q = MapReadbackBuffer(qrb.Get(), static_cast<uint64_t>(16) * iterations);
-    std::vector<uint64_t> t(2 * iterations);
-    std::memcpy(t.data(), q.data(), q.size());
-    std::vector<double> ms(iterations);
-    for (uint32_t i = 0; i < iterations; ++i)
-        ms[i] = static_cast<double>(t[2 * i + 1] - t[2 * i]) / static_cast<double>(ctx_.TimestampFrequency()) * 1000.0;
-    return ms;
+    return TicksToMs(CollectTimestamps(ctx_, Operation(), warmup, iterations, iterations, L"RAISR"), ctx_.TimestampFrequency());
 }
 
 ProbeOutput RunProbe(D3D12Context& ctx, const std::vector<uint8_t>& dxil, const std::vector<float>& xyz, uint32_t count)

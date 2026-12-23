@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "D3D12Context.h"
+#include "TimingHarness.h"
 #include "raisr/TextureFormat.h"
 
 namespace gpu {
@@ -58,6 +59,7 @@ public:
     void SetInput(uint32_t width, uint32_t height, const std::vector<float>& rgb, const std::vector<uint32_t>* hashMap);
 
     DispatchOutput Dispatch();                                    // one dispatch + full readback (state is restored: repeatable)
+    GpuOperation Operation();                                     // timed operation (see TimingHarness.h); valid while the session lives
     std::vector<double> Benchmark(uint32_t warmup, uint32_t iterations);   // per-dispatch GPU ms, no readback inside the loop
 
     uint32_t Width() const { return width_; }
